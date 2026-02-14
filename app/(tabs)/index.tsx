@@ -122,9 +122,7 @@ export default function HomeScreen() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, paddingHorizontal: 16, paddingTop: 8 }}>
         {/* Left: Logo & Location */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ width: 32, height: 32, backgroundColor: '#FF5733', borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: 'Syne-ExtraBold', color: '#000', fontSize: 12 }}>Y</Text>
-          </View>
+          <Image source={require('../../assets/images/logo-icon.png')} style={{ width: 32, height: 32, borderRadius: 8 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <MapPin size={12} color="#FF5733" />
             <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.5 }}>
