@@ -1,0 +1,68 @@
+import { Profile } from '../../types';
+import { supabase } from '../supabase';
+import { checkRateLimit } from '../utils/rate-limiter';
+
+export async function fetchProfile(id: string) {
+    const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', id)
+        .single();
+
+    if (error && error.code !== 'PGRST116') {
+        throw error;
+    }
+
+    return data as Profile | null;
+}
+
+export async function createProfile(profile: Profile) {
+    const { data, error } = await supabase
+        .from('profiles')
+        .insert([profile])
+        .select()
+        .single();
+
+    if (error) throw error;
+    return data as Profile;
+}
+
+export async function updateProfile(id: string, updates: Partial<Profile>) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('User not authenticated');
+    if (user.id !== id) throw new Error('Not authorized to update this profile');
+
+    if (!checkRateLimit(`update-profile-${user.id}`, 10000)) {
+        throw new Error('RATE_LIMIT_SILENT');
+    }
+
+    const { data, error } = await supabase
+        .from('profiles')
+        .update(updates)
+        .eq('id', id)
+        .select()
+        .single();
+
+    if (error) throw error;
+    return data as Profile;
+}
+
+export async function incrementReputation(userId: string, amount: number) {
+    const { data: p } = await supabase.from('profiles').select('reputation').eq('id', userId).single();
+    const current = p?.reputation || 0;
+    const { error } = await supabase.from('profiles').update({ reputation: current + amount }).eq('id', userId);
+    if (error) throw error;
+}
+
+export async function fetchUserDropStats(userId: string) {
+    if (!checkRateLimit(`user-drop-stats-${userId}`, 2000, true)) {
+        return null;
+    }
+
+    const [totalRes, completedRes] = await Promise.all([
+        supabase.from('drops').select('id', { count: 'exact', head: true }).eq('host_id', userId),
+        supabase.from('drops').select('id', { count: 'exact', head: true }).eq('worker_id', userId).eq('status', 'completed'),
+    ]);
+
+    return { totalPosted: totalRes.count ?? 0, totalCompleted: completedRes.count ?? 0 };
+}

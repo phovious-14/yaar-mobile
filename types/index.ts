@@ -1,0 +1,70 @@
+export interface Profile {
+    id: string;
+    name: string;
+    avatar_url?: string;
+    aura?: number;
+    reputation?: number;
+    mobile?: string;
+    upi_id?: string;
+    gender?: string;
+    available_for?: string[];
+    is_marquee?: boolean;
+    created_at?: string;
+}
+
+export interface Application {
+    id: string;
+    drop_id: string;
+    seeker_id: string;
+    status: 'pending' | 'accepted' | 'rejected';
+    message?: string;
+    created_at: string;
+    seeker?: Profile;
+    drop?: Drop;
+}
+
+export interface Drop {
+    id: string;
+    host_id: string;
+    title: string;
+    description?: string;
+    bounty: number;
+    currency: string;
+    type: 'Work' | 'Instant' | 'Hire' | 'Dating';
+    tags?: string[];
+    location_lat?: number;
+    location_lng?: number;
+    location_name?: string;
+    status: 'open' | 'active' | 'completed' | 'cancelled';
+    scheduled_at?: string;
+    paid?: boolean;
+    created_at?: string;
+
+    // Joined fields (optional, populated when fetching with joins)
+    // Joined fields (optional, populated when fetching with joins)
+    host?: Profile;
+    worker_id?: string;
+    applications?: Application[];
+
+    // Legacy fields (kept for compatibility during migration, marked optional)
+    hiringType?: string;
+    duration?: string;
+    isInsured?: boolean;
+    distance?: string;
+    mode?: string; // Deprecated - kept to avoid breaking old data
+    location?: { // Legacy nested location
+        lat: number;
+        lng: number;
+        name?: string;
+    };
+}
+
+export interface Rating {
+    id: string;
+    drop_id: string;
+    rater_id: string;
+    ratee_id: string;
+    rating: number; // 1-5
+    comment?: string;
+    created_at: string;
+}
