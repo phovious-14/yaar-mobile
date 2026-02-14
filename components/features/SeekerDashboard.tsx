@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { CheckCircle, Clock, CreditCard, Eye, Phone, X } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useToast } from '../../components/providers/ToastProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { useMyApplications, useWithdrawApplication } from '../../hooks/use-applications';
 import { Application } from '../../types';
@@ -227,6 +228,7 @@ export interface SeekerDashboardProps {
 
 export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter, onStatsUpdate }: SeekerDashboardProps) {
     const queryClient = useQueryClient();
+    const { showToast } = useToast();
     const [activeTab, setActiveTab] = useState<StatusTab>('all');
 
     const { data: applications = [], isLoading: loading } = useMyApplications();
@@ -261,23 +263,11 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
             onConfirm: async () => {
                 try {
                     await withdrawMutation.mutateAsync(app.id);
-                    showModal({
-                        title: 'Withdrawn',
-                        message: 'Successfully withdrawn application.',
-                        type: 'success',
-                        confirmLabel: 'OK',
-                        onConfirm: () => {
-                            closeModal();
-                        }
-                    });
+                    closeModal();
+                    showToast({ message: 'Successfully withdrawn application.', type: 'success' });
                 } catch (e: any) {
-                    showModal({
-                        title: 'Error',
-                        message: e.message || 'Failed to withdraw',
-                        type: 'error',
-                        confirmLabel: 'OK',
-                        onConfirm: closeModal
-                    });
+                    closeModal();
+                    showToast({ message: e.message || 'Failed to withdraw', type: 'error' });
                 }
             }
         });

@@ -4,18 +4,20 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Wallet } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
-import { Alert, Image, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HostDropManager } from '../../components/features/HostDropManager';
 import { SeekerDashboard } from '../../components/features/SeekerDashboard';
 import { HubLayoutEngine } from '../../components/hub/HubLayoutEngine';
 import { useAuth } from '../../components/providers/AuthProvider';
+import { useToast } from '../../components/providers/ToastProvider';
 import { seedDrops } from '../../lib/api';
 
 export default function HubScreen() {
     const router = useRouter();
     const queryClient = useQueryClient();
     const { user, signInWithGoogle, signOut } = useAuth();
+    const { showToast } = useToast();
     const [hubRole, setHubRole] = useState<'host' | 'seeker'>('host');
 
     // ─── Filter State ─────────────────
@@ -43,9 +45,11 @@ export default function HubScreen() {
             if (status !== 'granted') return;
             const loc = await Location.getCurrentPositionAsync({});
             await seedDrops(loc.coords.latitude, loc.coords.longitude);
-            Alert.alert('Success', 'Dummy drops added nearby!');
+            await seedDrops(loc.coords.latitude, loc.coords.longitude);
+            showToast({ message: 'Dummy drops added nearby!', type: 'success' });
         } catch (e) {
             console.error(e);
+            showToast({ message: 'Failed to seed drops', type: 'error' });
         }
     };
 
