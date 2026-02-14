@@ -1,7 +1,7 @@
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, CheckCircle, Clock, CreditCard, Edit3, MapPin, Phone, Share2, Star, User, X } from 'lucide-react-native';
+import { ArrowLeft, CheckCircle, Clock, CreditCard, Edit3, MapPin, Share2, Star, User, X } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { ActivityIndicator, AppState, Image, Modal, Platform, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import { useToast } from '../../components/providers/ToastProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { RatingModal } from '../../components/ui/RatingModal';
 import { useAcceptApplicant, useApplyToDrop, useCheckIfApplied, useDropApplications } from '../../hooks/use-applications';
-import { useDrop, useUpdateDropPaid, useUpdateDropStatus } from '../../hooks/use-drops';
+import { useConfirmExchangeStats, useDrop, useUpdateDropPaid, useUpdateDropStatus } from '../../hooks/use-drops';
 import { useIncrementReputation, useProfile } from '../../hooks/use-profile';
 import { useDropRatings, useHasRated, useSubmitRating } from '../../hooks/use-ratings';
 import { formatScheduled } from '../../lib/date-utils';
@@ -47,6 +47,7 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
     const { data: applicants = [], isLoading: fetchingApps } = useDropApplications(drop.id);
     const statusMutation = useUpdateDropStatus();
     const payMutation = useUpdateDropPaid();
+    const statsMutation = useConfirmExchangeStats();
     const acceptMutation = useAcceptApplicant();
     const router = useRouter();
 
@@ -167,6 +168,14 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                                 onConfirm: async () => {
                                     try {
                                         await payMutation.mutateAsync({ id: drop.id, paid: true });
+
+                                        // Update financial stats
+                                        await statsMutation.mutateAsync({
+                                            hostId: drop.host_id,
+                                            workerId: acceptedApplicant!.seeker_id,
+                                            bounty: drop.bounty || 0
+                                        });
+
                                         closeModal();
                                         if (onShowRating && acceptedSeeker) {
                                             onShowRating(acceptedApplicant!.seeker_id, acceptedSeeker.name || 'Seeker');
@@ -210,6 +219,14 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                                                     onConfirm: async () => {
                                                         try {
                                                             await payMutation.mutateAsync({ id: drop.id, paid: true });
+
+                                                            // Update financial stats
+                                                            await statsMutation.mutateAsync({
+                                                                hostId: drop.host_id,
+                                                                workerId: acceptedApplicant!.seeker_id,
+                                                                bounty: drop.bounty || 0
+                                                            });
+
                                                             closeModal();
                                                             if (onShowRating && acceptedSeeker) {
                                                                 onShowRating(acceptedApplicant!.seeker_id, acceptedSeeker.name || 'Seeker');
@@ -230,14 +247,14 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                     return (
                         <TouchableOpacity
                             onPress={handlePayViaUpi}
-                            disabled={payMutation.isPending}
+                            disabled={payMutation.isPending || statsMutation.isPending}
                             style={{
                                 flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
                                 paddingVertical: 10, borderRadius: 10,
                                 backgroundColor: 'rgba(34,197,94,0.08)', borderWidth: 1, borderColor: 'rgba(34,197,94,0.15)',
                             }}
                         >
-                            {payMutation.isPending ? (
+                            {payMutation.isPending || statsMutation.isPending ? (
                                 <ActivityIndicator size="small" color="#22c55e" />
                             ) : (
                                 <>
@@ -678,8 +695,11 @@ export default function DropDetailScreen() {
                                 {BOUNTY_LABELS[drop.type] || 'Bounty'}
                             </Text>
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 36 }}>
-                                ₹{drop.bounty?.toLocaleString('en-IN')}
+                                ₹{isHost ? drop.bounty?.toLocaleString('en-IN') : ((drop.bounty || 0) * 0.8)?.toLocaleString('en-IN')}
                             </Text>
+                            {isHost ? <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.4)', fontSize: 12, marginTop: 4 }}>
+                                Seeker gets: ₹{((drop.bounty || 0) * 0.8).toLocaleString('en-IN')}
+                            </Text> : null}
                             {drop.status !== 'open' && <View style={{
                                 flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8,
                                 paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, alignSelf: 'center',

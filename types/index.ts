@@ -9,6 +9,8 @@ export interface Profile {
     gender?: string;
     available_for?: string[];
     is_marquee?: boolean;
+    total_spent?: number;
+    total_earned?: number;
     created_at?: string;
 }
 

@@ -240,3 +240,13 @@ export async function seedDrops(lat: number, lng: number) {
     const { error } = await supabase.from('drops').insert(dropsToCreate);
     if (error) throw error;
 }
+// Renamed from confirmExchange to indicate it only updates stats now
+export async function confirmExchangeStats(hostId: string, workerId: string, bounty: number) {
+    const { error } = await supabase.rpc('confirm_exchange', {
+        p_host_id: hostId,
+        p_worker_id: workerId,
+        p_bounty: bounty,
+    });
+
+    if (error) throw error;
+}

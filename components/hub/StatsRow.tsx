@@ -39,7 +39,9 @@ export function StatsRow({ hubRole, hostStats, seekerStats }: StatsRowProps) {
                         {hubRole === 'host' ? <CreditCard size={14} color="#22C55E" /> : <TrendingUp size={14} color="#22C55E" />}
                         <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(34,197,94,0.5)', fontSize: 10, textTransform: 'uppercase' }}>{hubRole === 'host' ? 'Total Spent' : 'Total Earned'}</Text>
                     </View>
-                    <Text style={{ fontFamily: 'Syne-Bold', color: '#22C55E', fontSize: 22 }}>₹{(stats.earned || 0).toLocaleString('en-IN')}</Text>
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#22C55E', fontSize: 22 }}>
+                        ₹{(hubRole === 'host' ? (profile?.total_spent || 0) : (profile?.total_earned || 0)).toLocaleString('en-IN')}
+                    </Text>
                 </View>
 
                 {/* Bottom Right: Escrow/Pending */}

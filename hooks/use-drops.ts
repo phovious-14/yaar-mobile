@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createDrop, CreateDropParams, fetchDropById, fetchDrops, FetchDropsParams, fetchMyDrops, updateDrop, updateDropPaid, updateDropStatus } from '../lib/api';
+import { confirmExchangeStats, createDrop, CreateDropParams, fetchDropById, fetchDrops, FetchDropsParams, fetchMyDrops, updateDrop, updateDropPaid, updateDropStatus } from '../lib/api';
 import { Drop } from '../types';
 
 export function useDrops(params: FetchDropsParams = {}) {
@@ -71,6 +71,17 @@ export function useUpdateDrop() {
             queryClient.invalidateQueries({ queryKey: ['my-drops'] });
             queryClient.invalidateQueries({ queryKey: ['drop', data.id] });
             queryClient.invalidateQueries({ queryKey: ['drops'] });
+        },
+    });
+}
+
+export function useConfirmExchangeStats() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ hostId, workerId, bounty }: { hostId: string; workerId: string; bounty: number }) => confirmExchangeStats(hostId, workerId, bounty),
+        onSuccess: (_, { hostId, workerId }) => {
+            queryClient.invalidateQueries({ queryKey: ['profile', hostId] });
+            queryClient.invalidateQueries({ queryKey: ['profile', workerId] });
         },
     });
 }
