@@ -8,6 +8,7 @@ export default {
         "scheme": "yaar",
         "userInterfaceStyle": "automatic",
         "newArchEnabled": true,
+        "jsEngine": "hermes",
         "ios": {
             "supportsTablet": true,
             "associatedDomains": [
@@ -15,6 +16,7 @@ export default {
             ]
         },
         "android": {
+            "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
                 "backgroundColor": "#000000",
                 "foregroundImage": "./assets/images/logo-icon.png",
