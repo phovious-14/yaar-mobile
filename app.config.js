@@ -1,7 +1,7 @@
 export default {
     "expo": {
         "name": "Yaar",
-        "slug": "yaar",
+        "slug": "mobile",
         "version": "1.0.0",
         "orientation": "portrait",
         "icon": "./assets/images/logo-icon.png",
