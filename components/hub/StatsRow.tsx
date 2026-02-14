@@ -27,7 +27,6 @@ export function StatsRow({ hubRole, hostStats, seekerStats }: StatsRowProps) {
                 </View>
                 <View>
                     <Text style={{ fontFamily: 'Syne-Bold', color: '#FFD700', fontSize: 42, lineHeight: 46 }}>{profile?.aura || 0}</Text>
-                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 12, marginTop: 4 }}>High Reputation</Text>
                 </View>
             </View>
 
