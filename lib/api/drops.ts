@@ -140,9 +140,8 @@ export interface FetchDropsParams {
 }
 
 export async function fetchDrops({ location, search, type }: FetchDropsParams = {}) {
-    if (!checkRateLimit('fetch-drops', 2000, true)) {
-        return [];
-    }
+    // Rate limit removed to allow rapid filter switching. React Query handles deduping.
+
 
     const now = new Date().toISOString();
 
