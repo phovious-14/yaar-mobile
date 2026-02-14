@@ -87,7 +87,7 @@ export default function HomeScreen() {
 
   const { data: drops = [], isLoading: loading, isFetching: refreshing, refetch } = useDrops({
     location: userLocation ? { lat: userLocation.lat, lng: userLocation.lng, radiusKm: 10 } : undefined,
-    type: activeFilter,
+    type: 'all', // Fetch all to ensure counts are correct
     search: debouncedSearch,
   });
 
@@ -103,8 +103,11 @@ export default function HomeScreen() {
   }, [locationPermission, refetch]);
 
   // ─── Filter by type + text search ─────────────────
-  // Client-side filtering is now handled by the useDrops hook on the server-side.
-  const filteredDrops = drops;
+  // Client-side filtering to keep counts accurate
+  const filteredDrops = useMemo(() => {
+    if (activeFilter === 'all') return drops;
+    return drops.filter((d: Drop) => d.type === activeFilter);
+  }, [drops, activeFilter]);
 
   // Count drops per type for badges
   const filterCounts = useMemo(() => {
