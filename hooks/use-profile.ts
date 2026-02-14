@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchProfile, fetchUserDropStats, updateProfile } from '../lib/api';
+import { fetchProfile, fetchUserDropStats, incrementReputation, updateProfile } from '../lib/api';
 import { Profile } from '../types';
 
 export function useProfile(userId?: string) {
@@ -24,6 +24,16 @@ export function useUpdateProfile() {
         mutationFn: ({ id, updates }: { id: string; updates: Partial<Profile> }) => updateProfile(id, updates),
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: ['profile', data.id] });
+        },
+    });
+}
+
+export function useIncrementReputation() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ userId, amount }: { userId: string; amount: number }) => incrementReputation(userId, amount),
+        onSuccess: (_, { userId }) => {
+            queryClient.invalidateQueries({ queryKey: ['profile', userId] });
         },
     });
 }

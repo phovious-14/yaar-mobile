@@ -262,7 +262,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                             fontSize: 9,
                             textTransform: 'uppercase',
                             letterSpacing: 1,
-                        }}>{selectedType === 'Hire' ? 'Salary / Rate' : 'Bounty'}</Text>
+                        }}>{selectedType === 'Hire' ? 'Salary / Rate' : 'Amount'}</Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: 'rgba(255,255,255,0.2)', fontSize: 20 }}>₹</Text>
                             <TextInput
@@ -276,6 +276,43 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                         </View>
                     </View>
                 </View>
+                {/* Platform Fee Notice - UX Improved */}
+                {totalBudget && !isNaN(parseFloat(totalBudget)) && (
+                    <View style={{
+                        marginTop: 4, marginBottom: 16,
+                        marginHorizontal: 4,
+                        padding: 12,
+                        backgroundColor: 'rgba(255,255,255,0.05)',
+                        borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+                        borderRadius: 12,
+                    }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                            <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>
+                                Total Budget
+                            </Text>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>
+                                ₹{parseFloat(totalBudget).toLocaleString()}
+                            </Text>
+                        </View>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
+                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#ff6b6b', fontSize: 12 }}>
+                                Platform Fee (20%)
+                            </Text>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#ff6b6b', fontSize: 12 }}>
+                                - ₹{(parseFloat(totalBudget) * 0.2).toFixed(0)}
+                            </Text>
+                        </View>
+                        <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginBottom: 8 }} />
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Text style={{ fontFamily: 'Outfit-Bold', color: '#C1FF72', fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Seeker Receives
+                            </Text>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#C1FF72', fontSize: 16 }}>
+                                ₹{(parseFloat(totalBudget) * 0.8).toFixed(0)}
+                            </Text>
+                        </View>
+                    </View>
+                )}
 
                 {/* Title */}
                 <TextInput
@@ -440,6 +477,6 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 confirmLabel={modalConfig.confirmLabel}
                 type={modalConfig.type}
             />
-        </KeyboardAvoidingView>
+        </KeyboardAvoidingView >
     );
 }

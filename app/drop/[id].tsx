@@ -12,9 +12,8 @@ import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationMo
 import { RatingModal } from '../../components/ui/RatingModal';
 import { useAcceptApplicant, useApplyToDrop, useCheckIfApplied, useDropApplications } from '../../hooks/use-applications';
 import { useDrop, useUpdateDropPaid, useUpdateDropStatus } from '../../hooks/use-drops';
-import { useProfile } from '../../hooks/use-profile';
+import { useIncrementReputation, useProfile } from '../../hooks/use-profile';
 import { useDropRatings, useHasRated, useSubmitRating } from '../../hooks/use-ratings';
-import { incrementReputation } from '../../lib/api';
 import { formatScheduled } from '../../lib/date-utils';
 import { maskUpiId, openUpiPayment } from '../../lib/utils/upi';
 import { Application } from '../../types';
@@ -36,13 +35,14 @@ const BOUNTY_LABELS: Record<string, string> = {
 
 
 // ─── Host Controls Component ───
-function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, alreadyRated }: {
+function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, alreadyRated, incrementReputationMutation }: {
     drop: any;
     onRefresh: () => void;
     showModal: any;
     closeModal: any;
     onShowRating?: (rateeId: string, rateeName: string) => void;
     alreadyRated?: boolean;
+    incrementReputationMutation: any;
 }) {
     const { data: applicants = [], isLoading: fetchingApps } = useDropApplications(drop.id);
     const statusMutation = useUpdateDropStatus();
@@ -125,9 +125,10 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                                 onConfirm: async () => {
                                     try {
                                         await handleStatusChange('completed');
-                                        await incrementReputation(drop.host_id, 1);
+                                        // Use mutation for invalidation
+                                        incrementReputationMutation.mutate({ userId: drop.host_id, amount: 1 });
                                         if (drop.worker_id) {
-                                            await incrementReputation(drop.worker_id, 1).catch(() => console.log('Failed to inc worker rep'));
+                                            incrementReputationMutation.mutate({ userId: drop.worker_id, amount: 1 });
                                         }
                                     } catch (e) { console.error(e); }
                                 }
@@ -304,15 +305,6 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 6 }}>
                                     <TouchableOpacity
-                                        onPress={() => Linking.openURL(`tel:${phone}`)}
-                                        style={{
-                                            width: 32, height: 32, borderRadius: 8,
-                                            backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center'
-                                        }}
-                                    >
-                                        <Phone size={14} color="#fff" />
-                                    </TouchableOpacity>
-                                    <TouchableOpacity
                                         onPress={() => {
                                             showModal({
                                                 title: 'Accept Applicant',
@@ -372,19 +364,7 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                             </TouchableOpacity>
                             <View style={{ flex: 1 }}>
                                 <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 14 }}>{acceptedSeeker.name}</Text>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 11 }}>{acceptedSeeker.mobile}</Text>
                             </View>
-                            <TouchableOpacity
-                                onPress={() => Linking.openURL(`tel:${acceptedSeeker.mobile}`)}
-                                style={{
-                                    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8,
-                                    backgroundColor: 'rgba(59,130,246,0.1)', borderWidth: 1, borderColor: 'rgba(59,130,246,0.2)',
-                                    flexDirection: 'row', alignItems: 'center', gap: 6
-                                }}
-                            >
-                                <Phone size={14} color="#3b82f6" />
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#3b82f6', fontSize: 10 }}>CALL</Text>
-                            </TouchableOpacity>
                         </View>
                     </View>
                 )
@@ -432,6 +412,8 @@ export default function DropDetailScreen() {
 
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
+    // Hooks for actions
+    const incrementReputationMutation = useIncrementReputation();
 
     const executeApply = async () => {
         if (!drop) return;
@@ -588,7 +570,6 @@ export default function DropDetailScreen() {
     const hostName = drop.host?.name || 'Anonymous';
     const hostAvatar = drop.host?.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${hostName}`;
     const hostAura = drop.host?.aura;
-    const dummyPhone = '+91 98765 43210';
     const createdAt = drop.created_at ? new Date(drop.created_at) : null;
     const isExpired = drop.scheduled_at ? new Date(drop.scheduled_at) < new Date() : false;
     const displayStatus = isExpired ? 'expired' : drop.status;
@@ -699,7 +680,7 @@ export default function DropDetailScreen() {
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 36 }}>
                                 ₹{drop.bounty?.toLocaleString('en-IN')}
                             </Text>
-                            <View style={{
+                            {drop.status !== 'open' && <View style={{
                                 flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8,
                                 paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, alignSelf: 'center',
                                 backgroundColor: drop.paid ? 'rgba(34,197,94,0.1)' : 'rgba(251,191,36,0.1)',
@@ -708,7 +689,7 @@ export default function DropDetailScreen() {
                                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: drop.paid ? '#22c55e' : '#FBBF24', fontSize: 9, letterSpacing: 0.5 }}>
                                     {drop.paid ? 'PAID' : 'PAYMENT PENDING'}
                                 </Text>
-                            </View>
+                            </View>}
                         </View>
                     </View>
 
@@ -758,6 +739,7 @@ export default function DropDetailScreen() {
                                 closeModal={closeModal}
                                 onShowRating={(rateeId, name) => setRatingTarget({ rateeId, name })}
                                 alreadyRated={alreadyRated}
+                                incrementReputationMutation={incrementReputationMutation}
                             />
                         </View>
                     )}
@@ -831,22 +813,11 @@ export default function DropDetailScreen() {
                                     </TouchableOpacity>
                                     <View style={{ flex: 1 }}>
                                         <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 16 }}>{hostName}</Text>
-                                        {hostAura != null && (
-                                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.3)', fontSize: 11, marginTop: 2 }}>
-                                                ⚡ {hostAura} Aura
-                                            </Text>
-                                        )}
                                     </View>
                                 </View>
 
                                 {/* Contact Info */}
                                 <View style={{ backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 10, padding: 12, gap: 10 }}>
-                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                        <Phone size={14} color="rgba(255,255,255,0.3)" />
-                                        <Text style={{ fontFamily: 'Outfit-Medium', color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>
-                                            {dummyPhone}
-                                        </Text>
-                                    </View>
                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                                         <User size={14} color="rgba(255,255,255,0.3)" />
                                         <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(255,255,255,0.35)', fontSize: 12 }}>
@@ -869,19 +840,6 @@ export default function DropDetailScreen() {
                         borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)',
                     }}>
                         <View style={{ flexDirection: 'row', gap: 10 }}>
-                            {/* Call Button */}
-                            <TouchableOpacity
-                                onPress={() => RNLinking.openURL(`tel:${dummyPhone.replace(/\s/g, '')}`)}
-                                style={{
-                                    flex: 1, height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
-                                    backgroundColor: 'rgba(255,255,255,0.06)',
-                                    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
-                                    flexDirection: 'row', gap: 8,
-                                }}
-                            >
-                                <Phone size={16} color="#fff" />
-                                <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 14 }}>Call</Text>
-                            </TouchableOpacity>
 
                             {/* Apply Button */}
                             <TouchableOpacity

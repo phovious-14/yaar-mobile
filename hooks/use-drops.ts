@@ -17,10 +17,11 @@ export function useDrop(id: string) {
     });
 }
 
-export function useMyDrops() {
+export function useMyDrops(userId?: string) {
     return useQuery({
-        queryKey: ['my-drops'],
+        queryKey: ['my-drops', userId],
         queryFn: fetchMyDrops,
+        enabled: !!userId,
     });
 }
 
@@ -43,6 +44,10 @@ export function useUpdateDropPaid() {
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: ['my-drops'] });
             queryClient.invalidateQueries({ queryKey: ['drop', data.id] });
+            // Invalidate worker's profile to update Aura
+            if (data.worker_id) {
+                queryClient.invalidateQueries({ queryKey: ['profile', data.worker_id] });
+            }
         },
     });
 }

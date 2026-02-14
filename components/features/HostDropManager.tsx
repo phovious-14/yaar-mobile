@@ -6,6 +6,7 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'rea
 import { useDropApplications } from '../../hooks/use-applications';
 import { useMyDrops } from '../../hooks/use-drops';
 import { Drop } from '../../types';
+import { useAuth } from '../providers/AuthProvider';
 
 // ─── Props ─────────────────
 export interface HostDropManagerProps {
@@ -186,8 +187,9 @@ const TABS: { id: TabId; label: string; statuses: Drop['status'][] }[] = [
 ];
 
 export function HostDropManager({ searchQuery, typeFilter, dateRange, paidFilter, onStatsUpdate }: HostDropManagerProps) {
+    const { user } = useAuth();
     const [activeTab, setActiveTab] = useState<TabId>('live');
-    const { data: myDrops = [], isLoading: loading, refetch: fetchDrops } = useMyDrops();
+    const { data: myDrops = [], isLoading: loading, refetch: fetchDrops } = useMyDrops(user?.id);
 
     // Compute stats and report to parent
     useEffect(() => {

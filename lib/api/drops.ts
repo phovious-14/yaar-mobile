@@ -1,6 +1,7 @@
 import { Drop } from '../../types';
 import { supabase } from '../supabase';
 import { checkRateLimit } from '../utils/rate-limiter';
+import { incrementAura } from './profile';
 
 export type CreateDropParams = Omit<Drop, 'id' | 'created_at' | 'host' | 'status'>;
 
@@ -90,7 +91,7 @@ export async function updateDropPaid(id: string, paid: boolean): Promise<Drop> {
     // Verify ownership
     const { data: drop, error: fetchError } = await supabase
         .from('drops')
-        .select('host_id')
+        .select('host_id, paid, bounty, worker_id')
         .eq('id', id)
         .single();
 
@@ -105,6 +106,16 @@ export async function updateDropPaid(id: string, paid: boolean): Promise<Drop> {
         .single();
 
     if (error) throw error;
+
+    // Increment Aura if marking as paid
+    if (paid && !drop.paid && drop.worker_id) {
+        // Aura Formula: (Bounty / 100) * 5
+        const auraPoints = (drop.bounty / 100) * 5;
+        if (auraPoints > 0) {
+            await incrementAura(drop.worker_id, auraPoints);
+        }
+    }
+
     return data as Drop;
 }
 

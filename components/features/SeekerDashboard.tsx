@@ -8,6 +8,7 @@ import { useToast } from '../../components/providers/ToastProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { useMyApplications, useWithdrawApplication } from '../../hooks/use-applications';
 import { Application } from '../../types';
+import { useAuth } from '../providers/AuthProvider';
 
 export interface SeekerDashboardProps {
     searchQuery: string;
@@ -228,10 +229,11 @@ export interface SeekerDashboardProps {
 
 export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter, onStatsUpdate }: SeekerDashboardProps) {
     const queryClient = useQueryClient();
+    const { user } = useAuth();
     const { showToast } = useToast();
     const [activeTab, setActiveTab] = useState<StatusTab>('all');
 
-    const { data: applications = [], isLoading: loading } = useMyApplications();
+    const { data: applications = [], isLoading: loading } = useMyApplications(user?.id);
     const withdrawMutation = useWithdrawApplication();
 
     // Modal state
