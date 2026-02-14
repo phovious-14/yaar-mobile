@@ -1,13 +1,14 @@
 export default {
     "expo": {
         "name": "Yaar",
-        "slug": "yaar",
+        "slug": "mobile",
         "version": "1.0.0",
         "orientation": "portrait",
         "icon": "./assets/images/logo-icon.png",
         "scheme": "yaar",
         "userInterfaceStyle": "automatic",
         "newArchEnabled": true,
+        "jsEngine": "hermes",
         "ios": {
             "supportsTablet": true,
             "associatedDomains": [
@@ -15,6 +16,7 @@ export default {
             ]
         },
         "android": {
+            "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
                 "backgroundColor": "#000000",
                 "foregroundImage": "./assets/images/logo-icon.png",

@@ -1,0 +1,9 @@
+{
+    "assets": [
+        {
+            "type": "image",
+            "name": "logo-icon",
+            "path": "./assets/images/logo-icon.png"
+        }
+    ]
+}

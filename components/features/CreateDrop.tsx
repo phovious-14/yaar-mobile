@@ -5,8 +5,10 @@ import * as React from 'react';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useCreateDrop, useUpdateDrop } from '../../hooks/use-drops';
+import { analyzeMission } from '../../lib/api/moderation';
 import { formatScheduled } from '../../lib/date-utils';
 import { Drop } from '../../types';
+import { useAuth } from '../providers/AuthProvider';
 import { ConfirmationModal, ModalType } from '../ui/ConfirmationModal';
 
 interface CreateDropProps {
@@ -65,6 +67,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
     const typeConfig = DROP_TYPES.find(t => t.id === selectedType)!;
     const availableTags = TAGS_BY_TYPE[selectedType] || [];
 
+    const { session } = useAuth();
     const createMutation = useCreateDrop();
     const updateMutation = useUpdateDrop();
 
@@ -82,6 +85,29 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
 
         setIsLoading(true);
         try {
+            // 1. AI Content Moderation
+            if (session?.access_token) {
+                const moderation = await analyzeMission(title, description, session.access_token);
+
+                if (!moderation.is_safe) {
+                    showModal({
+                        title: 'Content Rejected',
+                        message: `Your drop was flagged as ${moderation.category}.\nReason: ${moderation.reason}`,
+                        type: 'error',
+                        confirmLabel: 'Edit Content',
+                        onConfirm: closeModal
+                    });
+                    setIsLoading(false);
+                    return;
+                }
+            } else {
+                // Should not happen if protected, but good safety
+                showModal({ title: 'Auth Error', message: 'You must be signed in.', type: 'error' });
+                setIsLoading(false);
+                return;
+            }
+
+            // 2. Proceed with Create/Update
             let coords = null;
             if (!isEditing) {
                 const position = await Location.getCurrentPositionAsync({
@@ -122,6 +148,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
             });
         } catch (error: any) {
             if (error.message === 'RATE_LIMIT_SILENT') return;
+            console.error("Drop creation error:", error);
             showModal({
                 title: 'Error',
                 message: error.message || `Failed to ${isEditing ? 'update' : 'create'} drop`,
