@@ -53,6 +53,24 @@ export default function HubScreen() {
         }
     };
 
+    // ─── Pro Popup Logic ─────────────────
+    const [showProPopup, setShowProPopup] = useState(false);
+
+    React.useEffect(() => {
+        const checkProStatus = async () => {
+            try {
+                const hasSeen = await import('@react-native-async-storage/async-storage').then(m => m.default.getItem('hasSeenProPopup'));
+                if (!hasSeen) {
+                    setShowProPopup(true);
+                    await import('@react-native-async-storage/async-storage').then(m => m.default.setItem('hasSeenProPopup', 'true'));
+                }
+            } catch (e) {
+                console.error('Error checking pro status', e);
+            }
+        };
+        checkProStatus();
+    }, []);
+
     if (!user) {
         return (
             <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', padding: 24 }}>

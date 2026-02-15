@@ -137,6 +137,15 @@ export default function HomeScreen() {
         {/* Right: Search & Profile */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <TouchableOpacity
+            onPress={() => router.push('/pro/subscribe' as any)}
+            style={{
+              paddingHorizontal: 10, paddingVertical: 6, backgroundColor: 'rgba(245, 158, 11, 0.1)', borderRadius: 10,
+              borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.2)', alignItems: 'center', justifyContent: 'center'
+            }}
+          >
+            <Text style={{ fontFamily: 'Syne-Bold', color: '#f59e0b', fontSize: 10 }}>PRO</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
             onPress={() => setShowSearch(!showSearch)}
             style={{ padding: 6, backgroundColor: showSearch ? '#FF5733' : 'rgba(255,255,255,0.05)', borderRadius: 12, borderWidth: 1, borderColor: showSearch ? '#FF5733' : 'rgba(255,255,255,0.1)' }}
           >
