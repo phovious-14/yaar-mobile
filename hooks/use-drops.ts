@@ -47,6 +47,8 @@ export function useUpdateDropPaid() {
             // Invalidate worker's profile to update Aura
             if (data.worker_id) {
                 queryClient.invalidateQueries({ queryKey: ['profile', data.worker_id] });
+                // Invalidate applications so Seeker dashboard updates immediately
+                queryClient.invalidateQueries({ queryKey: ['my-applications'] });
             }
         },
     });
