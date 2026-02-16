@@ -17,14 +17,14 @@ export function HubHeader() {
     return (
         <View style={{ marginBottom: 16 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, marginRight: 8 }}>
                     <Image
                         source={{ uri: user.user_metadata?.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${user.email || user.id}` }}
                         style={{ width: 44, height: 44, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }}
                     />
-                    <View>
+                    <View style={{ flex: 1 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 16 }}>
+                            <Text numberOfLines={1} style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 16, flexShrink: 1 }}>
                                 {user.user_metadata?.full_name || 'Nomad'}
                             </Text>
                             <View style={{ backgroundColor: 'rgba(255,215,0,0.1)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, borderWidth: 1, borderColor: 'rgba(255,215,0,0.2)' }}>

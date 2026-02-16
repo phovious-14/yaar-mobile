@@ -8,6 +8,7 @@ import { useToast } from '../../components/providers/ToastProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { useMyApplications, useWithdrawApplication } from '../../hooks/use-applications';
 import { Application } from '../../types';
+import { useAuth } from '../providers/AuthProvider';
 
 export interface SeekerDashboardProps {
     searchQuery: string;
@@ -117,7 +118,9 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
                             </Text>
                         )}
                     </View>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 22 }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
+                    <View style={{ alignItems: 'flex-end' }}>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 22 }}>₹{(drop.bounty * 0.8)?.toLocaleString('en-IN')}</Text>
+                    </View>
                 </View>
 
                 {/* Host Info */}
@@ -228,10 +231,11 @@ export interface SeekerDashboardProps {
 
 export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter, onStatsUpdate }: SeekerDashboardProps) {
     const queryClient = useQueryClient();
+    const { user } = useAuth();
     const { showToast } = useToast();
     const [activeTab, setActiveTab] = useState<StatusTab>('all');
 
-    const { data: applications = [], isLoading: loading } = useMyApplications();
+    const { data: applications = [], isLoading: loading } = useMyApplications(user?.id);
     const withdrawMutation = useWithdrawApplication();
 
     // Modal state
@@ -283,8 +287,8 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
         const pending = applications.filter((x: Application) => x.status === 'pending');
         onStatsUpdate({
             applied: applications.length,
-            earned: acceptedOrCompleted.filter((x: Application) => x.drop?.paid).reduce((s: number, x: Application) => s + (x.drop?.bounty || 0), 0),
-            pending: pending.reduce((s: number, x: Application) => s + (x.drop?.bounty || 0), 0),
+            earned: acceptedOrCompleted.filter((x: Application) => x.drop?.paid).reduce((s: number, x: Application) => s + ((x.drop?.bounty || 0) * 0.8), 0),
+            pending: pending.reduce((s: number, x: Application) => s + ((x.drop?.bounty || 0) * 0.8), 0),
         });
     }, [applications, onStatsUpdate]);
 

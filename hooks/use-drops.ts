@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createDrop, CreateDropParams, fetchDropById, fetchDrops, FetchDropsParams, fetchMyDrops, updateDrop, updateDropPaid, updateDropStatus } from '../lib/api';
+import { confirmExchangeStats, createDrop, CreateDropParams, fetchDropById, fetchDrops, FetchDropsParams, fetchMyDrops, updateDrop, updateDropPaid, updateDropStatus } from '../lib/api';
 import { Drop } from '../types';
 
 export function useDrops(params: FetchDropsParams = {}) {
@@ -17,10 +17,11 @@ export function useDrop(id: string) {
     });
 }
 
-export function useMyDrops() {
+export function useMyDrops(userId?: string) {
     return useQuery({
-        queryKey: ['my-drops'],
+        queryKey: ['my-drops', userId],
         queryFn: fetchMyDrops,
+        enabled: !!userId,
     });
 }
 
@@ -43,6 +44,12 @@ export function useUpdateDropPaid() {
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: ['my-drops'] });
             queryClient.invalidateQueries({ queryKey: ['drop', data.id] });
+            // Invalidate worker's profile to update Aura
+            if (data.worker_id) {
+                queryClient.invalidateQueries({ queryKey: ['profile', data.worker_id] });
+                // Invalidate applications so Seeker dashboard updates immediately
+                queryClient.invalidateQueries({ queryKey: ['my-applications'] });
+            }
         },
     });
 }
@@ -66,6 +73,17 @@ export function useUpdateDrop() {
             queryClient.invalidateQueries({ queryKey: ['my-drops'] });
             queryClient.invalidateQueries({ queryKey: ['drop', data.id] });
             queryClient.invalidateQueries({ queryKey: ['drops'] });
+        },
+    });
+}
+
+export function useConfirmExchangeStats() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ hostId, workerId, bounty }: { hostId: string; workerId: string; bounty: number }) => confirmExchangeStats(hostId, workerId, bounty),
+        onSuccess: (_, { hostId, workerId }) => {
+            queryClient.invalidateQueries({ queryKey: ['profile', hostId] });
+            queryClient.invalidateQueries({ queryKey: ['profile', workerId] });
         },
     });
 }

@@ -66,3 +66,19 @@ export async function fetchUserDropStats(userId: string) {
 
     return { totalPosted: totalRes.count ?? 0, totalCompleted: completedRes.count ?? 0 };
 }
+
+export async function incrementAura(userId: string, amount: number) {
+    // Round to 2 decimal places to avoid floating point issues
+    const safeAmount = Math.round(amount * 100) / 100;
+
+    // Use RPC to bypass RLS
+    const { error } = await supabase.rpc('increment_aura', {
+        user_id: userId,
+        amount: safeAmount
+    });
+
+    if (error) {
+        console.error('Error incrementing aura:', error);
+        throw error;
+    }
+}

@@ -6,6 +6,7 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'rea
 import { useDropApplications } from '../../hooks/use-applications';
 import { useMyDrops } from '../../hooks/use-drops';
 import { Drop } from '../../types';
+import { useAuth } from '../providers/AuthProvider';
 
 // ─── Props ─────────────────
 export interface HostDropManagerProps {
@@ -112,6 +113,9 @@ function DropManageCard({ drop }: { drop: Drop }) {
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
                         <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 22 }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.4)', fontSize: 10 }}>
+                            Seeker: ₹{(drop.bounty * 0.8).toLocaleString('en-IN')}
+                        </Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 4 }}>
                             <User size={10} color="rgba(255,255,255,0.3)" />
                             <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.3)', fontSize: 10 }}>
@@ -186,8 +190,9 @@ const TABS: { id: TabId; label: string; statuses: Drop['status'][] }[] = [
 ];
 
 export function HostDropManager({ searchQuery, typeFilter, dateRange, paidFilter, onStatsUpdate }: HostDropManagerProps) {
+    const { user } = useAuth();
     const [activeTab, setActiveTab] = useState<TabId>('live');
-    const { data: myDrops = [], isLoading: loading, refetch: fetchDrops } = useMyDrops();
+    const { data: myDrops = [], isLoading: loading, refetch: fetchDrops } = useMyDrops(user?.id);
 
     // Compute stats and report to parent
     useEffect(() => {
