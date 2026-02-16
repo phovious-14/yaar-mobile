@@ -47,6 +47,18 @@ export async function updateProfile(id: string, updates: Partial<Profile>) {
     return data as Profile;
 }
 
+export async function updatePushToken(userId: string, token: string) {
+    const { error } = await supabase
+        .from('profiles')
+        .update({ expo_push_token: token })
+        .eq('id', userId);
+
+    if (error) {
+        console.error('Error updating push token:', error);
+        // Don't throw, just log. Setup shouldn't block app usage.
+    }
+}
+
 export async function incrementReputation(userId: string, amount: number) {
     const { data: p } = await supabase.from('profiles').select('reputation').eq('id', userId).single();
     const current = p?.reputation || 0;

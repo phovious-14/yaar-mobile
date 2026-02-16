@@ -21,6 +21,8 @@ import { View } from 'react-native';
 
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { ToastProvider } from '@/components/providers/ToastProvider';
+import { useLocationTracking } from '@/hooks/use-location-tracking';
+import { usePushNotifications } from '@/hooks/use-push-notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -46,6 +48,11 @@ export default function Layout() {
     'SpaceGrotesk-Medium': SpaceGrotesk_500Medium,
     'SpaceGrotesk-Bold': SpaceGrotesk_700Bold,
   });
+
+  // Initialize push notifications
+  usePushNotifications();
+  // Initialize location tracking
+  useLocationTracking();
 
   if (!fontsLoaded) {
     return <View style={{ flex: 1, backgroundColor: 'black' }} />;

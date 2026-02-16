@@ -11,6 +11,7 @@ export interface Profile {
     is_marquee?: boolean;
     total_spent?: number;
     total_earned?: number;
+    expo_push_token?: string;
     created_at?: string;
 }
 

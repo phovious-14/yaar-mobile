@@ -24,6 +24,7 @@ export default {
                 "monochromeImage": "./assets/images/android-icon-monochrome.png"
             },
             "edgeToEdgeEnabled": true,
+            "googleServicesFile": "./google-services.json",
             "predictiveBackGestureEnabled": false,
             "config": {
                 "googleMaps": {
@@ -77,7 +78,14 @@ export default {
                 }
             ],
             "expo-web-browser",
-            "@react-native-community/datetimepicker"
+            "@react-native-community/datetimepicker",
+            [
+                "expo-notifications",
+                {
+                    "icon": "./assets/images/logo-icon.png",
+                    "color": "#ffffff"
+                }
+            ]
         ],
         "experiments": {
             "typedRoutes": true,
