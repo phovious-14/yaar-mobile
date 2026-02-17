@@ -1,9 +1,10 @@
+import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, CheckCircle, Clock, CreditCard, Edit3, MapPin, Share2, Star, User, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, AppState, Image, Modal, Platform, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, AppState, Modal, Platform, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreateDrop } from '../../components/features/CreateDrop';
 import { ReportModal } from '../../components/features/ReportModal';
@@ -11,6 +12,7 @@ import { useAuth } from '../../components/providers/AuthProvider';
 import { useToast } from '../../components/providers/ToastProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { RatingModal } from '../../components/ui/RatingModal';
+import { SkeletonDropDetail } from '../../components/ui/SkeletonDropDetail';
 import { useAcceptApplicant, useApplyToDrop, useCheckIfApplied, useDropApplications } from '../../hooks/use-applications';
 import { useConfirmExchangeStats, useDrop, useUpdateDropPaid, useUpdateDropStatus } from '../../hooks/use-drops';
 import { useIncrementReputation, useProfile } from '../../hooks/use-profile';
@@ -324,7 +326,12 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                                 borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)'
                             }}>
                                 <TouchableOpacity onPress={() => router.push(`/profile/user-profile?id=${a.seeker_id}` as any)}>
-                                    <Image source={{ uri: avatar }} style={{ width: 32, height: 32, borderRadius: 10, marginRight: 10 }} />
+                                    <Image
+                                        source={{ uri: avatar }}
+                                        style={{ width: 32, height: 32, borderRadius: 10, marginRight: 10 }}
+                                        contentFit="cover"
+                                        transition={300}
+                                    />
                                 </TouchableOpacity>
                                 <View style={{ flex: 1 }}>
                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -408,6 +415,8 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                                 <Image
                                     source={{ uri: acceptedSeeker.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${acceptedSeeker.name}` }}
                                     style={{ width: 36, height: 36, borderRadius: 10, marginRight: 10 }}
+                                    contentFit="cover"
+                                    transition={300}
                                 />
                             </TouchableOpacity>
                             <View style={{ flex: 1 }}>
@@ -598,12 +607,7 @@ export default function DropDetailScreen() {
     };
 
     if (loading) {
-        return (
-            <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
-                <StatusBar style="light" />
-                <ActivityIndicator size="large" color="#FF5733" />
-            </View>
-        );
+        return <SkeletonDropDetail />;
     }
 
     if (!drop) {
@@ -668,7 +672,8 @@ export default function DropDetailScreen() {
                             <Image
                                 source={{ uri: drop.image_url }}
                                 style={{ width: '100%', height: '100%' }}
-                                resizeMode="cover"
+                                contentFit="cover"
+                                transition={500}
                             />
                         </View>
                     )}

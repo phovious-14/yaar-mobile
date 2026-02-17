@@ -1,7 +1,8 @@
 
+import { Image } from 'expo-image';
 import { Clock, MapPin } from 'lucide-react-native';
 import * as React from 'react';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { formatScheduled } from '../../lib/date-utils';
 import { Drop } from '../../types';
 
@@ -119,7 +120,8 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
                     <Image
                         source={{ uri: drop.image_url }}
                         style={{ width: '100%', height: '100%' }}
-                        resizeMode="cover"
+                        contentFit="cover"
+                        transition={500}
                     />
                 </View>
             )}

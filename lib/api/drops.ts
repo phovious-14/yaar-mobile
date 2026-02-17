@@ -148,9 +148,11 @@ export interface FetchDropsParams {
     location?: { lat: number; lng: number; radiusKm?: number };
     search?: string;
     type?: string;
+    page?: number;
+    limit?: number;
 }
 
-export async function fetchDrops({ location, search, type }: FetchDropsParams = {}) {
+export async function fetchDrops({ location, search, type, page = 0, limit = 10 }: FetchDropsParams = {}) {
     // Rate limit removed to allow rapid filter switching. React Query handles deduping.
 
 
@@ -159,7 +161,7 @@ export async function fetchDrops({ location, search, type }: FetchDropsParams = 
 
     let query = supabase
         .from('drops')
-        .select(`*, host:profiles!drops_host_id_fkey(*)`)
+        .select(`*, host:profiles!drops_host_id_fkey(*)`, { count: 'exact' })
         .eq('status', 'open')
         .or(`scheduled_at.is.null,scheduled_at.gte.${now}`)
         .order('scheduled_at', { ascending: true, nullsFirst: false })
@@ -191,9 +193,14 @@ export async function fetchDrops({ location, search, type }: FetchDropsParams = 
             .lte('location_lng', maxLng);
     }
 
-    const { data, error } = await query;
+    // Pagination
+    const from = page * limit;
+    const to = from + limit - 1;
+
+    const { data, error, count } = await query.range(from, to);
+
     if (error) throw error;
-    return data as any as Drop[];
+    return { data: data as any as Drop[], count };
 }
 
 export async function seedDrops(lat: number, lng: number) {

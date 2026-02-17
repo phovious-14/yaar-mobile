@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Wallet } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HostDropManager } from '../../components/features/HostDropManager';
 import { SeekerDashboard } from '../../components/features/SeekerDashboard';
@@ -94,7 +95,7 @@ export default function HubScreen() {
                         alignItems: 'center', justifyContent: 'center', gap: 10,
                     }}
                 >
-                    <Image source={{ uri: "https://www.google.com/favicon.ico" }} style={{ width: 18, height: 18 }} />
+                    <Image source={{ uri: "https://www.google.com/favicon.ico" }} style={{ width: 18, height: 18 }} contentFit="contain" />
                     <Text style={{ fontFamily: 'Outfit-Bold', color: '#000', fontSize: 14 }}>Sign in with Google</Text>
                 </TouchableOpacity>
             </View>

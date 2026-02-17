@@ -1,11 +1,17 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { confirmExchangeStats, createDrop, CreateDropParams, fetchDropById, fetchDrops, FetchDropsParams, fetchMyDrops, updateDrop, updateDropPaid, updateDropStatus } from '../lib/api';
 import { Drop } from '../types';
 
-export function useDrops(params: FetchDropsParams = {}) {
-    return useQuery({
+export function useDrops(params: Omit<FetchDropsParams, 'page' | 'limit'> = {}) {
+    return useInfiniteQuery({
         queryKey: ['drops', params],
-        queryFn: () => fetchDrops(params),
+        queryFn: ({ pageParam = 0 }) => fetchDrops({ ...params, page: pageParam, limit: 10 }),
+        initialPageParam: 0,
+        getNextPageParam: (lastPage, allPages) => {
+            const nextIndex = allPages.length;
+            // If last page has fewer items than limit (10), we are done
+            return lastPage.data.length < 10 ? undefined : nextIndex;
+        },
     });
 }
 

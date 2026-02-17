@@ -1,9 +1,10 @@
+import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, Calendar, CheckCircle2, Layers, Share2, Shield, Sparkles, Star, User } from 'lucide-react-native';
 import React from 'react';
-import { ActivityIndicator, Image, Platform, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useProfile, useUserDropStats } from '../../hooks/use-profile';
 import { useUserAverageRating, useUserRatings } from '../../hooks/use-ratings';
@@ -81,7 +82,12 @@ export default function UserProfileScreen() {
                             backgroundColor: 'rgba(193,255,114,0.08)', borderWidth: 2, borderColor: 'rgba(193,255,114,0.2)',
                             alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: 16,
                         }}>
-                            <Image source={{ uri: avatar }} style={{ width: 88, height: 88, borderRadius: 28 }} resizeMode="cover" />
+                            <Image
+                                source={{ uri: avatar }}
+                                style={{ width: 88, height: 88, borderRadius: 28 }}
+                                contentFit="cover"
+                                transition={500}
+                            />
                         </View>
                         <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 24, textAlign: 'center' }}>{profile.name}</Text>
 
