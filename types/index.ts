@@ -36,6 +36,7 @@ export interface Drop {
     currency: string;
     type: 'Work' | 'Instant' | 'Hire' | 'Dating';
     tags?: string[];
+    image_url?: string;
     location_lat?: number;
     location_lng?: number;
     location_name?: string;

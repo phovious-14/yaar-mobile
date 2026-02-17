@@ -154,7 +154,8 @@ export async function fetchDrops({ location, search, type }: FetchDropsParams = 
     // Rate limit removed to allow rapid filter switching. React Query handles deduping.
 
 
-    const now = new Date().toISOString();
+    // Subtract 1 hour to allow drops to remain visible for 1 hour after scheduled time
+    const now = new Date(Date.now() - 3600000).toISOString();
 
     let query = supabase
         .from('drops')

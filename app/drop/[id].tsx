@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, AppState, Image, Modal, Platform, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreateDrop } from '../../components/features/CreateDrop';
+import { ReportModal } from '../../components/features/ReportModal';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useToast } from '../../components/providers/ToastProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
@@ -301,10 +302,21 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                         </Text>
                     )}
 
+                    {!fetchingApps && applicants.length === 0 && (
+                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#444', fontSize: 12, fontStyle: 'italic' }}>
+                            No applications yet.
+                        </Text>
+                    )}
+
                     {applicants.map((a: Application) => {
                         const seeker: any = a.seeker || { name: 'Unknown', mobile: '', aura: 0, avatar_url: undefined };
                         const avatar = seeker.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${seeker.name}`;
-                        const phone = seeker.mobile || 'No Phone';
+
+                        // Smart Matching Logic
+                        const seekerSkills = seeker.available_for || [];
+                        const dropTags = drop.tags || [];
+                        const matchingTags = dropTags.filter((tag: string) => seekerSkills.includes(tag));
+                        const isMatch = matchingTags.length > 0;
 
                         return (
                             <View key={a.id} style={{
@@ -315,9 +327,28 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                                     <Image source={{ uri: avatar }} style={{ width: 32, height: 32, borderRadius: 10, marginRight: 10 }} />
                                 </TouchableOpacity>
                                 <View style={{ flex: 1 }}>
-                                    <Text style={{ fontFamily: 'Outfit-Medium', color: '#ddd', fontSize: 13 }}>{seeker.name}</Text>
                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                                        <Text style={{ fontFamily: 'Outfit-Medium', color: '#ddd', fontSize: 13 }}>{seeker.name}</Text>
+                                        {isMatch && (
+                                            <View style={{
+                                                backgroundColor: 'rgba(193, 255, 114, 0.1)',
+                                                borderWidth: 1, borderColor: 'rgba(193, 255, 114, 0.3)',
+                                                borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1
+                                            }}>
+                                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#C1FF72', fontSize: 8, textTransform: 'uppercase' }}>
+                                                    ⚡ Match
+                                                </Text>
+                                            </View>
+                                        )}
+                                    </View>
+
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
                                         <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10 }}>⚡ {seeker.aura || 0}</Text>
+                                        {isMatch && (
+                                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 10 }} numberOfLines={1}>
+                                                • Matches: {matchingTags.join(', ')}
+                                            </Text>
+                                        )}
                                     </View>
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -428,6 +459,7 @@ export default function DropDetailScreen() {
     const closeModal = () => setModalConfig(prev => ({ ...prev, visible: false }));
 
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [isReportModalVisible, setIsReportModalVisible] = useState(false);
 
     // Hooks for actions
     const incrementReputationMutation = useIncrementReputation();
@@ -621,8 +653,25 @@ export default function DropDetailScreen() {
                             >
                                 <Share2 size={18} color="#666" />
                             </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={() => setIsReportModalVisible(true)}
+                                style={{ padding: 8, marginLeft: 8 }}
+                            >
+                                <Text style={{ fontFamily: 'Outfit-Medium', color: '#EF4444', fontSize: 13 }}>Report</Text>
+                            </TouchableOpacity>
                         </View>
                     </View>
+
+                    {/* Hero Image */}
+                    {drop.image_url && (
+                        <View style={{ marginHorizontal: 20, marginBottom: 16, marginTop: 4, borderRadius: 16, overflow: 'hidden', height: 200 }}>
+                            <Image
+                                source={{ uri: drop.image_url }}
+                                style={{ width: '100%', height: '100%' }}
+                                resizeMode="cover"
+                            />
+                        </View>
+                    )}
 
                     {/* Type Badge + Status */}
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, marginBottom: 8 }}>
@@ -757,12 +806,21 @@ export default function DropDetailScreen() {
                                 onRefresh={() => { }}
                                 showModal={showModal}
                                 closeModal={closeModal}
-                                onShowRating={(rateeId, name) => setRatingTarget({ rateeId, name })}
+                                onShowRating={(rateeId, name) => {
+                                    setRatingTarget({ rateeId, name });
+                                }}
                                 alreadyRated={alreadyRated}
                                 incrementReputationMutation={incrementReputationMutation}
                             />
                         </View>
                     )}
+
+                    <ReportModal
+                        isVisible={isReportModalVisible}
+                        onClose={() => setIsReportModalVisible(false)}
+                        reportedId={drop.id}
+                        type="drop"
+                    />
 
                     {/* ──── Ratings Section ──── */}
                     {drop.status === 'completed' && drop.paid && ratings.length > 0 && (

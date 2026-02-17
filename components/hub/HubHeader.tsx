@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Edit3, LogOut } from 'lucide-react-native';
+import { Edit3, HelpCircle, LogOut } from 'lucide-react-native';
 import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { useAuth } from '../../components/providers/AuthProvider';
@@ -24,21 +24,18 @@ export function HubHeader() {
                     />
                     <View style={{ flex: 1 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            <Text numberOfLines={1} style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 16, flexShrink: 1 }}>
-                                {user.user_metadata?.full_name || 'Nomad'}
-                            </Text>
                             <View style={{ backgroundColor: 'rgba(255,215,0,0.1)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, borderWidth: 1, borderColor: 'rgba(255,215,0,0.2)' }}>
                                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FFD700', fontSize: 10 }}>{profile?.reputation || 0} REP</Text>
                             </View>
                         </View>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1 }}>
-                            Member Since {memberYear}
-                        </Text>
                     </View>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                     <TouchableOpacity onPress={() => router.push('/profile/edit')} style={{ padding: 10, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' }}>
                         <Edit3 size={18} color="#888" />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => router.push('/support')} style={{ padding: 10, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' }}>
+                        <HelpCircle size={18} color="#888" />
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => signOut()} style={{ padding: 10, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' }}>
                         <LogOut size={18} color="#888" />

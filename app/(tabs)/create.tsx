@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Zap } from 'lucide-react-native';
 import { styled } from 'nativewind';
 import React from 'react';
-import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreateDrop } from '../../components/features/CreateDrop';
 import { useAuth } from '../../components/providers/AuthProvider';
@@ -61,9 +61,9 @@ export default function CreateScreen() {
         <View className="flex-1 bg-black">
             <StatusBar style="light" />
             <SafeAreaView className="flex-1">
-                <ScrollView contentContainerStyle={{ padding: 20 }}>
+                <View style={{ flex: 1, padding: 20 }}>
                     <CreateDrop onClose={() => router.push('/(tabs)')} />
-                </ScrollView>
+                </View>
             </SafeAreaView>
         </View>
     );
