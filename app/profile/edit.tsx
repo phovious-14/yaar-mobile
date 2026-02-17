@@ -48,6 +48,7 @@ export default function EditProfileScreen() {
 
     // Form State
     const [name, setName] = useState('');
+    const [bio, setBio] = useState('');
     const [mobile, setMobile] = useState('');
     const [upiId, setUpiId] = useState('');
     const [gender, setGender] = useState('');
@@ -60,6 +61,7 @@ export default function EditProfileScreen() {
     useEffect(() => {
         if (profile) {
             setName(profile.name || user?.user_metadata?.full_name || '');
+            setBio(profile.bio || '');
             setMobile(profile.mobile || '');
             setUpiId(profile.upi_id || '');
             setGender(profile.gender || '');
@@ -102,6 +104,7 @@ export default function EditProfileScreen() {
                 id: user.id,
                 updates: {
                     name,
+                    bio,
                     mobile,
                     upi_id: upiId,
                     gender,
@@ -231,6 +234,20 @@ export default function EditProfileScreen() {
                                         <Text style={{ fontFamily: 'Outfit-Regular', color: '#FF5733', fontSize: 12 }}>{errors.name}</Text>
                                     </View>
                                 )}
+                            </View>
+
+                            {/* Bio */}
+                            <View>
+                                <Text style={labelStyle}>Bio</Text>
+                                <TextInput
+                                    value={bio}
+                                    onChangeText={setBio}
+                                    style={[inputStyle, { height: 80, textAlignVertical: 'top', paddingTop: 14 }]}
+                                    placeholder="Tell us about yourself..."
+                                    placeholderTextColor="#444"
+                                    multiline
+                                    numberOfLines={3}
+                                />
                             </View>
 
                             {/* Mobile */}

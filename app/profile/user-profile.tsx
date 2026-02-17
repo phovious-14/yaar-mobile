@@ -108,6 +108,16 @@ export default function UserProfileScreen() {
                                 </View>
                             )}
                         </View>
+
+                        {/* Bio */}
+                        {profile.bio && (
+                            <Text style={{
+                                fontFamily: 'Outfit-Regular', color: '#ccc', fontSize: 13, textAlign: 'center',
+                                marginTop: 12, paddingHorizontal: 30, lineHeight: 20, maxWidth: 300
+                            }}>
+                                {profile.bio}
+                            </Text>
+                        )}
                     </View>
 
                     {/* Drop Stats */}

@@ -12,6 +12,7 @@ export interface Profile {
     total_spent?: number;
     total_earned?: number;
     expo_push_token?: string;
+    bio?: string;
     created_at?: string;
 }
 
