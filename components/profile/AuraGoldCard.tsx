@@ -1,8 +1,8 @@
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { styled } from 'nativewind';
-import { Zap, QrCode } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { QrCode, Zap } from 'lucide-react-native';
+import { styled } from 'nativewind';
+import React from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 
 const StyledView = styled(View);
 const StyledText = styled(Text);
@@ -53,8 +53,19 @@ export function AuraGoldCard({ auraBalance, memberSince, onPress }: AuraGoldCard
 
                 {/* Bottom Row */}
                 <View className="flex-row justify-between items-end">
-                    <View className="border border-black/10 px-3 py-1.5 rounded-full">
-                        <StyledText className="text-[10px] font-bold text-black/50 uppercase tracking-widest">View History</StyledText>
+                    <View className="flex-row gap-2">
+                        <View className="border border-black/10 px-3 py-1.5 rounded-full">
+                            <StyledText className="text-[10px] font-bold text-black/50 uppercase tracking-widest">View History</StyledText>
+                        </View>
+                        <StyledTouchableOpacity
+                            onPress={(e) => {
+                                e.stopPropagation();
+                                onPress?.(); // This will trigger the navigation if handled by parent
+                            }}
+                            className="border border-black/10 px-3 py-1.5 rounded-full bg-black/5"
+                        >
+                            <StyledText className="text-[10px] font-bold text-black/80 uppercase tracking-widest">Referrals</StyledText>
+                        </StyledTouchableOpacity>
                     </View>
                     <View className="p-2 bg-black/10 rounded-lg border border-black/5">
                         <QrCode size={20} color="rgba(0,0,0,0.8)" />

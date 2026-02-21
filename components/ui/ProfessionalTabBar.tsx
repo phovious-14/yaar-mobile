@@ -1,7 +1,7 @@
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
-import { Compass, House, LayoutDashboard, PlusCircle } from 'lucide-react-native';
+import { Compass, Gift, House, LayoutDashboard, PlusCircle } from 'lucide-react-native';
 import React from 'react';
 import { Platform, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -38,6 +38,8 @@ const TabIcon = ({ name, color, focused }: { name: string; color: string; focuse
             );
         case 'hub':
             return <LayoutDashboard size={size} color={color} strokeWidth={strokeWidth} />;
+        case 'referrals':
+            return <Gift size={size} color={color} strokeWidth={strokeWidth} />;
         default:
             return null;
     }

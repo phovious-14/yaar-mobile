@@ -1,6 +1,7 @@
 import { Profile } from '../../types';
 import { supabase } from '../supabase';
 import { checkRateLimit } from '../utils/rate-limiter';
+import { generateReferralCode } from '../utils/referral';
 
 export async function fetchProfile(id: string) {
     const { data, error } = await supabase
@@ -17,9 +18,15 @@ export async function fetchProfile(id: string) {
 }
 
 export async function createProfile(profile: Profile) {
+    // Generate referral code if not provided
+    const profileWithCode = {
+        ...profile,
+        referral_code: profile.referral_code || generateReferralCode()
+    };
+
     const { data, error } = await supabase
         .from('profiles')
-        .insert([profile])
+        .insert([profileWithCode])
         .select()
         .single();
 

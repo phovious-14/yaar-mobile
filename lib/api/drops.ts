@@ -1,7 +1,6 @@
 import { Drop } from '../../types';
 import { supabase } from '../supabase';
 import { checkRateLimit } from '../utils/rate-limiter';
-import { incrementAura } from './profile';
 
 export type CreateDropParams = Omit<Drop, 'id' | 'created_at' | 'host' | 'status'>;
 
@@ -107,12 +106,13 @@ export async function updateDropPaid(id: string, paid: boolean): Promise<Drop> {
 
     if (error) throw error;
 
-    // Increment Aura if marking as paid
+    // Referral Milestone: 1st task completion
     if (paid && !drop.paid && drop.worker_id) {
-        // Aura Formula: (Bounty / 100) * 5
-        const auraPoints = (drop.bounty / 100) * 5;
-        if (auraPoints > 0) {
-            await incrementAura(drop.worker_id, auraPoints);
+        try {
+            const { processFirstMilestone } = require('./referrals');
+            await processFirstMilestone(drop.worker_id);
+        } catch (err) {
+            console.error('Error processing referral milestone:', err);
         }
     }
 

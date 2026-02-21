@@ -1,21 +1,25 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, Calendar, CheckCircle2, Layers, Share2, Shield, Sparkles, Star, User } from 'lucide-react-native';
+import { ArrowLeft, Calendar, CheckCircle2, Gift, Layers, Share2, Shield, Sparkles, Star, User } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, Platform, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../../components/providers/AuthProvider';
 import { useProfile, useUserDropStats } from '../../hooks/use-profile';
 import { useUserAverageRating, useUserRatings } from '../../hooks/use-ratings';
 
 export default function UserProfileScreen() {
-    const { id } = useLocalSearchParams<{ id: string }>();
+    const { id: paramId } = useLocalSearchParams<{ id: string }>();
     const router = useRouter();
-    const { data: profile, isLoading } = useProfile(id);
-    const { data: dropStats } = useUserDropStats(id);
-    const { data: avgRating } = useUserAverageRating(id);
-    const { data: ratings = [] } = useUserRatings(id);
+    const { user } = useAuth();
+    const effectiveId = paramId || user?.id || '';
+    const { data: profile, isLoading } = useProfile(effectiveId);
+    const { data: dropStats } = useUserDropStats(effectiveId);
+    const { data: avgRating } = useUserAverageRating(effectiveId);
+    const { data: ratings = [] } = useUserRatings(effectiveId);
 
 
     if (isLoading) {
@@ -44,8 +48,8 @@ export default function UserProfileScreen() {
 
     const handleShare = async () => {
         try {
-            const appUrl = Linking.createURL(`profile/user-profile?id=${id}`);
-            const webUrl = `https://yaar.buzz/profile/${id}`;
+            const appUrl = Linking.createURL(`profile/user-profile?id=${effectiveId}`);
+            const webUrl = `https://yaar.buzz/profile/${effectiveId}`;
             const auraText = profile.aura != null ? ` • ⚡ ${profile.aura} Aura` : '';
             const shareTitle = `${profile.name} on Yaar${auraText}`;
             const message = Platform.select({
@@ -74,6 +78,33 @@ export default function UserProfileScreen() {
                             <Share2 size={18} color="#888" />
                         </TouchableOpacity>
                     </View>
+
+                    {/* Referral Entry Point (Own Profile Only) */}
+                    {user?.id === effectiveId && (
+                        <TouchableOpacity
+                            onPress={() => router.push('/referrals' as any)}
+                            style={{ marginHorizontal: 20, marginBottom: 20 }}
+                        >
+                            <LinearGradient
+                                colors={['rgba(193,255,114,0.15)', 'rgba(193,255,114,0.05)']}
+                                style={{
+                                    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                                    padding: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(193,255,114,0.2)'
+                                }}
+                            >
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                                    <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: '#C1FF72', alignItems: 'center', justifyContent: 'center' }}>
+                                        <Gift size={20} color="#000" />
+                                    </View>
+                                    <View>
+                                        <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 14 }}>Invite & Earn Aura</Text>
+                                        <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(193,255,114,0.7)', fontSize: 11 }}>Invite friends to get Reputation & Aura</Text>
+                                    </View>
+                                </View>
+                                <Sparkles size={16} color="#C1FF72" />
+                            </LinearGradient>
+                        </TouchableOpacity>
+                    )}
 
                     {/* Avatar + Name */}
                     <View style={{ alignItems: 'center', paddingTop: 20, paddingBottom: 30 }}>

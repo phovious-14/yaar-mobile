@@ -424,7 +424,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                         <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginBottom: 8 }} />
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Text style={{ fontFamily: 'Outfit-Bold', color: '#C1FF72', fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                Seeker Receives
+                                Bounty
                             </Text>
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#C1FF72', fontSize: 16 }}>
                                 ₹{(parseFloat(totalBudget) * 0.8).toFixed(0)}

@@ -21,7 +21,7 @@ export async function applyToDrop(dropId: string, message?: string) {
     if (drop?.host_id === user.id) {
         throw new Error('You cannot apply to your own drop');
     }
-    if (drop?.scheduled_at && new Date(drop.scheduled_at) < new Date()) {
+    if (drop?.scheduled_at && new Date(new Date(drop.scheduled_at).getTime() + 3600000) < new Date()) {
         throw new Error('This drop has expired');
     }
 

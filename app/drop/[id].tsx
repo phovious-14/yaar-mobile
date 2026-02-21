@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, CheckCircle, Clock, CreditCard, Edit3, MapPin, Share2, Star, User, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, AppState, Modal, Platform, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreateDrop } from '../../components/features/CreateDrop';
 import { ReportModal } from '../../components/features/ReportModal';
@@ -18,7 +18,6 @@ import { useConfirmExchangeStats, useDrop, useUpdateDropPaid, useUpdateDropStatu
 import { useIncrementReputation, useProfile } from '../../hooks/use-profile';
 import { useDropRatings, useHasRated, useSubmitRating } from '../../hooks/use-ratings';
 import { formatScheduled } from '../../lib/date-utils';
-import { maskUpiId, openUpiPayment } from '../../lib/utils/upi';
 import { Application } from '../../types';
 
 const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string; label: string }> = {
@@ -38,11 +37,12 @@ const BOUNTY_LABELS: Record<string, string> = {
 
 
 // ─── Host Controls Component ───
-function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, alreadyRated, incrementReputationMutation }: {
+function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading, onShowRating, alreadyRated, incrementReputationMutation }: {
     drop: any;
     onRefresh: () => void;
     showModal: any;
     closeModal: any;
+    setModalLoading: (loading: boolean) => void;
     onShowRating?: (rateeId: string, rateeName: string) => void;
     alreadyRated?: boolean;
     incrementReputationMutation: any;
@@ -157,99 +157,42 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                 )}
 
                 {drop.status === 'completed' && !drop.paid && (() => {
-                    const seekerUpi = acceptedSeeker?.upi_id;
                     const seekerName = acceptedSeeker?.name || 'Seeker';
 
-                    const handlePayViaUpi = async () => {
-                        if (!seekerUpi) {
-                            // No UPI — manual mark paid
-                            showModal({
-                                title: 'Mark as Paid',
-                                message: `The seeker hasn't added their UPI ID yet. Mark this drop as paid manually?`,
-                                type: 'question',
-                                confirmLabel: 'MARK PAID',
-                                onConfirm: async () => {
-                                    try {
-                                        await payMutation.mutateAsync({ id: drop.id, paid: true });
+                    const handlePay = async () => {
+                        if (!acceptedApplicant) return;
+                        setModalLoading(true);
+                        try {
+                            await payMutation.mutateAsync({ id: drop.id, paid: true });
 
-                                        // Update financial stats
-                                        await statsMutation.mutateAsync({
-                                            hostId: drop.host_id,
-                                            workerId: acceptedApplicant!.seeker_id,
-                                            bounty: drop.bounty || 0
-                                        });
-
-                                        closeModal();
-                                        if (onShowRating && acceptedSeeker) {
-                                            onShowRating(acceptedApplicant!.seeker_id, acceptedSeeker.name || 'Seeker');
-                                        }
-                                    } catch (e: any) {
-                                        showModal({ title: 'Error', message: e.message, type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
-                                    }
-                                }
+                            // Update financial stats
+                            await statsMutation.mutateAsync({
+                                hostId: drop.host_id,
+                                workerId: acceptedApplicant.seeker_id,
+                                bounty: drop.bounty || 0
                             });
-                            return;
-                        }
 
-                        // Show confirmation with UPI details
-                        showModal({
-                            title: 'Pay via UPI',
-                            message: `Pay ₹${drop.bounty?.toLocaleString('en-IN')} to ${seekerName}\n\nUPI: ${maskUpiId(seekerUpi)}`,
-                            type: 'question',
-                            confirmLabel: 'OPEN UPI',
-                            onConfirm: async () => {
-                                closeModal();
-                                const opened = await openUpiPayment({
-                                    upiId: seekerUpi,
-                                    amount: drop.bounty || 0,
-                                    payeeName: seekerName,
-                                    note: `Yaar Drop: ${drop.title}`,
-                                    transactionRef: drop.id,
-                                });
-
-                                if (opened) {
-                                    // Wait a moment for UPI app to open, then listen for return
-                                    const subscription = AppState.addEventListener('change', (nextState) => {
-                                        if (nextState === 'active') {
-                                            subscription.remove();
-                                            // User returned — ask if they completed payment
-                                            setTimeout(() => {
-                                                showModal({
-                                                    title: 'Payment Complete?',
-                                                    message: `Did you complete the payment of ₹${drop.bounty?.toLocaleString('en-IN')} to ${seekerName}?`,
-                                                    type: 'question',
-                                                    confirmLabel: 'YES, PAID',
-                                                    onConfirm: async () => {
-                                                        try {
-                                                            await payMutation.mutateAsync({ id: drop.id, paid: true });
-
-                                                            // Update financial stats
-                                                            await statsMutation.mutateAsync({
-                                                                hostId: drop.host_id,
-                                                                workerId: acceptedApplicant!.seeker_id,
-                                                                bounty: drop.bounty || 0
-                                                            });
-
-                                                            closeModal();
-                                                            if (onShowRating && acceptedSeeker) {
-                                                                onShowRating(acceptedApplicant!.seeker_id, acceptedSeeker.name || 'Seeker');
-                                                            }
-                                                        } catch (e: any) {
-                                                            showModal({ title: 'Error', message: e.message, type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
-                                                        }
-                                                    }
-                                                });
-                                            }, 500);
-                                        }
-                                    });
-                                }
+                            closeModal();
+                            if (onShowRating && acceptedSeeker) {
+                                onShowRating(acceptedApplicant.seeker_id, acceptedSeeker.name || 'Seeker');
                             }
-                        });
+                        } catch (e: any) {
+                            setModalLoading(false);
+                            showModal({ title: 'Error', message: e.message, type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
+                        }
                     };
 
                     return (
                         <TouchableOpacity
-                            onPress={handlePayViaUpi}
+                            onPress={() => {
+                                showModal({
+                                    title: 'Confirm Payment',
+                                    message: `Confirm that you have paid ₹${drop.bounty?.toLocaleString('en-IN')} to ${seekerName}?`,
+                                    type: 'question',
+                                    confirmLabel: 'YES, PAID',
+                                    onConfirm: handlePay
+                                });
+                            }}
                             disabled={payMutation.isPending || statsMutation.isPending}
                             style={{
                                 flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
@@ -262,9 +205,7 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                             ) : (
                                 <>
                                     <CreditCard size={14} color="#22c55e" />
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#22c55e', fontSize: 11 }}>
-                                        {seekerUpi ? 'PAY VIA UPI' : 'MARK PAID'}
-                                    </Text>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#22c55e', fontSize: 11 }}>PAY</Text>
                                 </>
                             )}
                         </TouchableOpacity>
@@ -297,13 +238,6 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                         Applicants ({applicants.length})
                     </Text>
                     {fetchingApps && <ActivityIndicator size="small" color="#fff" />}
-
-                    {!fetchingApps && applicants.length === 0 && (
-                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#444', fontSize: 12, fontStyle: 'italic' }}>
-                            No applications yet.
-                        </Text>
-                    )}
-
                     {!fetchingApps && applicants.length === 0 && (
                         <Text style={{ fontFamily: 'Outfit-Regular', color: '#444', fontSize: 12, fontStyle: 'italic' }}>
                             No applications yet.
@@ -457,15 +391,18 @@ export default function DropDetailScreen() {
         confirmLabel?: string;
         type: ModalType;
         onConfirm?: () => void;
+        loading?: boolean;
     }>({
         visible: false,
         title: '',
         message: '',
         type: 'info',
+        loading: false,
     });
 
-    const showModal = (config: Omit<typeof modalConfig, 'visible'>) => setModalConfig({ ...config, visible: true });
-    const closeModal = () => setModalConfig(prev => ({ ...prev, visible: false }));
+    const showModal = (config: Omit<typeof modalConfig, 'visible'>) => setModalConfig({ ...config, visible: true, loading: false });
+    const closeModal = () => setModalConfig(prev => ({ ...prev, visible: false, loading: false }));
+    const setModalLoading = (loading: boolean) => setModalConfig(prev => ({ ...prev, loading }));
 
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isReportModalVisible, setIsReportModalVisible] = useState(false);
@@ -624,7 +561,7 @@ export default function DropDetailScreen() {
     const hostAvatar = drop.host?.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${hostName}`;
     const hostAura = drop.host?.aura;
     const createdAt = drop.created_at ? new Date(drop.created_at) : null;
-    const isExpired = drop.scheduled_at ? new Date(drop.scheduled_at) < new Date() : false;
+    const isExpired = drop.scheduled_at ? new Date(new Date(drop.scheduled_at).getTime() + 3600000) < new Date() : false;
     const displayStatus = isExpired ? 'expired' : drop.status;
 
     return (
@@ -811,6 +748,7 @@ export default function DropDetailScreen() {
                                 onRefresh={() => { }}
                                 showModal={showModal}
                                 closeModal={closeModal}
+                                setModalLoading={setModalLoading}
                                 onShowRating={(rateeId, name) => {
                                     setRatingTarget({ rateeId, name });
                                 }}
