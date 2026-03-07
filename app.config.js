@@ -11,6 +11,7 @@ export default {
         "jsEngine": "hermes",
         "ios": {
             "supportsTablet": true,
+            "bundleIdentifier": "com.yaar.mobile",
             "associatedDomains": [
                 "applinks:yaar.buzz"
             ]
@@ -24,7 +25,7 @@ export default {
                 "monochromeImage": "./assets/images/android-icon-monochrome.png"
             },
             "edgeToEdgeEnabled": true,
-            "googleServicesFile": "./google-services.json",
+            "googleServicesFile": process.env.GOOGLE_SERVICES_JSON || "./google-services.json",
             "predictiveBackGestureEnabled": false,
             "config": {
                 "googleMaps": {

@@ -5,12 +5,16 @@ import { Drop } from '../types';
 export function useDrops(params: Omit<FetchDropsParams, 'page' | 'limit'> = {}) {
     return useInfiniteQuery({
         queryKey: ['drops', params],
-        queryFn: ({ pageParam = 0 }) => fetchDrops({ ...params, page: pageParam, limit: 10 }),
+        queryFn: async ({ pageParam = 0 }) => {
+            const result = await fetchDrops({ ...params, page: pageParam, limit: 10 });
+            return { ...result, data: result.data ?? [] };
+        },
         initialPageParam: 0,
         getNextPageParam: (lastPage, allPages) => {
             const nextIndex = allPages.length;
+            const pageData = lastPage.data ?? [];
             // If last page has fewer items than limit (10), we are done
-            return lastPage.data.length < 10 ? undefined : nextIndex;
+            return pageData.length < 10 ? undefined : nextIndex;
         },
     });
 }

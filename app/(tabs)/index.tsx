@@ -101,7 +101,7 @@ export default function HomeScreen() {
   });
 
   const drops = useMemo(() => {
-    return data?.pages.flatMap(page => page.data) || [];
+    return data?.pages.flatMap(page => page.data ?? []) || [];
   }, [data]);
 
   // Count drops per type for badges - separate query or approximate based on loaded data
