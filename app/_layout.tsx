@@ -67,6 +67,7 @@ export default function Layout() {
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'black' } }}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="drop/[id]" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="hub/activity" options={{ animation: 'slide_from_right' }} />
 
                 <Stack.Screen name="auth-callback" options={{ presentation: 'modal', headerShown: false }} />
                 <Stack.Screen name="auth/callback" options={{ presentation: 'modal', headerShown: false }} />

@@ -561,8 +561,7 @@ export default function DropDetailScreen() {
     const hostAvatar = drop.host?.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${hostName}`;
     const hostAura = drop.host?.aura;
     const createdAt = drop.created_at ? new Date(drop.created_at) : null;
-    const isExpired = drop.scheduled_at ? new Date(new Date(drop.scheduled_at).getTime() + 3600000) < new Date() : false;
-    const displayStatus = isExpired ? 'expired' : drop.status;
+    const isExpired = drop.status === 'open' && drop.scheduled_at ? new Date(new Date(drop.scheduled_at).getTime() + 3600000) < new Date() : false;
 
     return (
         <View style={{ flex: 1, backgroundColor: '#000' }}>
@@ -615,8 +614,8 @@ export default function DropDetailScreen() {
                         </View>
                     )}
 
-                    {/* Type Badge + Status */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, marginBottom: 8 }}>
+                    {/* Type Badge + Status + Expired */}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, marginBottom: 8, flexWrap: 'wrap' }}>
                         <View style={{
                             paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6,
                             backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
@@ -627,14 +626,37 @@ export default function DropDetailScreen() {
                         </View>
                         <View style={{
                             paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
-                            backgroundColor: isExpired ? 'rgba(239,68,68,0.1)' : displayStatus === 'open' ? 'rgba(34,197,94,0.1)' : 'rgba(255,255,255,0.05)',
+                            backgroundColor: drop.status === 'open' ? 'rgba(34,197,94,0.1)'
+                                : drop.status === 'active' ? 'rgba(59,130,246,0.1)'
+                                    : drop.status === 'completed' ? 'rgba(167,139,250,0.1)'
+                                        : 'rgba(255,255,255,0.05)',
                             borderWidth: 1,
-                            borderColor: isExpired ? 'rgba(239,68,68,0.2)' : displayStatus === 'open' ? 'rgba(34,197,94,0.2)' : 'rgba(255,255,255,0.08)',
+                            borderColor: drop.status === 'open' ? 'rgba(34,197,94,0.2)'
+                                : drop.status === 'active' ? 'rgba(59,130,246,0.2)'
+                                    : drop.status === 'completed' ? 'rgba(167,139,250,0.2)'
+                                        : 'rgba(255,255,255,0.08)',
                         }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: isExpired ? '#ef4444' : displayStatus === 'open' ? '#22c55e' : '#888', fontSize: 9, letterSpacing: 1, textTransform: 'uppercase' }}>
-                                {displayStatus}
+                            <Text style={{
+                                fontFamily: 'SpaceGrotesk-Bold', fontSize: 9, letterSpacing: 1, textTransform: 'uppercase',
+                                color: drop.status === 'open' ? '#22c55e'
+                                    : drop.status === 'active' ? '#3b82f6'
+                                        : drop.status === 'completed' ? '#a78bfa'
+                                            : '#888',
+                            }}>
+                                {drop.status}
                             </Text>
                         </View>
+                        {isExpired && (
+                            <View style={{
+                                paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
+                                backgroundColor: 'rgba(239,68,68,0.1)',
+                                borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)',
+                            }}>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ef4444', fontSize: 9, letterSpacing: 1 }}>
+                                    EXPIRED
+                                </Text>
+                            </View>
+                        )}
                     </View>
 
                     {/* Title */}
@@ -829,7 +851,7 @@ export default function DropDetailScreen() {
                                             backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
                                             alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
                                         }}>
-                                            <Image source={{ uri: hostAvatar }} style={{ width: 44, height: 44, borderRadius: 12 }} resizeMode="cover" />
+                                            <Image source={{ uri: hostAvatar }} style={{ width: 44, height: 44, borderRadius: 12 }} contentFit="cover" />
                                         </View>
                                     </TouchableOpacity>
                                     <View style={{ flex: 1 }}>

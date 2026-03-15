@@ -7,11 +7,11 @@ import { Wallet } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { HostDropManager } from '../../components/features/HostDropManager';
-import { SeekerDashboard } from '../../components/features/SeekerDashboard';
 import { HubLayoutEngine } from '../../components/hub/HubLayoutEngine';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useToast } from '../../components/providers/ToastProvider';
+import { useMyApplications } from '../../hooks/use-applications';
+import { useMyDrops } from '../../hooks/use-drops';
 import { seedDrops } from '../../lib/api';
 
 export default function HubScreen() {
@@ -21,15 +21,13 @@ export default function HubScreen() {
     const { showToast } = useToast();
     const [hubRole, setHubRole] = useState<'host' | 'seeker'>('host');
 
-    // ─── Filter State ─────────────────
-    const [searchQuery, setSearchQuery] = useState('');
-    const [typeFilter, setTypeFilter] = useState('all');
-    const [dateRange, setDateRange] = useState('all');
-    const [paidFilter, setPaidFilter] = useState<'all' | 'paid' | 'unpaid'>('all');
-
-    // ─── Dynamic Stats State (Updated via child components) ─────────────────
+    // ─── Dynamic Stats State ─────────────────
     const [hostStats, setHostStats] = useState({ posted: 0, earned: 0, escrow: 0 });
     const [seekerStats, setSeekerStats] = useState({ applied: 0, earned: 0, pending: 0 });
+
+    // ─── Fetch data for preview ─────────────────
+    const { data: myDrops = [], isLoading: dropsLoading } = useMyDrops(user?.id);
+    const { data: myApplications = [], isLoading: appsLoading } = useMyApplications(user?.id);
 
     const onRefresh = useCallback(() => {
         queryClient.invalidateQueries({ queryKey: ['profile'] });
@@ -102,22 +100,8 @@ export default function HubScreen() {
         );
     }
 
-    const renderDataContent = () => {
-        return hubRole === 'host'
-            ? <HostDropManager
-                searchQuery={searchQuery}
-                typeFilter={typeFilter}
-                dateRange={dateRange}
-                paidFilter={paidFilter}
-                onStatsUpdate={setHostStats}
-            />
-            : <SeekerDashboard
-                searchQuery={searchQuery}
-                typeFilter={typeFilter}
-                dateRange={dateRange}
-                paidFilter={paidFilter}
-                onStatsUpdate={setSeekerStats}
-            />;
+    const handleViewActivity = () => {
+        router.push({ pathname: '/hub/activity', params: { role: hubRole } } as any);
     };
 
     return (
@@ -125,17 +109,14 @@ export default function HubScreen() {
             <StatusBar style="light" />
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
                 <HubLayoutEngine
-                    renderContent={renderDataContent}
                     hubRole={hubRole}
                     onRoleChange={handleRoleSwitch}
                     hostStats={hostStats}
                     seekerStats={seekerStats}
-                    filterProps={{
-                        searchQuery, setSearchQuery,
-                        typeFilter, setTypeFilter,
-                        dateRange, setDateRange,
-                        paidFilter, setPaidFilter
-                    }}
+                    onViewActivity={handleViewActivity}
+                    drops={myDrops}
+                    applications={myApplications}
+                    isLoading={hubRole === 'host' ? dropsLoading : appsLoading}
                 />
             </SafeAreaView>
         </View>

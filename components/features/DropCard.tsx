@@ -84,7 +84,7 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
                         alignItems: 'center', justifyContent: 'center',
                         overflow: 'hidden',
                     }}>
-                        <Image source={{ uri: hostAvatar }} style={{ width: 32, height: 32, borderRadius: 8 }} resizeMode="cover" />
+                        <Image source={{ uri: hostAvatar }} style={{ width: 32, height: 32, borderRadius: 8 }} contentFit="cover" />
                     </View>
                     <View>
                         <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 13 }}>{hostName}</Text>
