@@ -497,10 +497,9 @@ export default function DropDetailScreen() {
         const lng = drop.location_lng;
         const label = drop.location_name || 'Drop Location';
 
-        const url = Platform.select({
-            ios: `maps:0,0?q=${label}@${lat},${lng}`,
-            android: `geo:0,0?q=${lat},${lng}(${label})`
-        });
+        // Google Maps Universal URL for Directions
+        // Omitting 'origin' automatically uses the device's current location as the starting point.
+        const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
         if (url) {
             RNLinking.openURL(url).catch(err => {
