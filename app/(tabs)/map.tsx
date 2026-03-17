@@ -17,7 +17,8 @@ export default function MapScreen() {
     const [userLocation, setUserLocation] = React.useState<{ lat: number; lng: number } | null>(null);
     const [permissionGranted, setPermissionGranted] = React.useState<boolean | null>(null);
 
-    const { data: drops = [], isLoading: dropsLoading, refetch: refetchDrops } = useDrops({ location: userLocation || undefined });
+    const { data: dropsData, isLoading: dropsLoading, refetch: refetchDrops } = useDrops({ location: userLocation || undefined });
+    const drops = React.useMemo(() => dropsData?.pages.flatMap(page => page.data ?? []) ?? [], [dropsData]);
     const [locationLoading, setLocationLoading] = React.useState(true);
 
     useFocusEffect(

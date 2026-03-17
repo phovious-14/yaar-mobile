@@ -54,7 +54,7 @@ function DropManageCard({ drop }: { drop: Drop }) {
 
     const router = useRouter();
     const colors = TYPE_COLORS[drop.type] || TYPE_COLORS['Work'];
-    const isExpired = drop.status === 'open' && drop.scheduled_at && new Date(drop.scheduled_at) < new Date();
+    const isExpired = drop.status === 'open' && drop.scheduled_at && new Date(new Date(drop.scheduled_at).getTime() + 3600000) < new Date();
     const statusCfg = isExpired
         ? { color: '#ef4444', bg: 'rgba(239,68,68,0.1)', icon: AlertCircle }
         : (STATUS_CONFIG[drop.status] || STATUS_CONFIG['open']);
@@ -222,7 +222,7 @@ export function HostDropManager({ searchQuery, typeFilter, dateRange, paidFilter
     const currentTab = TABS.find(t => t.id === activeTab)!;
 
     // Helper: check if a drop is expired (open + scheduled_at in the past)
-    const isDropExpired = (d: Drop) => d.status === 'open' && d.scheduled_at && new Date(d.scheduled_at) < new Date();
+    const isDropExpired = (d: Drop) => d.status === 'open' && d.scheduled_at && new Date(new Date(d.scheduled_at).getTime() + 3600000) < new Date();
 
     const filtered = parentFiltered.filter((d: Drop) => {
         if (activeTab === 'expired') return isDropExpired(d);

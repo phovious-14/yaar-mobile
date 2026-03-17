@@ -11,7 +11,13 @@ export interface Profile {
     is_marquee?: boolean;
     total_spent?: number;
     total_earned?: number;
+    expo_push_token?: string;
+    bio?: string;
     created_at?: string;
+    referral_code?: string;
+    referral_activated?: boolean;
+    is_banned?: boolean;
+    pro_tier?: 'standard' | 'hustler' | 'mogul';
 }
 
 export interface Application {
@@ -34,6 +40,7 @@ export interface Drop {
     currency: string;
     type: 'Work' | 'Instant' | 'Hire' | 'Dating';
     tags?: string[];
+    image_url?: string;
     location_lat?: number;
     location_lng?: number;
     location_name?: string;
@@ -69,4 +76,17 @@ export interface Rating {
     rating: number; // 1-5
     comment?: string;
     created_at: string;
+}
+
+export interface Referral {
+    id: string;
+    referrer_id: string;
+    referred_id: string;
+    aura_earned: number;
+    status: 'active' | 'rewarded';
+    created_at: string;
+    updated_at: string;
+    // Joined field
+    referrer?: Profile;
+    referred?: Profile;
 }

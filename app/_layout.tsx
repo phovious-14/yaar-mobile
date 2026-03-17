@@ -21,6 +21,8 @@ import { View } from 'react-native';
 
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { ToastProvider } from '@/components/providers/ToastProvider';
+import { useLocationTracking } from '@/hooks/use-location-tracking';
+import { usePushNotifications } from '@/hooks/use-push-notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -47,6 +49,11 @@ export default function Layout() {
     'SpaceGrotesk-Bold': SpaceGrotesk_700Bold,
   });
 
+  // Initialize push notifications
+  usePushNotifications();
+  // Initialize location tracking
+  useLocationTracking();
+
   if (!fontsLoaded) {
     return <View style={{ flex: 1, backgroundColor: 'black' }} />;
   }
@@ -60,7 +67,8 @@ export default function Layout() {
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'black' } }}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="drop/[id]" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="hub/activity" options={{ animation: 'slide_from_right' }} />
+
                 <Stack.Screen name="auth-callback" options={{ presentation: 'modal', headerShown: false }} />
                 <Stack.Screen name="auth/callback" options={{ presentation: 'modal', headerShown: false }} />
               </Stack>

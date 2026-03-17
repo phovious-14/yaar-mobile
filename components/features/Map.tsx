@@ -85,7 +85,7 @@ export const Map = ({ drops, onDropSelect, userLocation }: MapProps) => {
                     />
                 )}
 
-                {drops.map((drop) => {
+                {(drops ?? []).map((drop) => {
                     const lat = drop.location_lat ?? drop.location?.lat;
                     const lng = drop.location_lng ?? drop.location?.lng;
                     if (lat === undefined || lng === undefined) return null;

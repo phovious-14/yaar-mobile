@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertCircle, ArrowLeft, Camera, Check, User } from 'lucide-react-native';
+import { AlertCircle, ArrowLeft, Camera, Check, Plus, Search, User, X } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import {
     ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView,
@@ -11,16 +11,21 @@ import { useAuth } from '../../components/providers/AuthProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { useProfile, useUpdateProfile } from '../../hooks/use-profile';
 
-const AVAILABILITY_TAGS = [
+const ALL_SKILLS = [
     // Work
-    'Plumbing', 'Electric', 'Cleaning', 'Moving', 'Painting', 'Carpentry', 'Gardening', 'Repair',
+    'Plumbing', 'Electric', 'Cleaning', 'Carpentry', 'AC Repair', 'Painting', 'Moving', 'Driver', 'Cook', 'Maid',
+    'Babysitter', 'Elderly Care', 'Patient Care', 'Security Guard', 'Labor', 'Car Mech', 'Bike Repair', 'Pest Control',
+    'Gardening', 'Landscaping', 'Interior Design', 'Architecture', 'Web Dev', 'Graphic Design', 'Content Writing',
+    'SEO', 'Data Entry', 'Virtual Assistant', 'Tutor', 'Music Lesson', 'Fitness Trainer', 'Yoga', 'Photography',
+    'Videography', 'Event Planner', 'DJ', 'Makeup Artist', 'Hair Stylist', 'Mehandi', 'Car Wash', 'Home Salon', 'IT Support',
     // Instant
-    'Delivery', 'Errand', 'Pet Care', 'Pickup', 'Quick Fix', 'Laundry', 'Groceries', 'Transport',
-    // Hire
-    'Tech', 'Driving', 'Marketing', 'Cooking', 'Design', 'Writing', 'Teaching', 'Sales',
-    // Dating / Social
-    'Coffee', 'Fitness', 'Study', 'Hangout', 'Travel', 'Gaming', 'Music', 'Food'
-];
+    'Delivery', 'Groceries', 'Medicine', 'Food', 'Ride', 'Keys/Docs', 'Pet Care', 'Laundry', 'Heavy Lifting',
+    'Emergency', 'Line Standing', 'Errand', 'Vegetables', 'Fruits', 'Milk/Dairy', 'Pharmacy', 'Bandages',
+    'Painkillers', 'Sanitary Pads', 'Diapers', 'Baby Food', 'Water', 'Ice', 'Snacks', 'Coffee', 'Tea',
+    'Printing', 'Xerox', 'Cash', 'Fuel', 'Jump Start', 'Towing', 'Locksmith', 'Courier',
+    // Social
+    'Study', 'Hangout', 'Travel', 'Gaming', 'Music'
+].sort();
 
 export default function EditProfileScreen() {
     const router = useRouter();
@@ -48,10 +53,12 @@ export default function EditProfileScreen() {
 
     // Form State
     const [name, setName] = useState('');
+    const [bio, setBio] = useState('');
     const [mobile, setMobile] = useState('');
     const [upiId, setUpiId] = useState('');
     const [gender, setGender] = useState('');
     const [availableFor, setAvailableFor] = useState<string[]>([]);
+    const [tagSearch, setTagSearch] = useState('');
     const [avatarUrl, setAvatarUrl] = useState('');
 
     // Validation State
@@ -60,6 +67,7 @@ export default function EditProfileScreen() {
     useEffect(() => {
         if (profile) {
             setName(profile.name || user?.user_metadata?.full_name || '');
+            setBio(profile.bio || '');
             setMobile(profile.mobile || '');
             setUpiId(profile.upi_id || '');
             setGender(profile.gender || '');
@@ -102,6 +110,7 @@ export default function EditProfileScreen() {
                 id: user.id,
                 updates: {
                     name,
+                    bio,
                     mobile,
                     upi_id: upiId,
                     gender,
@@ -133,10 +142,17 @@ export default function EditProfileScreen() {
     const toggleTag = (tag: string) => {
         if (availableFor.includes(tag)) {
             setAvailableFor(availableFor.filter(t => t !== tag));
-        } else {
+        } else if (availableFor.length < 15) {
             setAvailableFor([...availableFor, tag]);
+            setTagSearch(''); // Clear search logic
         }
     };
+
+    const filteredTags = React.useMemo(() => {
+        const unselected = ALL_SKILLS.filter(t => !availableFor.includes(t));
+        if (!tagSearch.trim()) return unselected;
+        return unselected.filter(t => t.toLowerCase().includes(tagSearch.toLowerCase()));
+    }, [availableFor, tagSearch]);
 
     if (loading) {
         return (
@@ -233,6 +249,20 @@ export default function EditProfileScreen() {
                                 )}
                             </View>
 
+                            {/* Bio */}
+                            <View>
+                                <Text style={labelStyle}>Bio</Text>
+                                <TextInput
+                                    value={bio}
+                                    onChangeText={setBio}
+                                    style={[inputStyle, { height: 80, textAlignVertical: 'top', paddingTop: 14 }]}
+                                    placeholder="Tell us about yourself..."
+                                    placeholderTextColor="#444"
+                                    multiline
+                                    numberOfLines={3}
+                                />
+                            </View>
+
                             {/* Mobile */}
                             <View>
                                 <Text style={labelStyle}>Mobile Number</Text>
@@ -295,30 +325,99 @@ export default function EditProfileScreen() {
                             </View>
 
                             {/* Available For */}
+                            {/* Available For - Selective Chip Search */}
                             <View>
-                                <Text style={labelStyle}>Available For (Tags)</Text>
-                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                                    {AVAILABILITY_TAGS.map(tag => {
-                                        const selected = availableFor.includes(tag);
-                                        return (
-                                            <TouchableOpacity
-                                                key={tag}
-                                                onPress={() => toggleTag(tag)}
-                                                style={{
-                                                    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8,
-                                                    backgroundColor: selected ? 'rgba(167,139,250,0.15)' : 'rgba(255,255,255,0.03)',
-                                                    borderWidth: 1,
-                                                    borderColor: selected ? 'rgba(167,139,250,0.4)' : 'rgba(255,255,255,0.06)',
-                                                }}
-                                            >
-                                                <Text style={{
-                                                    fontFamily: 'SpaceGrotesk-Bold',
-                                                    fontSize: 11,
-                                                    color: selected ? '#A78BFA' : '#666'
-                                                }}>{tag}</Text>
-                                            </TouchableOpacity>
-                                        );
-                                    })}
+                                <Text style={labelStyle}>Expertise & Skills</Text>
+                                <View style={{ marginBottom: 16 }}>
+                                    {/* Selected Chips */}
+                                    {availableFor.length > 0 && (
+                                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+                                            {availableFor.map(tag => (
+                                                <TouchableOpacity
+                                                    key={tag}
+                                                    onPress={() => toggleTag(tag)}
+                                                    style={{
+                                                        paddingLeft: 10, paddingRight: 8, paddingVertical: 6,
+                                                        borderRadius: 20,
+                                                        backgroundColor: 'rgba(193,255,114,0.2)',
+                                                        flexDirection: 'row', alignItems: 'center', gap: 4,
+                                                        borderWidth: 1, borderColor: 'rgba(193,255,114,0.4)'
+                                                    }}
+                                                >
+                                                    <Text style={{
+                                                        fontFamily: 'SpaceGrotesk-Bold',
+                                                        fontSize: 10,
+                                                        color: '#C1FF72',
+                                                        textTransform: 'uppercase',
+                                                    }}>{tag}</Text>
+                                                    <X size={12} color="#C1FF72" />
+                                                </TouchableOpacity>
+                                            ))}
+                                        </View>
+                                    )}
+
+                                    {/* Search Input */}
+                                    <View style={{
+                                        flexDirection: 'row', alignItems: 'center',
+                                        backgroundColor: 'rgba(255,255,255,0.03)',
+                                        borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+                                        borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10,
+                                        marginBottom: 10
+                                    }}>
+                                        <Search size={14} color="#555" style={{ marginRight: 8 }} />
+                                        <TextInput
+                                            placeholder={availableFor.length === 0 ? "Search skills (e.g. Plumbing)..." : "Add more skills..."}
+                                            placeholderTextColor="#444"
+                                            value={tagSearch}
+                                            onChangeText={setTagSearch}
+                                            style={{
+                                                flex: 1,
+                                                fontFamily: 'Outfit-Regular', color: '#fff', fontSize: 13,
+                                                padding: 0
+                                            }}
+                                        />
+                                    </View>
+
+                                    {/* Suggestions - Scrollable Dropdown */}
+                                    <ScrollView
+                                        style={{
+                                            backgroundColor: 'rgba(255,255,255,0.03)',
+                                            borderRadius: 12,
+                                            borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
+                                            maxHeight: 200,
+                                        }}
+                                        nestedScrollEnabled={true}
+                                        keyboardShouldPersistTaps="handled"
+                                    >
+                                        {filteredTags.length === 0 ? (
+                                            <Text style={{
+                                                fontFamily: 'Outfit-Regular', color: '#666', fontSize: 12,
+                                                padding: 12, textAlign: 'center'
+                                            }}>
+                                                No skills found for "{tagSearch}"
+                                            </Text>
+                                        ) : (
+                                            filteredTags.map((tag, index) => (
+                                                <TouchableOpacity
+                                                    key={tag}
+                                                    onPress={() => toggleTag(tag)}
+                                                    style={{
+                                                        paddingHorizontal: 16, paddingVertical: 12,
+                                                        borderBottomWidth: index === filteredTags.length - 1 ? 0 : 1,
+                                                        borderBottomColor: 'rgba(255,255,255,0.05)',
+                                                        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                                                    }}
+                                                >
+                                                    <Text style={{
+                                                        fontFamily: 'SpaceGrotesk-Medium',
+                                                        fontSize: 13,
+                                                        color: '#ddd',
+                                                    }}>{tag}</Text>
+                                                    <Plus size={14} color="#666" />
+                                                </TouchableOpacity>
+                                            ))
+                                        )}
+                                    </ScrollView>
                                 </View>
                             </View>
 

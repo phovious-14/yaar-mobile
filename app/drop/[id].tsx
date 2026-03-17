@@ -1,21 +1,23 @@
+import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, CheckCircle, Clock, CreditCard, Edit3, MapPin, Share2, Star, User, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, AppState, Image, Modal, Platform, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreateDrop } from '../../components/features/CreateDrop';
+import { ReportModal } from '../../components/features/ReportModal';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useToast } from '../../components/providers/ToastProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { RatingModal } from '../../components/ui/RatingModal';
+import { SkeletonDropDetail } from '../../components/ui/SkeletonDropDetail';
 import { useAcceptApplicant, useApplyToDrop, useCheckIfApplied, useDropApplications } from '../../hooks/use-applications';
 import { useConfirmExchangeStats, useDrop, useUpdateDropPaid, useUpdateDropStatus } from '../../hooks/use-drops';
 import { useIncrementReputation, useProfile } from '../../hooks/use-profile';
 import { useDropRatings, useHasRated, useSubmitRating } from '../../hooks/use-ratings';
 import { formatScheduled } from '../../lib/date-utils';
-import { maskUpiId, openUpiPayment } from '../../lib/utils/upi';
 import { Application } from '../../types';
 
 const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string; label: string }> = {
@@ -35,11 +37,12 @@ const BOUNTY_LABELS: Record<string, string> = {
 
 
 // ─── Host Controls Component ───
-function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, alreadyRated, incrementReputationMutation }: {
+function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading, onShowRating, alreadyRated, incrementReputationMutation }: {
     drop: any;
     onRefresh: () => void;
     showModal: any;
     closeModal: any;
+    setModalLoading: (loading: boolean) => void;
     onShowRating?: (rateeId: string, rateeName: string) => void;
     alreadyRated?: boolean;
     incrementReputationMutation: any;
@@ -154,99 +157,42 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                 )}
 
                 {drop.status === 'completed' && !drop.paid && (() => {
-                    const seekerUpi = acceptedSeeker?.upi_id;
                     const seekerName = acceptedSeeker?.name || 'Seeker';
 
-                    const handlePayViaUpi = async () => {
-                        if (!seekerUpi) {
-                            // No UPI — manual mark paid
-                            showModal({
-                                title: 'Mark as Paid',
-                                message: `The seeker hasn't added their UPI ID yet. Mark this drop as paid manually?`,
-                                type: 'question',
-                                confirmLabel: 'MARK PAID',
-                                onConfirm: async () => {
-                                    try {
-                                        await payMutation.mutateAsync({ id: drop.id, paid: true });
+                    const handlePay = async () => {
+                        if (!acceptedApplicant) return;
+                        setModalLoading(true);
+                        try {
+                            await payMutation.mutateAsync({ id: drop.id, paid: true });
 
-                                        // Update financial stats
-                                        await statsMutation.mutateAsync({
-                                            hostId: drop.host_id,
-                                            workerId: acceptedApplicant!.seeker_id,
-                                            bounty: drop.bounty || 0
-                                        });
-
-                                        closeModal();
-                                        if (onShowRating && acceptedSeeker) {
-                                            onShowRating(acceptedApplicant!.seeker_id, acceptedSeeker.name || 'Seeker');
-                                        }
-                                    } catch (e: any) {
-                                        showModal({ title: 'Error', message: e.message, type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
-                                    }
-                                }
+                            // Update financial stats
+                            await statsMutation.mutateAsync({
+                                hostId: drop.host_id,
+                                workerId: acceptedApplicant.seeker_id,
+                                bounty: drop.bounty || 0
                             });
-                            return;
-                        }
 
-                        // Show confirmation with UPI details
-                        showModal({
-                            title: 'Pay via UPI',
-                            message: `Pay ₹${drop.bounty?.toLocaleString('en-IN')} to ${seekerName}\n\nUPI: ${maskUpiId(seekerUpi)}`,
-                            type: 'question',
-                            confirmLabel: 'OPEN UPI',
-                            onConfirm: async () => {
-                                closeModal();
-                                const opened = await openUpiPayment({
-                                    upiId: seekerUpi,
-                                    amount: drop.bounty || 0,
-                                    payeeName: seekerName,
-                                    note: `Yaar Drop: ${drop.title}`,
-                                    transactionRef: drop.id,
-                                });
-
-                                if (opened) {
-                                    // Wait a moment for UPI app to open, then listen for return
-                                    const subscription = AppState.addEventListener('change', (nextState) => {
-                                        if (nextState === 'active') {
-                                            subscription.remove();
-                                            // User returned — ask if they completed payment
-                                            setTimeout(() => {
-                                                showModal({
-                                                    title: 'Payment Complete?',
-                                                    message: `Did you complete the payment of ₹${drop.bounty?.toLocaleString('en-IN')} to ${seekerName}?`,
-                                                    type: 'question',
-                                                    confirmLabel: 'YES, PAID',
-                                                    onConfirm: async () => {
-                                                        try {
-                                                            await payMutation.mutateAsync({ id: drop.id, paid: true });
-
-                                                            // Update financial stats
-                                                            await statsMutation.mutateAsync({
-                                                                hostId: drop.host_id,
-                                                                workerId: acceptedApplicant!.seeker_id,
-                                                                bounty: drop.bounty || 0
-                                                            });
-
-                                                            closeModal();
-                                                            if (onShowRating && acceptedSeeker) {
-                                                                onShowRating(acceptedApplicant!.seeker_id, acceptedSeeker.name || 'Seeker');
-                                                            }
-                                                        } catch (e: any) {
-                                                            showModal({ title: 'Error', message: e.message, type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
-                                                        }
-                                                    }
-                                                });
-                                            }, 500);
-                                        }
-                                    });
-                                }
+                            closeModal();
+                            if (onShowRating && acceptedSeeker) {
+                                onShowRating(acceptedApplicant.seeker_id, acceptedSeeker.name || 'Seeker');
                             }
-                        });
+                        } catch (e: any) {
+                            setModalLoading(false);
+                            showModal({ title: 'Error', message: e.message, type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
+                        }
                     };
 
                     return (
                         <TouchableOpacity
-                            onPress={handlePayViaUpi}
+                            onPress={() => {
+                                showModal({
+                                    title: 'Confirm Payment',
+                                    message: `Confirm that you have paid ₹${drop.bounty?.toLocaleString('en-IN')} to ${seekerName}?`,
+                                    type: 'question',
+                                    confirmLabel: 'YES, PAID',
+                                    onConfirm: handlePay
+                                });
+                            }}
                             disabled={payMutation.isPending || statsMutation.isPending}
                             style={{
                                 flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
@@ -259,9 +205,7 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                             ) : (
                                 <>
                                     <CreditCard size={14} color="#22c55e" />
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#22c55e', fontSize: 11 }}>
-                                        {seekerUpi ? 'PAY VIA UPI' : 'MARK PAID'}
-                                    </Text>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#22c55e', fontSize: 11 }}>PAY</Text>
                                 </>
                             )}
                         </TouchableOpacity>
@@ -294,7 +238,6 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                         Applicants ({applicants.length})
                     </Text>
                     {fetchingApps && <ActivityIndicator size="small" color="#fff" />}
-
                     {!fetchingApps && applicants.length === 0 && (
                         <Text style={{ fontFamily: 'Outfit-Regular', color: '#444', fontSize: 12, fontStyle: 'italic' }}>
                             No applications yet.
@@ -304,7 +247,12 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                     {applicants.map((a: Application) => {
                         const seeker: any = a.seeker || { name: 'Unknown', mobile: '', aura: 0, avatar_url: undefined };
                         const avatar = seeker.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${seeker.name}`;
-                        const phone = seeker.mobile || 'No Phone';
+
+                        // Smart Matching Logic
+                        const seekerSkills = seeker.available_for || [];
+                        const dropTags = drop.tags || [];
+                        const matchingTags = dropTags.filter((tag: string) => seekerSkills.includes(tag));
+                        const isMatch = matchingTags.length > 0;
 
                         return (
                             <View key={a.id} style={{
@@ -312,12 +260,36 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                                 borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)'
                             }}>
                                 <TouchableOpacity onPress={() => router.push(`/profile/user-profile?id=${a.seeker_id}` as any)}>
-                                    <Image source={{ uri: avatar }} style={{ width: 32, height: 32, borderRadius: 10, marginRight: 10 }} />
+                                    <Image
+                                        source={{ uri: avatar }}
+                                        style={{ width: 32, height: 32, borderRadius: 10, marginRight: 10 }}
+                                        contentFit="cover"
+                                        transition={300}
+                                    />
                                 </TouchableOpacity>
                                 <View style={{ flex: 1 }}>
-                                    <Text style={{ fontFamily: 'Outfit-Medium', color: '#ddd', fontSize: 13 }}>{seeker.name}</Text>
                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                                        <Text style={{ fontFamily: 'Outfit-Medium', color: '#ddd', fontSize: 13 }}>{seeker.name}</Text>
+                                        {isMatch && (
+                                            <View style={{
+                                                backgroundColor: 'rgba(193, 255, 114, 0.1)',
+                                                borderWidth: 1, borderColor: 'rgba(193, 255, 114, 0.3)',
+                                                borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1
+                                            }}>
+                                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#C1FF72', fontSize: 8, textTransform: 'uppercase' }}>
+                                                    ⚡ Match
+                                                </Text>
+                                            </View>
+                                        )}
+                                    </View>
+
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
                                         <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10 }}>⚡ {seeker.aura || 0}</Text>
+                                        {isMatch && (
+                                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 10 }} numberOfLines={1}>
+                                                • Matches: {matchingTags.join(', ')}
+                                            </Text>
+                                        )}
                                     </View>
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -377,6 +349,8 @@ function HostControls({ drop, onRefresh, showModal, closeModal, onShowRating, al
                                 <Image
                                     source={{ uri: acceptedSeeker.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${acceptedSeeker.name}` }}
                                     style={{ width: 36, height: 36, borderRadius: 10, marginRight: 10 }}
+                                    contentFit="cover"
+                                    transition={300}
                                 />
                             </TouchableOpacity>
                             <View style={{ flex: 1 }}>
@@ -417,17 +391,21 @@ export default function DropDetailScreen() {
         confirmLabel?: string;
         type: ModalType;
         onConfirm?: () => void;
+        loading?: boolean;
     }>({
         visible: false,
         title: '',
         message: '',
         type: 'info',
+        loading: false,
     });
 
-    const showModal = (config: Omit<typeof modalConfig, 'visible'>) => setModalConfig({ ...config, visible: true });
-    const closeModal = () => setModalConfig(prev => ({ ...prev, visible: false }));
+    const showModal = (config: Omit<typeof modalConfig, 'visible'>) => setModalConfig({ ...config, visible: true, loading: false });
+    const closeModal = () => setModalConfig(prev => ({ ...prev, visible: false, loading: false }));
+    const setModalLoading = (loading: boolean) => setModalConfig(prev => ({ ...prev, loading }));
 
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [isReportModalVisible, setIsReportModalVisible] = useState(false);
 
     // Hooks for actions
     const incrementReputationMutation = useIncrementReputation();
@@ -519,10 +497,9 @@ export default function DropDetailScreen() {
         const lng = drop.location_lng;
         const label = drop.location_name || 'Drop Location';
 
-        const url = Platform.select({
-            ios: `maps:0,0?q=${label}@${lat},${lng}`,
-            android: `geo:0,0?q=${lat},${lng}(${label})`
-        });
+        // Google Maps Universal URL for Directions
+        // Omitting 'origin' automatically uses the device's current location as the starting point.
+        const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
         if (url) {
             RNLinking.openURL(url).catch(err => {
@@ -566,12 +543,7 @@ export default function DropDetailScreen() {
     };
 
     if (loading) {
-        return (
-            <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
-                <StatusBar style="light" />
-                <ActivityIndicator size="large" color="#FF5733" />
-            </View>
-        );
+        return <SkeletonDropDetail />;
     }
 
     if (!drop) {
@@ -588,8 +560,7 @@ export default function DropDetailScreen() {
     const hostAvatar = drop.host?.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${hostName}`;
     const hostAura = drop.host?.aura;
     const createdAt = drop.created_at ? new Date(drop.created_at) : null;
-    const isExpired = drop.scheduled_at ? new Date(drop.scheduled_at) < new Date() : false;
-    const displayStatus = isExpired ? 'expired' : drop.status;
+    const isExpired = drop.status === 'open' && drop.scheduled_at ? new Date(new Date(drop.scheduled_at).getTime() + 3600000) < new Date() : false;
 
     return (
         <View style={{ flex: 1, backgroundColor: '#000' }}>
@@ -621,11 +592,29 @@ export default function DropDetailScreen() {
                             >
                                 <Share2 size={18} color="#666" />
                             </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={() => setIsReportModalVisible(true)}
+                                style={{ padding: 8, marginLeft: 8 }}
+                            >
+                                <Text style={{ fontFamily: 'Outfit-Medium', color: '#EF4444', fontSize: 13 }}>Report</Text>
+                            </TouchableOpacity>
                         </View>
                     </View>
 
-                    {/* Type Badge + Status */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, marginBottom: 8 }}>
+                    {/* Hero Image */}
+                    {drop.image_url && (
+                        <View style={{ marginHorizontal: 20, marginBottom: 16, marginTop: 4, borderRadius: 16, overflow: 'hidden', height: 200 }}>
+                            <Image
+                                source={{ uri: drop.image_url }}
+                                style={{ width: '100%', height: '100%' }}
+                                contentFit="cover"
+                                transition={500}
+                            />
+                        </View>
+                    )}
+
+                    {/* Type Badge + Status + Expired */}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, marginBottom: 8, flexWrap: 'wrap' }}>
                         <View style={{
                             paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6,
                             backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
@@ -636,14 +625,37 @@ export default function DropDetailScreen() {
                         </View>
                         <View style={{
                             paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
-                            backgroundColor: isExpired ? 'rgba(239,68,68,0.1)' : displayStatus === 'open' ? 'rgba(34,197,94,0.1)' : 'rgba(255,255,255,0.05)',
+                            backgroundColor: drop.status === 'open' ? 'rgba(34,197,94,0.1)'
+                                : drop.status === 'active' ? 'rgba(59,130,246,0.1)'
+                                    : drop.status === 'completed' ? 'rgba(167,139,250,0.1)'
+                                        : 'rgba(255,255,255,0.05)',
                             borderWidth: 1,
-                            borderColor: isExpired ? 'rgba(239,68,68,0.2)' : displayStatus === 'open' ? 'rgba(34,197,94,0.2)' : 'rgba(255,255,255,0.08)',
+                            borderColor: drop.status === 'open' ? 'rgba(34,197,94,0.2)'
+                                : drop.status === 'active' ? 'rgba(59,130,246,0.2)'
+                                    : drop.status === 'completed' ? 'rgba(167,139,250,0.2)'
+                                        : 'rgba(255,255,255,0.08)',
                         }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: isExpired ? '#ef4444' : displayStatus === 'open' ? '#22c55e' : '#888', fontSize: 9, letterSpacing: 1, textTransform: 'uppercase' }}>
-                                {displayStatus}
+                            <Text style={{
+                                fontFamily: 'SpaceGrotesk-Bold', fontSize: 9, letterSpacing: 1, textTransform: 'uppercase',
+                                color: drop.status === 'open' ? '#22c55e'
+                                    : drop.status === 'active' ? '#3b82f6'
+                                        : drop.status === 'completed' ? '#a78bfa'
+                                            : '#888',
+                            }}>
+                                {drop.status}
                             </Text>
                         </View>
+                        {isExpired && (
+                            <View style={{
+                                paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
+                                backgroundColor: 'rgba(239,68,68,0.1)',
+                                borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)',
+                            }}>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ef4444', fontSize: 9, letterSpacing: 1 }}>
+                                    EXPIRED
+                                </Text>
+                            </View>
+                        )}
                     </View>
 
                     {/* Title */}
@@ -757,12 +769,22 @@ export default function DropDetailScreen() {
                                 onRefresh={() => { }}
                                 showModal={showModal}
                                 closeModal={closeModal}
-                                onShowRating={(rateeId, name) => setRatingTarget({ rateeId, name })}
+                                setModalLoading={setModalLoading}
+                                onShowRating={(rateeId, name) => {
+                                    setRatingTarget({ rateeId, name });
+                                }}
                                 alreadyRated={alreadyRated}
                                 incrementReputationMutation={incrementReputationMutation}
                             />
                         </View>
                     )}
+
+                    <ReportModal
+                        isVisible={isReportModalVisible}
+                        onClose={() => setIsReportModalVisible(false)}
+                        reportedId={drop.id}
+                        type="drop"
+                    />
 
                     {/* ──── Ratings Section ──── */}
                     {drop.status === 'completed' && drop.paid && ratings.length > 0 && (
@@ -828,7 +850,7 @@ export default function DropDetailScreen() {
                                             backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
                                             alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
                                         }}>
-                                            <Image source={{ uri: hostAvatar }} style={{ width: 44, height: 44, borderRadius: 12 }} resizeMode="cover" />
+                                            <Image source={{ uri: hostAvatar }} style={{ width: 44, height: 44, borderRadius: 12 }} contentFit="cover" />
                                         </View>
                                     </TouchableOpacity>
                                     <View style={{ flex: 1 }}>

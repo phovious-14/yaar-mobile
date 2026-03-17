@@ -1,6 +1,7 @@
 import { Profile } from '../../types';
 import { supabase } from '../supabase';
 import { checkRateLimit } from '../utils/rate-limiter';
+import { generateReferralCode } from '../utils/referral';
 
 export async function fetchProfile(id: string) {
     const { data, error } = await supabase
@@ -17,9 +18,15 @@ export async function fetchProfile(id: string) {
 }
 
 export async function createProfile(profile: Profile) {
+    // Generate referral code if not provided
+    const profileWithCode = {
+        ...profile,
+        referral_code: profile.referral_code || generateReferralCode()
+    };
+
     const { data, error } = await supabase
         .from('profiles')
-        .insert([profile])
+        .insert([profileWithCode])
         .select()
         .single();
 
@@ -45,6 +52,18 @@ export async function updateProfile(id: string, updates: Partial<Profile>) {
 
     if (error) throw error;
     return data as Profile;
+}
+
+export async function updatePushToken(userId: string, token: string) {
+    const { error } = await supabase
+        .from('profiles')
+        .update({ expo_push_token: token })
+        .eq('id', userId);
+
+    if (error) {
+        console.error('Error updating push token:', error);
+        // Don't throw, just log. Setup shouldn't block app usage.
+    }
 }
 
 export async function incrementReputation(userId: string, amount: number) {

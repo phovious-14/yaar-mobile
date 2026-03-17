@@ -9,8 +9,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DropCard } from '../../components/features/DropCard';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { Button } from '../../components/ui/Button';
+import { SkeletonDropCard } from '../../components/ui/SkeletonDropCard';
 import { useDrops } from '../../hooks/use-drops';
-import { Drop } from '../../types';
 
 // ─── Filter chip definitions (type-only) ─────────────────
 type FilterId = 'all' | 'Work' | 'Instant' | 'Hire' | 'Dating';
@@ -85,13 +85,29 @@ export default function HomeScreen() {
     requestLocationPermission();
   }, []);
 
-  const { data: drops = [], isLoading: loading, isFetching: refreshing, refetch } = useDrops({
-    location: userLocation ? { lat: userLocation.lat, lng: userLocation.lng, radiusKm: 10 } : undefined,
-    type: 'all', // Fetch all to ensure counts are correct
+  // ─── Data Fetching ─────────────────
+  const {
+    data,
+    isLoading: loading,
+    isFetching: refreshing,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage
+  } = useDrops({
+    location: userLocation ? { lat: userLocation.lat, lng: userLocation.lng, radiusKm: 5 } : undefined,
+    type: activeFilter,
     search: debouncedSearch,
   });
 
-  // No need for separate useEffect for fetching, handled by useQuery
+  const drops = useMemo(() => {
+    return data?.pages.flatMap(page => page.data ?? []) || [];
+  }, [data]);
+
+  // Count drops per type for badges - separate query or approximate based on loaded data
+  const filterCounts = useMemo(() => {
+    return { all: 0, Work: 0, Instant: 0, Hire: 0, Dating: 0 };
+  }, []);
 
   const onRefresh = useCallback(() => {
     if (locationPermission === true) {
@@ -102,28 +118,11 @@ export default function HomeScreen() {
     }
   }, [locationPermission, refetch]);
 
-  // ─── Filter by type + text search ─────────────────
-  // Client-side filtering to keep counts accurate
-  const filteredDrops = useMemo(() => {
-    if (activeFilter === 'all') return drops;
-    return drops.filter((d: Drop) => d.type === activeFilter);
-  }, [drops, activeFilter]);
-
-  // Count drops per type for badges
-  const filterCounts = useMemo(() => {
-    const counts: Record<FilterId, number> = { all: drops.length, Work: 0, Instant: 0, Hire: 0, Dating: 0 };
-    drops.forEach((d: Drop) => {
-      if (d.type in counts) counts[d.type as FilterId]++;
-    });
-    return counts;
-  }, [drops]);
-
-  // ─── Stable header ─────────────────
+  // ─── Header ─────────────────
   const header = useMemo(() => (
     <View style={{ marginBottom: 16 }}>
       {/* Top Bar */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, paddingHorizontal: 16, paddingTop: 8 }}>
-        {/* Left: Logo & Location */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Image source={require('../../assets/images/logo-icon.png')} style={{ width: 32, height: 32, borderRadius: 8 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -134,7 +133,6 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Right: Search & Profile */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <TouchableOpacity
             onPress={() => router.push('/pro/subscribe' as any)}
@@ -165,7 +163,6 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {/* Search Bar (Popup) */}
       {showSearch && (
         <View style={{ paddingHorizontal: 16, marginBottom: 12 }}>
           <View style={{ backgroundColor: '#0D0D0D', borderWidth: 1, borderColor: 'rgba(255,87,51,0.5)', borderRadius: 20, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, height: 42 }}>
@@ -190,11 +187,10 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {/* Filter Chips — by type only */}
+      {/* Filter Chips */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 32, gap: 6 }}>
         {FILTER_CHIPS.map((chip) => {
           const isActive = activeFilter === chip.id;
-          const count = filterCounts[chip.id];
           return (
             <TouchableOpacity
               key={chip.id}
@@ -213,18 +209,6 @@ export default function HomeScreen() {
                 color: isActive ? chip.activeText : '#888',
                 textTransform: 'uppercase', letterSpacing: 0.8,
               }}>{chip.label}</Text>
-              {count > 0 && (
-                <View style={{
-                  minWidth: 16, height: 16, borderRadius: 8,
-                  backgroundColor: isActive ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.08)',
-                  alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,
-                }}>
-                  <Text style={{
-                    fontFamily: 'SpaceGrotesk-Bold', fontSize: 9,
-                    color: isActive ? chip.activeText : '#666',
-                  }}>{count}</Text>
-                </View>
-              )}
             </TouchableOpacity>
           );
         })}
@@ -232,58 +216,54 @@ export default function HomeScreen() {
     </View>
   ), [isActiveMode, activeFilter, filterCounts, searchInput, user, locationName, showSearch]);
 
-  if (locationPermission === false) {
-    return (
-      <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }}>
-        <StatusBar style="light" />
-        <MapPin size={48} color="#FF5733" />
-        <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 20, marginTop: 16, marginBottom: 8, textAlign: 'center' }}>Location Needed</Text>
-        <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', textAlign: 'center', marginBottom: 32 }}>
-          To see drops around you, we need access to your location.
-        </Text>
-        <Button variant="primary" size="lg" onPress={requestLocationPermission}>
-          Enable Location
-        </Button>
-      </View>
-    );
-  }
+  if (locationPermission === false) return (
+    <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }}>
+      <StatusBar style="light" />
+      <MapPin size={48} color="#FF5733" />
+      <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 20, marginTop: 16, marginBottom: 8, textAlign: 'center' }}>Location Needed</Text>
+      <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', textAlign: 'center', marginBottom: 32 }}>To see drops around you, we need access to your location.</Text>
+      <Button variant="primary" size="lg" onPress={requestLocationPermission}>Enable Location</Button>
+    </View>
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         {header}
-        <FlatList
-          data={filteredDrops}
-          keyExtractor={item => item.id}
-          renderItem={({ item }) => (
-            <View style={{ paddingHorizontal: 16 }}>
-              <DropCard drop={item} userLocation={userLocation} onPress={() => router.push(`/drop/${item.id}` as any)} />
-            </View>
-          )}
-          contentContainerStyle={{ paddingBottom: 100 }}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor="#FF5733"
-              colors={["#FF5733"]}
-            />
-          }
-          ListEmptyComponent={
-            !loading ? (
+        {loading && !refreshing ? (
+          <View style={{ padding: 16 }}>
+            <SkeletonDropCard />
+            <SkeletonDropCard />
+            <SkeletonDropCard />
+          </View>
+        ) : (
+          <FlatList
+            data={drops}
+            keyExtractor={item => item.id}
+            renderItem={({ item }) => (
+              <View style={{ paddingHorizontal: 16 }}>
+                <DropCard drop={item} userLocation={userLocation} onPress={() => router.push(`/drop/${item.id}` as any)} />
+              </View>
+            )}
+            contentContainerStyle={{ paddingBottom: 100 }}
+            onEndReached={() => {
+              if (hasNextPage) fetchNextPage();
+            }}
+            onEndReachedThreshold={0.5}
+            ListFooterComponent={isFetchingNextPage ? <ActivityIndicator color="#FF5733" style={{ marginVertical: 20 }} /> : null}
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF5733" colors={["#FF5733"]} />
+            }
+            ListEmptyComponent={
               <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 80 }}>
                 <Text style={{ fontFamily: 'Outfit-Regular', color: '#555', fontSize: 14 }}>
                   {searchInput ? `No results for "${searchInput}"` : 'No drops found'}
                 </Text>
               </View>
-            ) : (
-              <View style={{ paddingVertical: 80 }}>
-                <ActivityIndicator size="large" color="#FF5733" />
-              </View>
-            )
-          }
-        />
+            }
+          />
+        )}
       </SafeAreaView>
     </View>
   );

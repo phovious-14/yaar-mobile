@@ -1,12 +1,15 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
+
+import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { Briefcase, Clock, Heart, MapPin, Sparkles, Zap } from 'lucide-react-native';
+import { Briefcase, Camera, Clock, MapPin, Plus, Search, Trash2, X, Zap } from 'lucide-react-native';
 import * as React from 'react';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useCreateDrop, useUpdateDrop } from '../../hooks/use-drops';
 import { analyzeMission } from '../../lib/api/moderation';
 import { formatScheduled } from '../../lib/date-utils';
+import { supabase } from '../../lib/supabase';
 import { Drop } from '../../types';
 import { useAuth } from '../providers/AuthProvider';
 import { ConfirmationModal, ModalType } from '../ui/ConfirmationModal';
@@ -20,15 +23,25 @@ interface CreateDropProps {
 const DROP_TYPES = [
     { id: 'Work', label: 'Work', desc: 'Gigs, Tasks & Bounties', icon: Briefcase, color: '#C1FF72' },
     { id: 'Instant', label: 'Instant', desc: 'Quick help right now', icon: Zap, color: '#FBBF24' },
-    { id: 'Hire', label: 'Hire', desc: 'Jobs & Positions', icon: Sparkles, color: '#A78BFA' },
-    { id: 'Dating', label: 'Dating', desc: 'Meet & Hang out', icon: Heart, color: '#FB7185' },
+    // { id: 'Hire', label: 'Hire', desc: 'Jobs & Positions', icon: Sparkles, color: '#A78BFA' },
+    // { id: 'Dating', label: 'Dating', desc: 'Meet & Hang out', icon: Heart, color: '#FB7185' },
 ] as const;
 
 // ─── Tags per type ─────────────────
 const TAGS_BY_TYPE: Record<string, string[]> = {
-    Work: ['Plumbing', 'Electric', 'Cleaning', 'Moving', 'Painting', 'Carpentry', 'Gardening', 'Repair'],
-    Instant: ['Delivery', 'Errand', 'Pet Care', 'Pickup', 'Quick Fix', 'Laundry', 'Groceries', 'Transport'],
-    Hire: ['Tech', 'Driving', 'Marketing', 'Cooking', 'Design', 'Writing', 'Teaching', 'Sales'],
+    Work: [
+        'Plumbing', 'Electric', 'Cleaning', 'Carpentry', 'AC Repair', 'Painting', 'Moving', 'Driver', 'Cook', 'Maid',
+        'Babysitter', 'Elderly Care', 'Patient Care', 'Security Guard', 'Labor', 'Car Mech', 'Bike Repair', 'Pest Control',
+        'Gardening', 'Landscaping', 'Interior Design', 'Architecture', 'Web Dev', 'Graphic Design', 'Content Writing',
+        'SEO', 'Data Entry', 'Virtual Assistant', 'Tutor', 'Music Lesson', 'Fitness Trainer', 'Yoga', 'Photography',
+        'Videography', 'Event Planner', 'DJ', 'Makeup Artist', 'Hair Stylist', 'Mehandi', 'Car Wash', 'Home Salon', 'IT Support'
+    ],
+    Instant: [
+        'Delivery', 'Groceries', 'Medicine', 'Food', 'Ride', 'Keys/Docs', 'Pet Care', 'Laundry', 'Heavy Lifting',
+        'Emergency', 'Line Standing', 'Errand', 'Vegetables', 'Fruits', 'Milk/Dairy', 'Pharmacy', 'Bandages',
+        'Painkillers', 'Sanitary Pads', 'Diapers', 'Baby Food', 'Water', 'Ice', 'Snacks', 'Coffee', 'Tea',
+        'Printing', 'Xerox', 'Cash', 'Fuel', 'Jump Start', 'Towing', 'Locksmith', 'Courier'
+    ],
     Dating: ['Coffee', 'Fitness', 'Study', 'Hangout', 'Travel', 'Gaming', 'Music', 'Food'],
 };
 
@@ -44,6 +57,8 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
     const [showPicker, setShowPicker] = useState(false);
     const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
     const [tags, setTags] = useState<string[]>(initialDrop?.tags || []);
+    const [tagSearch, setTagSearch] = useState('');
+    const [imageUrl, setImageUrl] = useState(initialDrop?.image_url || null);
     const [isLoading, setIsLoading] = useState(false);
 
     // Modal state
@@ -60,6 +75,18 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
         message: '',
         type: 'info',
     });
+
+    const resetForm = () => {
+        setSelectedType('Work');
+        setTotalBudget('');
+        setTitle('');
+        setDescription('');
+        setLocationName('');
+        setScheduledAt(new Date(Date.now() + 3600000));
+        setScheduledAt(new Date(Date.now() + 3600000));
+        setTags([]);
+        setImageUrl(null);
+    };
 
     const showModal = (config: Omit<typeof modalConfig, 'visible'>) => setModalConfig({ ...config, visible: true });
     const closeModal = () => setModalConfig(prev => ({ ...prev, visible: false }));
@@ -116,6 +143,32 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 coords = position.coords;
             }
 
+            // Upload Image if changed/new
+            let finalImageUrl = initialDrop?.image_url || null;
+
+            // If imageUrl is different from initial, or if it's a new drop and we have an image
+            if (imageUrl && imageUrl !== initialDrop?.image_url) {
+                try {
+                    const uploadedUrl = await uploadImage(imageUrl);
+                    if (uploadedUrl) finalImageUrl = uploadedUrl;
+                } catch (uploadError: any) {
+                    console.error("Upload failed:", uploadError);
+                    showModal({
+                        title: 'Upload Failed',
+                        message: 'Failed to upload image. Continuing without it.',
+                        type: 'error',
+                        confirmLabel: 'OK',
+                        onConfirm: () => { } // Just close
+                    });
+                    // We can choose to return here or continue. Let's continue.
+                }
+            } else if (!imageUrl) {
+                // User removed the image
+                finalImageUrl = null;
+            }
+
+
+
             const dropData = {
                 title,
                 description,
@@ -128,6 +181,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 location_lat: isEditing ? initialDrop.location_lat : coords?.latitude || 0,
                 location_lng: isEditing ? initialDrop.location_lng : coords?.longitude || 0,
                 host_id: isEditing ? initialDrop.host_id : '',
+                image_url: finalImageUrl || undefined,
             };
 
             if (isEditing) {
@@ -142,6 +196,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 type: 'success',
                 confirmLabel: 'GREAT',
                 onConfirm: () => {
+                    resetForm();
                     closeModal();
                     onClose();
                 }
@@ -164,8 +219,9 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
     const toggleTag = (tag: string) => {
         if (tags.includes(tag)) {
             setTags(tags.filter(t => t !== tag));
-        } else if (tags.length < 4) {
+        } else if (tags.length < 15) { // Increased limit
             setTags([...tags, tag]);
+            setTagSearch(''); // Clear search on add
         }
     };
 
@@ -185,12 +241,67 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
         setShowPicker(true);
     };
 
+    const pickImage = async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            allowsEditing: true,
+            aspect: [16, 9],
+            quality: 0.5,
+        });
 
-    // Reset tags when type changes
+        if (!result.canceled) {
+            setImageUrl(result.assets[0].uri);
+        }
+    };
+
+    const uploadImage = async (uri: string) => {
+        if (!uri) return null;
+
+        try {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) throw new Error("Not authenticated");
+
+            const response = await fetch(uri);
+            const arrayBuffer = await response.arrayBuffer();
+
+            const ext = uri.split('.').pop()?.toLowerCase() || 'jpg';
+            const fileName = `${user.id}/${Date.now()}.${ext}`;
+
+            const { data, error } = await supabase.storage
+                .from('drop-images')
+                .upload(fileName, arrayBuffer, {
+                    contentType: `image/${ext}`,
+                    upsert: true
+                });
+
+            if (error) throw error;
+
+            const { data: { publicUrl } } = supabase.storage
+                .from('drop-images')
+                .getPublicUrl(fileName);
+
+            return publicUrl;
+        } catch (e) {
+            console.error("Upload error detail:", e);
+            throw e;
+        }
+    };
+
+
     const handleTypeChange = (type: 'Work' | 'Instant' | 'Hire' | 'Dating') => {
         setSelectedType(type);
         setTags([]);
+        setTagSearch('');
+        if (type === 'Instant') {
+            setScheduledAt(new Date());
+        }
     };
+
+    const filteredTags = React.useMemo(() => {
+        const unselected = availableTags.filter(t => !tags.includes(t));
+        if (!tagSearch.trim()) return unselected; // Show all (scrollable)
+        return unselected.filter(t => t.toLowerCase().includes(tagSearch.toLowerCase())); // Show all matches
+    }, [availableTags, tagSearch, tags]);
 
     return (
         <KeyboardAvoidingView
@@ -198,7 +309,12 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
             keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
             style={{ flex: 1 }}
         >
-            <View style={{ flex: 1 }}>
+            <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ paddingBottom: 150, flexGrow: 1 }}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+            >
                 {/* Header */}
                 <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18, marginBottom: 2 }}>
                     {isEditing ? 'Edit Drop' : 'New Drop'}
@@ -214,6 +330,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                         return (
                             <TouchableOpacity
                                 key={t.id}
+                                disabled={isLoading}
                                 onPress={() => handleTypeChange(t.id as any)}
                                 style={{
                                     width: '48.5%',
@@ -225,7 +342,8 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                                     borderColor: isActive ? `${t.color}40` : 'rgba(255,255,255,0.06)',
                                     alignItems: 'center',
                                     flexDirection: 'row',
-                                    gap: 8
+                                    gap: 8,
+                                    opacity: isLoading ? 0.5 : 1
                                 }}
                             >
                                 <t.icon size={16} color={isActive ? t.color : '#555'} />
@@ -271,7 +389,8 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                                 placeholder="0"
                                 placeholderTextColor="#333"
                                 keyboardType="numeric"
-                                style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 22, minWidth: 60, textAlign: 'right' }}
+                                editable={!isLoading}
+                                style={{ fontFamily: 'SpaceGrotesk-Bold', color: isLoading ? '#666' : '#fff', fontSize: 22, minWidth: 60, textAlign: 'right' }}
                             />
                         </View>
                     </View>
@@ -305,7 +424,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                         <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginBottom: 8 }} />
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Text style={{ fontFamily: 'Outfit-Bold', color: '#C1FF72', fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                Seeker Receives
+                                Bounty
                             </Text>
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#C1FF72', fontSize: 16 }}>
                                 ₹{(parseFloat(totalBudget) * 0.8).toFixed(0)}
@@ -316,35 +435,78 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
 
                 {/* Title */}
                 <TextInput
-                    placeholder={selectedType === 'Hire' ? 'Role Title' : selectedType === 'Dating' ? 'What are you up for?' : 'What do you need?'}
+                    placeholder={selectedType === 'Work' ? 'Task Title (e.g., Fix Leaky Tap)' : 'What do you need? (e.g., 2 Litre Coke)'}
                     placeholderTextColor="#444"
                     value={title}
                     onChangeText={setTitle}
+                    editable={!isLoading}
                     style={{
                         backgroundColor: 'rgba(255,255,255,0.03)',
                         borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
                         borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-                        fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 13,
+                        fontFamily: 'Outfit-Medium', color: isLoading ? '#888' : '#fff', fontSize: 13,
                         marginBottom: 8,
+                        opacity: isLoading ? 0.7 : 1
                     }}
                 />
 
                 {/* Description - Reduced minHeight */}
                 <TextInput
-                    placeholder="Add details, requirements…"
+                    placeholder={selectedType === 'Work' ? "Describe the task, tools needed, and estimated duration..." : "Details, store preference, urgency..."}
                     placeholderTextColor="#444"
                     value={description}
                     onChangeText={setDescription}
                     multiline
+                    editable={!isLoading}
                     style={{
                         backgroundColor: 'rgba(255,255,255,0.03)',
                         borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
                         borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-                        fontFamily: 'Outfit-Regular', color: '#fff', fontSize: 12,
+                        fontFamily: 'Outfit-Regular', color: isLoading ? '#888' : '#fff', fontSize: 12,
                         minHeight: 50, textAlignVertical: 'top',
                         marginBottom: 8,
+                        opacity: isLoading ? 0.7 : 1
                     }}
                 />
+
+                {/* Image Picker */}
+                <View style={{ marginBottom: 12 }}>
+                    {imageUrl ? (
+                        <View style={{
+                            height: 160, borderRadius: 12, overflow: 'hidden',
+                            borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+                            position: 'relative'
+                        }}>
+                            <Image source={{ uri: imageUrl }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                            <TouchableOpacity
+                                onPress={() => setImageUrl(null)}
+                                style={{
+                                    position: 'absolute', top: 10, right: 10,
+                                    backgroundColor: 'rgba(0,0,0,0.6)', padding: 8, borderRadius: 20
+                                }}
+                            >
+                                <Trash2 size={16} color="#ef4444" />
+                            </TouchableOpacity>
+                        </View>
+                    ) : (
+                        <TouchableOpacity
+                            onPress={pickImage}
+                            disabled={isLoading}
+                            style={{
+                                flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+                                paddingVertical: 14, borderRadius: 12,
+                                backgroundColor: 'rgba(255,255,255,0.03)',
+                                borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+                                borderStyle: 'dashed'
+                            }}
+                        >
+                            <Camera size={18} color="#666" />
+                            <Text style={{ fontFamily: 'Outfit-Medium', color: '#888', fontSize: 13 }}>
+                                Add Photo (Optional)
+                            </Text>
+                        </TouchableOpacity>
+                    )}
+                </View>
 
                 {/* Location & Time Row */}
                 <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
@@ -361,30 +523,53 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                             placeholderTextColor="#444"
                             value={locationName}
                             onChangeText={setLocationName}
+                            editable={!isLoading}
                             style={{
                                 flex: 1,
-                                fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 12,
+                                fontFamily: 'Outfit-Medium', color: isLoading ? '#888' : '#fff', fontSize: 12,
                             }}
                         />
                     </View>
-                    <TouchableOpacity
-                        onPress={handleOpenPicker}
-                        style={{
+                    {selectedType === 'Instant' ? (
+                        <View style={{
                             flex: 1,
-                            backgroundColor: 'rgba(255,255,255,0.03)',
-                            borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
+                            backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                            borderWidth: 1, borderColor: 'rgba(251, 191, 36, 0.3)',
                             borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
                             flexDirection: 'row', alignItems: 'center', gap: 8,
-                        }}
-                    >
-                        <Clock size={14} color="#555" />
-                        <Text style={{
-                            flex: 1,
-                            fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 11,
+                            opacity: isLoading ? 0.5 : 1
                         }}>
-                            {formatScheduled(scheduledAt)}
-                        </Text>
-                    </TouchableOpacity>
+                            <Zap size={14} color="#FBBF24" fill="#FBBF24" />
+                            <Text style={{
+                                flex: 1,
+                                fontFamily: 'SpaceGrotesk-Bold', color: '#FBBF24', fontSize: 11,
+                                letterSpacing: 0.5
+                            }}>
+                                ASAP (Now)
+                            </Text>
+                        </View>
+                    ) : (
+                        <TouchableOpacity
+                            onPress={handleOpenPicker}
+                            disabled={isLoading}
+                            style={{
+                                flex: 1,
+                                backgroundColor: 'rgba(255,255,255,0.03)',
+                                borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
+                                borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
+                                flexDirection: 'row', alignItems: 'center', gap: 8,
+                                opacity: isLoading ? 0.5 : 1
+                            }}
+                        >
+                            <Clock size={14} color="#555" />
+                            <Text style={{
+                                flex: 1,
+                                fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 11,
+                            }}>
+                                {formatScheduled(scheduledAt)}
+                            </Text>
+                        </TouchableOpacity>
+                    )}
                 </View>
 
                 {showPicker && (
@@ -400,32 +585,99 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                     />
                 )}
 
-                {/* Tags - Compact row */}
-                <View style={{ marginBottom: 12 }}>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-                        {availableTags.slice(0, 6).map(tag => {
-                            const isSelected = tags.includes(tag);
-                            return (
+                {/* Tags - Selective Chip Input */}
+                <View style={{ marginBottom: 16 }}>
+                    {/* Selected Tags Chips */}
+                    {tags.length > 0 && (
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+                            {tags.map(tag => (
                                 <TouchableOpacity
                                     key={tag}
                                     onPress={() => toggleTag(tag)}
+                                    disabled={isLoading}
                                     style={{
-                                        paddingHorizontal: 10, paddingVertical: 4,
-                                        borderRadius: 6, borderWidth: 1,
-                                        backgroundColor: isSelected ? typeConfig.color : 'rgba(255,255,255,0.03)',
-                                        borderColor: isSelected ? typeConfig.color : 'rgba(255,255,255,0.06)',
+                                        paddingLeft: 10, paddingRight: 8, paddingVertical: 6,
+                                        borderRadius: 20,
+                                        backgroundColor: typeConfig.color,
+                                        flexDirection: 'row', alignItems: 'center', gap: 4
                                     }}
                                 >
                                     <Text style={{
                                         fontFamily: 'SpaceGrotesk-Bold',
-                                        fontSize: 9,
-                                        color: isSelected ? '#000' : '#777',
+                                        fontSize: 10,
+                                        color: '#000',
                                         textTransform: 'uppercase',
                                     }}>{tag}</Text>
+                                    <X size={12} color="#000" />
                                 </TouchableOpacity>
-                            );
-                        })}
+                            ))}
+                        </View>
+                    )}
+
+                    {/* Search Input */}
+                    <View style={{
+                        flexDirection: 'row', alignItems: 'center',
+                        backgroundColor: 'rgba(255,255,255,0.03)',
+                        borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
+                        borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
+                        marginBottom: 10
+                    }}>
+                        <Search size={14} color="#555" style={{ marginRight: 8 }} />
+                        <TextInput
+                            placeholder={tags.length === 0 ? `Search ${selectedType} tags...` : "Add more tags..."}
+                            placeholderTextColor="#444"
+                            value={tagSearch}
+                            onChangeText={setTagSearch}
+                            style={{
+                                flex: 1,
+                                fontFamily: 'Outfit-Regular', color: '#fff', fontSize: 13,
+                                padding: 0
+                            }}
+                        />
                     </View>
+
+                    {/* Suggestions List - Scrollable Dropdown */}
+                    <ScrollView
+                        style={{
+                            backgroundColor: 'rgba(255,255,255,0.03)',
+                            borderRadius: 12,
+                            borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
+                            maxHeight: 200, // Limit height to show ~4-5 rows, scroll for rest
+                        }}
+                        nestedScrollEnabled={true}
+                        keyboardShouldPersistTaps="handled"
+                    >
+                        {filteredTags.length === 0 ? (
+                            <Text style={{
+                                fontFamily: 'Outfit-Regular', color: '#666', fontSize: 12,
+                                padding: 12, textAlign: 'center'
+                            }}>
+                                No tags found for "{tagSearch}"
+                            </Text>
+                        ) : (
+                            filteredTags.map((tag, index) => (
+                                <TouchableOpacity
+                                    key={tag}
+                                    onPress={() => toggleTag(tag)}
+                                    disabled={isLoading}
+                                    style={{
+                                        paddingHorizontal: 16, paddingVertical: 12,
+                                        borderBottomWidth: index === filteredTags.length - 1 ? 0 : 1,
+                                        borderBottomColor: 'rgba(255,255,255,0.05)',
+                                        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                                        opacity: isLoading ? 0.5 : 1
+                                    }}
+                                >
+                                    <Text style={{
+                                        fontFamily: 'SpaceGrotesk-Medium',
+                                        fontSize: 13,
+                                        color: '#ddd',
+                                    }}>{tag}</Text>
+                                    <Plus size={14} color="#666" />
+                                </TouchableOpacity>
+                            ))
+                        )}
+                    </ScrollView>
                 </View>
 
                 {/* Submit - Fixed height */}
@@ -466,7 +718,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                         </>
                     )}
                 </TouchableOpacity>
-            </View>
+            </ScrollView>
 
             <ConfirmationModal
                 isVisible={modalConfig.visible}

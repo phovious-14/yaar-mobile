@@ -13,7 +13,7 @@ export async function applyToDrop(dropId: string, message?: string) {
     // Check if user is the host AND if drop is expired
     const { data: drop, error: dropError } = await supabase
         .from('drops')
-        .select('host_id, scheduled_at')
+        .select('host_id, scheduled_at, status')
         .eq('id', dropId)
         .single();
 
@@ -21,7 +21,7 @@ export async function applyToDrop(dropId: string, message?: string) {
     if (drop?.host_id === user.id) {
         throw new Error('You cannot apply to your own drop');
     }
-    if (drop?.scheduled_at && new Date(drop.scheduled_at) < new Date()) {
+    if (drop?.status === 'open' && drop?.scheduled_at && new Date(new Date(drop.scheduled_at).getTime() + 3600000) < new Date()) {
         throw new Error('This drop has expired');
     }
 

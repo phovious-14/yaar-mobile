@@ -11,6 +11,7 @@ export default {
         "jsEngine": "hermes",
         "ios": {
             "supportsTablet": true,
+            "bundleIdentifier": "com.yaar.mobile",
             "associatedDomains": [
                 "applinks:yaar.buzz"
             ]
@@ -24,6 +25,7 @@ export default {
                 "monochromeImage": "./assets/images/android-icon-monochrome.png"
             },
             "edgeToEdgeEnabled": true,
+            "googleServicesFile": process.env.GOOGLE_SERVICES_JSON || "./google-services.json",
             "predictiveBackGestureEnabled": false,
             "config": {
                 "googleMaps": {
@@ -77,7 +79,14 @@ export default {
                 }
             ],
             "expo-web-browser",
-            "@react-native-community/datetimepicker"
+            "@react-native-community/datetimepicker",
+            [
+                "expo-notifications",
+                {
+                    "icon": "./assets/images/logo-icon.png",
+                    "color": "#ffffff"
+                }
+            ]
         ],
         "experiments": {
             "typedRoutes": true,

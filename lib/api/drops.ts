@@ -1,7 +1,6 @@
 import { Drop } from '../../types';
 import { supabase } from '../supabase';
 import { checkRateLimit } from '../utils/rate-limiter';
-import { incrementAura } from './profile';
 
 export type CreateDropParams = Omit<Drop, 'id' | 'created_at' | 'host' | 'status'>;
 
@@ -107,12 +106,13 @@ export async function updateDropPaid(id: string, paid: boolean): Promise<Drop> {
 
     if (error) throw error;
 
-    // Increment Aura if marking as paid
+    // Referral Milestone: 1st task completion
     if (paid && !drop.paid && drop.worker_id) {
-        // Aura Formula: (Bounty / 100) * 5
-        const auraPoints = (drop.bounty / 100) * 5;
-        if (auraPoints > 0) {
-            await incrementAura(drop.worker_id, auraPoints);
+        try {
+            const { processFirstMilestone } = require('./referrals');
+            await processFirstMilestone(drop.worker_id);
+        } catch (err) {
+            console.error('Error processing referral milestone:', err);
         }
     }
 
@@ -148,17 +148,20 @@ export interface FetchDropsParams {
     location?: { lat: number; lng: number; radiusKm?: number };
     search?: string;
     type?: string;
+    page?: number;
+    limit?: number;
 }
 
-export async function fetchDrops({ location, search, type }: FetchDropsParams = {}) {
+export async function fetchDrops({ location, search, type, page = 0, limit = 10 }: FetchDropsParams = {}) {
     // Rate limit removed to allow rapid filter switching. React Query handles deduping.
 
 
-    const now = new Date().toISOString();
+    // Subtract 1 hour to allow drops to remain visible for 1 hour after scheduled time
+    const now = new Date(Date.now() - 3600000).toISOString();
 
     let query = supabase
         .from('drops')
-        .select(`*, host:profiles!drops_host_id_fkey(*)`)
+        .select(`*, host:profiles!drops_host_id_fkey(*)`, { count: 'exact' })
         .eq('status', 'open')
         .or(`scheduled_at.is.null,scheduled_at.gte.${now}`)
         .order('scheduled_at', { ascending: true, nullsFirst: false })
@@ -190,9 +193,14 @@ export async function fetchDrops({ location, search, type }: FetchDropsParams = 
             .lte('location_lng', maxLng);
     }
 
-    const { data, error } = await query;
+    // Pagination
+    const from = page * limit;
+    const to = from + limit - 1;
+
+    const { data, error, count } = await query.range(from, to);
+
     if (error) throw error;
-    return data as any as Drop[];
+    return { data: data as any as Drop[], count };
 }
 
 export async function seedDrops(lat: number, lng: number) {

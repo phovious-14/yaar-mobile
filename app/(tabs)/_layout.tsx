@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Compass, House, LayoutDashboard, PlusCircle } from 'lucide-react-native';
+import { Compass, Gift, House, LayoutDashboard, PlusCircle } from 'lucide-react-native';
 import React from 'react';
 import { ProfessionalTabBar } from '../../components/ui/ProfessionalTabBar';
 
@@ -38,6 +38,13 @@ export default function TabLayout() {
         options={{
           title: 'Hub',
           tabBarIcon: ({ color, size }) => <LayoutDashboard size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="referrals"
+        options={{
+          title: 'Referrals',
+          tabBarIcon: ({ color, size }) => <Gift size={size} color={color} />,
         }}
       />
     </Tabs>

@@ -1,6 +1,7 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, MapPin, ShoppingBag, Utensils, Zap } from 'lucide-react-native';
+import { ArrowLeft, Gift, MapPin, ShoppingBag, Utensils, Zap } from 'lucide-react-native';
 import React from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -68,6 +69,30 @@ export default function AuraRedemptionScreen() {
                             Show your QR code at the counter to redeem your Aura points for discounts and free meals.
                         </Text>
                     </View>
+
+                    {/* Referral Banner */}
+                    <TouchableOpacity
+                        onPress={() => router.push('/referrals' as any)}
+                        style={{ marginHorizontal: 20, marginBottom: 32 }}
+                    >
+                        <LinearGradient
+                            colors={['rgba(193,255,114,0.15)', 'rgba(193,255,114,0.05)']}
+                            style={{
+                                padding: 20, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(193,255,114,0.2)',
+                                flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'
+                            }}
+                        >
+                            <View style={{ flex: 1, marginRight: 12 }}>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#C1FF72', fontSize: 16 }}>Need more Aura?</Text>
+                                <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 13, marginTop: 4 }}>
+                                    Refer your friends and earn up to 75 Aura per referral!
+                                </Text>
+                            </View>
+                            <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: '#C1FF72', alignItems: 'center', justifyContent: 'center' }}>
+                                <Gift size={24} color="#000" />
+                            </View>
+                        </LinearGradient>
+                    </TouchableOpacity>
 
                     {/* Food Courts List */}
                     <View style={{ paddingHorizontal: 20 }}>
