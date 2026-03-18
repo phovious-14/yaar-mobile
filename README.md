@@ -18,6 +18,20 @@ The platform handles a wide spectrum of geo-specific interactions, including:
 - **Trust & Reputation (Aura)**: A reputation capital system where Aura points are earned only through the successful completion of tasks. Higher Aura tiers are required for higher-stakes Drops, creating a verifiable layer of trust that prevents fraud.
 - **Real-Time Settlement**: The ecosystem facilitates instant agreements and settlements, utilizing a streamlined flow for task acceptance, verification, and seamless payout.
 
+## Yaar Economy & Key Metrics
+
+The platform's economy is designed to incentivize quality interactions and build a robust reputation system. These key metrics are tracked at the database level and serve as the foundation for the ecosystem:
+
+- **Signup Bonus**: Every new user automatically receives **100 Aura** upon profile creation.
+- **Platform Fee**: The platform takes a **20% commission** on completed Drops. When a Drop is completed, the Worker receives 80% of the `bounty`.
+- **Aura Earnings (Work)**: Workers earn Aura equal to **5% of the bounty value** upon completing a Drop (e.g., 5 Aura for a 100 INR bounty).
+- **Reputation System**: Both the Host and the Worker gain **+0.1 Reputation** for every successfully completed Drop.
+- **Referrals (Two-Step Milestone System)**:
+  - **1st Milestone (Signup)**: When a new user signs up with a referral code, the **Referrer gets +5 Aura** and the **New User gets +10 Aura** instantly.
+  - **2nd Milestone (First Task)**: When the new user completes their first Drop, the **Referrer gets another +15 Aura** (total +20) and the **New User gets another +30 Aura** (total +40 bonus).
+- **Pro Tiers**: Profiles are categorized into three tiers (`standard`, `hustler`, `mogul`), which can be used to manage visibility, fees, or access to premium Drops.
+- **Financial Tracking**: Each user's lifetime economic activity is tracked via `total_spent` and `total_earned` metrics.
+
 ## Workflows
 - **Host (Demand)**: Hosts initiate Drops via a Create Modal (choosing between gig/mission or job modes). Once broadcasted to the global map, Hosts manage incoming interest and select the best applicant or schedule interviews.
 - **Seeker (Supply)**: Seekers discover nearby opportunities through the map or feed. They can either instantly claim low-stakes gigs or apply for high-stakes jobs, earning Aura points upon completion to build their local reputation.
