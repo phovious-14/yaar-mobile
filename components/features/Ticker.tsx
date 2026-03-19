@@ -43,8 +43,7 @@ export const Ticker = () => {
             fontFamily: 'SpaceGrotesk-Bold', 
             fontSize: 11, 
             paddingHorizontal: 10,
-            whiteSpace: 'nowrap'
-          } as any}
+          }}
         >
           {content}
         </Text>
