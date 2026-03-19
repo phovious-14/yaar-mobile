@@ -9,6 +9,12 @@ export default {
         "userInterfaceStyle": "automatic",
         "newArchEnabled": true,
         "jsEngine": "hermes",
+        "runtimeVersion": {
+            "policy": "appVersion"
+        },
+        "updates": {
+            "url": "https://u.expo.dev/a4db7c9f-ecc9-4e18-a366-3e31e9e6267d"
+        },
         "ios": {
             "supportsTablet": true,
             "bundleIdentifier": "com.yaar.mobile",
@@ -17,7 +23,7 @@ export default {
             ]
         },
         "android": {
-            "versionCode": 2,
+            "versionCode": 3,
             "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
                 "backgroundColor": "#000000",
@@ -80,6 +86,7 @@ export default {
                 }
             ],
             "expo-web-browser",
+            "expo-updates",
             "@react-native-community/datetimepicker",
             [
                 "expo-notifications",

@@ -5,17 +5,21 @@
     },
     "build": {
         "development": {
+            "channel": "development",
             "developmentClient": true,
             "distribution": "internal"
         },
         "preview": {
+            "channel": "preview",
             "extends": "production",
             "distribution": "internal",
             "android": {
                 "buildType": "apk"
             }
         },
-        "production": {}
+        "production": {
+            "channel": "production"
+        }
     },
     "submit": {
         "production": {}
