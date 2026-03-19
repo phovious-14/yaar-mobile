@@ -14,39 +14,50 @@ const TICKER_MESSAGES = [
 ];
 
 export const Ticker = () => {
+  const [contentWidth, setContentWidth] = React.useState(0);
   const scrollX = useRef(new Animated.Value(0)).current;
-  
-  // We double the messages to create a seamless loop
-  const content = [...TICKER_MESSAGES, ...TICKER_MESSAGES].join('   •   ');
 
   useEffect(() => {
-    const startAnimation = () => {
-      scrollX.setValue(0);
-      Animated.timing(scrollX, {
-        toValue: -width, // Adjust this based on content width if possible, but -width is a safe start
-        duration: 20000,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }).start(() => startAnimation());
-    };
+    if (contentWidth > 0) {
+      const startAnimation = () => {
+        scrollX.setValue(0);
+        Animated.timing(scrollX, {
+          toValue: -contentWidth,
+          duration: contentWidth * 50, // Higher number = slower scroll
+          easing: Easing.linear,
+          useNativeDriver: true,
+        }).start(() => startAnimation());
+      };
+      startAnimation();
+    }
+  }, [contentWidth, scrollX]);
 
-    startAnimation();
-  }, [scrollX]);
-
-  return (
-    <View style={{ height: 28, backgroundColor: '#FF5733', justifyContent: 'center', overflow: 'hidden' }}>
-      <Animated.View style={{ flexDirection: 'row', transform: [{ translateX: scrollX }] }}>
+  const renderContent = (isDuplicate = false) => (
+    <View 
+      style={{ flexDirection: 'row' }} 
+      onLayout={isDuplicate ? undefined : (e) => setContentWidth(e.nativeEvent.layout.width)}
+    >
+      {TICKER_MESSAGES.map((msg, index) => (
         <Text 
-          numberOfLines={1}
+          key={isDuplicate ? `dup-${index}` : index} 
           style={{ 
             color: '#000', 
             fontFamily: 'SpaceGrotesk-Bold', 
             fontSize: 11, 
-            paddingHorizontal: 10,
+            paddingHorizontal: 20
           }}
         >
-          {content}
+          {msg} •
         </Text>
+      ))}
+    </View>
+  );
+
+  return (
+    <View style={{ height: 28, backgroundColor: '#FF5733', justifyContent: 'center', overflow: 'hidden' }}>
+      <Animated.View style={{ flexDirection: 'row', transform: [{ translateX: scrollX }] }}>
+        {renderContent()}
+        {contentWidth > 0 && renderContent(true)}
       </Animated.View>
     </View>
   );
