@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { Clock, MapPin } from 'lucide-react-native';
 import * as React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import Theme from '../../constants/Theme';
 import { formatScheduled } from '../../lib/date-utils';
 import { Drop } from '../../types';
 
@@ -28,10 +29,10 @@ function getDistanceKm(
 }
 
 const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string; label: string }> = {
-    Work: { accent: '#C1FF72', bg: 'rgba(193,255,114,0.08)', border: 'rgba(193,255,114,0.2)', label: 'WORK' },
-    Instant: { accent: '#FBBF24', bg: 'rgba(251,191,36,0.08)', border: 'rgba(251,191,36,0.2)', label: 'INSTANT' },
-    Hire: { accent: '#A78BFA', bg: 'rgba(167,139,250,0.08)', border: 'rgba(167,139,250,0.2)', label: 'JOB' },
-    Dating: { accent: '#FB7185', bg: 'rgba(251,113,133,0.08)', border: 'rgba(251,113,133,0.2)', label: 'DATE' },
+    Work: { accent: '#C1FF72', bg: 'rgba(193,255,114,0.08)', border: 'rgba(193,255,114,0.3)', label: 'WORK' },
+    Instant: { accent: '#FBBF24', bg: 'rgba(251,191,36,0.08)', border: 'rgba(251,191,36,0.3)', label: 'INSTANT' },
+    Hire: { accent: '#A78BFA', bg: 'rgba(167,139,250,0.08)', border: 'rgba(167,139,250,0.3)', label: 'JOB' },
+    Dating: { accent: '#FB7185', bg: 'rgba(251,113,133,0.08)', border: 'rgba(251,113,133,0.3)', label: 'DATE' },
 };
 
 const BOUNTY_LABELS: Record<string, string> = {
@@ -63,33 +64,33 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
             activeOpacity={0.9}
             onPress={onPress}
             style={{
-                marginBottom: 20,
-                borderRadius: 24,
+                marginBottom: Theme.spacing[5],
+                borderRadius: Theme.radius.xl,
                 overflow: 'hidden',
-                backgroundColor: '#0D0D0D',
+                backgroundColor: Theme.colors.card,
                 borderWidth: 1,
-                borderColor: drop.type === 'Hire' ? 'rgba(167,139,250,0.25)' : 'rgba(255,255,255,0.08)',
+                borderColor: drop.type === 'Hire' ? 'rgba(167,139,250,0.35)' : Theme.colors.border.default,
             }}
         >
             {/* Header Section */}
             <View style={{
                 flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-                paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12
+                paddingHorizontal: Theme.spacing[4], paddingTop: Theme.spacing[4], paddingBottom: Theme.spacing[3]
             }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[2.5] }}>
                     <View style={{
-                        width: 40, height: 40, borderRadius: 12,
+                        width: 40, height: 40, borderRadius: Theme.radius.md,
                         backgroundColor: colors.bg,
                         borderWidth: 1, borderColor: colors.border,
                         alignItems: 'center', justifyContent: 'center',
                         overflow: 'hidden',
                     }}>
-                        <Image source={{ uri: hostAvatar }} style={{ width: 32, height: 32, borderRadius: 8 }} contentFit="cover" />
+                        <Image source={{ uri: hostAvatar }} style={{ width: 32, height: 32, borderRadius: Theme.radius.sm }} contentFit="cover" />
                     </View>
                     <View>
-                        <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 13 }}>{hostName}</Text>
+                        <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.sm }}>{hostName}</Text>
                         {hostReputation != null && (
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.4)', fontSize: 10, marginTop: 1 }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.dim, fontSize: Theme.typography.fontSize.xs, marginTop: Theme.spacing[0.5] }}>
                                 ★ {hostReputation} Rep
                             </Text>
                         )}
@@ -98,14 +99,14 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
 
                 <View style={{ alignItems: 'flex-end' }}>
                     <Text style={{
-                        fontFamily: 'SpaceGrotesk-Regular',
-                        color: 'rgba(255,255,255,0.4)',
-                        fontSize: 9, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2,
+                        fontFamily: Theme.typography.fontFamily.spaceGrotesk,
+                        color: Theme.colors.text.dim,
+                        fontSize: 9, textTransform: 'uppercase', letterSpacing: 1, marginBottom: Theme.spacing[0.5],
                     }}>{BOUNTY_LABELS[drop.type] || 'Bounty'}</Text>
                     <Text style={{
-                        fontFamily: 'SpaceGrotesk-Bold',
+                        fontFamily: Theme.typography.fontFamily.spaceGroteskBold,
                         color: colors.accent,
-                        fontSize: 20,
+                        fontSize: Theme.typography.fontSize['2xl'],
                     }}>₹{(drop.bounty ? drop.bounty * 0.8 : 0).toLocaleString()}</Text>
                 </View>
             </View>
@@ -127,35 +128,35 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
             )}
 
             {/* Content Section */}
-            <View style={{ padding: 16 }}>
+            <View style={{ padding: Theme.spacing[4] }}>
                 <Text style={{
-                    fontFamily: 'Syne-Bold', color: '#fff', fontSize: 17, lineHeight: 24, marginBottom: 6,
+                    fontFamily: Theme.typography.fontFamily.syne, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.xl, lineHeight: 24, marginBottom: Theme.spacing[1.5],
                 }}>{drop.title}</Text>
 
                 {drop.description ? (
                     <Text
-                        style={{ fontFamily: 'Outfit-Regular', color: 'rgba(255,255,255,0.5)', fontSize: 13, lineHeight: 19, marginBottom: 14 }}
+                        style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.secondary, fontSize: Theme.typography.fontSize.base, lineHeight: 19, marginBottom: Theme.spacing[3.5] || 14 }}
                         numberOfLines={2}
                     >{drop.description}</Text>
-                ) : <View style={{ marginBottom: 10 }} />}
+                ) : <View style={{ marginBottom: Theme.spacing[2.5] }} />}
 
                 {/* Tags */}
                 {Array.isArray(drop.tags) && drop.tags.length > 0 && (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Theme.spacing[1.5], marginBottom: Theme.spacing[4] }}>
                         {drop.tags.slice(0, 3).map((tag) => (
                             <View key={tag} style={{
-                                paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6,
-                                backgroundColor: 'rgba(255,255,255,0.03)',
-                                borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+                                paddingHorizontal: Theme.spacing[2], paddingVertical: Theme.spacing[1], borderRadius: Theme.radius.xs,
+                                backgroundColor: 'rgba(255,255,255,0.05)',
+                                borderWidth: 1, borderColor: Theme.colors.border.default,
                             }}>
                                 <Text style={{
-                                    fontFamily: 'SpaceGrotesk-Medium', color: 'rgba(255,255,255,0.6)',
-                                    fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5,
+                                    fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.muted,
+                                    fontSize: Theme.typography.fontSize.xs, textTransform: 'uppercase', letterSpacing: 0.5,
                                 }}>{tag}</Text>
                             </View>
                         ))}
                         {drop.tags.length > 3 && (
-                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 11, alignSelf: 'center' }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.dim, fontSize: Theme.typography.fontSize.xs, alignSelf: 'center' }}>
                                 +{drop.tags.length - 3}
                             </Text>
                         )}
@@ -163,31 +164,31 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
                 )}
 
                 {/* Footer Section - Divider */}
-                <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginBottom: 12 }} />
+                <View style={{ height: 1, backgroundColor: Theme.colors.border.subtle, marginBottom: Theme.spacing[3] }} />
 
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[2.5] }}>
                         {/* Type Badge */}
                         <View style={{
-                            paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
+                            paddingHorizontal: Theme.spacing[2], paddingVertical: Theme.spacing[0.5], borderRadius: Theme.radius.sm,
                             backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
                         }}>
                             <Text style={{
-                                fontFamily: 'SpaceGrotesk-Bold', color: colors.accent,
+                                fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: colors.accent,
                                 fontSize: 9, letterSpacing: 1,
                             }}>{colors.label}</Text>
                         </View>
 
                         {/* Location + Time */}
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                                <MapPin size={11} color="#666" />
-                                <Text style={{ fontFamily: 'Outfit-Medium', color: '#888', fontSize: 11 }} numberOfLines={1}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[2] }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1] }}>
+                                <MapPin size={11} color={Theme.colors.text.muted} />
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.muted, fontSize: 11 }} numberOfLines={1}>
                                     {locationName?.split(',')[0]}
                                 </Text>
                             </View>
                             {distanceText && (
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 11 }}>
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: colors.accent, fontSize: 11 }}>
                                     {distanceText}
                                 </Text>
                             )}
@@ -195,9 +196,9 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
                     </View>
 
                     {/* Time */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                        <Clock size={11} color="#555" />
-                        <Text style={{ fontFamily: 'Outfit-Medium', color: '#666', fontSize: 11 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1] }}>
+                        <Clock size={11} color={Theme.colors.text.dim} />
+                        <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.muted, fontSize: 11 }}>
                             {formatScheduled(drop.scheduled_at)}
                         </Text>
                     </View>

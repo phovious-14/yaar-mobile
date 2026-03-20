@@ -6,7 +6,7 @@ const { width } = Dimensions.get('window');
 const TICKER_MESSAGES = [
   "Rahul earned ₹450 completing a drop in Mumbai",
   "Priya earned ₹720 completing a drop in Bangalore",
-  "Ankit earned ₹300 completing a drop in Delhi",
+  "Ankit earned ₹300 completing a drop in Ahmedabad",
   "Sneha earned ₹550 completing a drop in Pune",
   "Vikram earned ₹1200 completing a drop in Hyderabad",
   "Suresh earned ₹250 completing a drop in Chennai",

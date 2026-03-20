@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { HostDropManager } from '../../components/features/HostDropManager';
 import { SeekerDashboard } from '../../components/features/SeekerDashboard';
 import { FilterBar } from '../../components/hub/FilterBar';
+import Theme from '../../constants/Theme';
 
 export default function HubActivityScreen() {
     const router = useRouter();
@@ -53,40 +54,40 @@ export default function HubActivityScreen() {
                 {/* Header */}
                 <View style={{
                     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-                    paddingHorizontal: 20, paddingVertical: 14,
-                    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)',
+                    paddingHorizontal: Theme.spacing[5], paddingVertical: Theme.spacing[3.5],
+                    borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle,
                 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[3] }}>
                         <TouchableOpacity
                             onPress={() => {
                                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                                 router.back();
                             }}
                             style={{
-                                width: 36, height: 36, borderRadius: 12,
+                                width: 36, height: 36, borderRadius: Theme.radius.sm,
                                 backgroundColor: 'rgba(255,255,255,0.05)',
                                 alignItems: 'center', justifyContent: 'center',
-                                borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+                                borderWidth: 1, borderColor: Theme.colors.border.default,
                             }}
                         >
-                            <ArrowLeft size={18} color="#fff" />
+                            <ArrowLeft size={18} color={Theme.colors.text.primary} />
                         </TouchableOpacity>
                         <View>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18 }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.syne, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.lg }}>
                                 {roleConfig.label}
                             </Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.3)', fontSize: 11 }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.dim, fontSize: 11 }}>
                                 Manage your {hubRole === 'host' ? 'drops' : 'applications'}
                             </Text>
                         </View>
                     </View>
                     <View style={{
-                        paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8,
+                        paddingHorizontal: Theme.spacing[2], paddingVertical: Theme.spacing[1], borderRadius: Theme.radius.sm,
                         backgroundColor: roleConfig.bg,
                         borderWidth: 1, borderColor: `${roleConfig.accent}30`,
                     }}>
                         <Text style={{
-                            fontFamily: 'SpaceGrotesk-Bold', color: roleConfig.accent,
+                            fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: roleConfig.accent,
                             fontSize: 9, letterSpacing: 1, textTransform: 'uppercase',
                         }}>
                             {hubRole}
@@ -97,7 +98,7 @@ export default function HubActivityScreen() {
                 {/* Content */}
                 <ScrollView
                     style={{ flex: 1 }}
-                    contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
+                    contentContainerStyle={{ padding: Theme.spacing[5], paddingBottom: 100 }}
                     showsVerticalScrollIndicator={false}
                 >
                     <FilterBar

@@ -35,10 +35,6 @@ yarn-error.*
 .env
 
 # Firebase / Google Services
-google-services.json
-google-service-account.json
-cert_dump.txt
-debug_keystor.txt
 supabase/
 
 # typescript

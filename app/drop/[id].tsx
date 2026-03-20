@@ -18,13 +18,14 @@ import { useConfirmExchangeStats, useDrop, useUpdateDropPaid, useUpdateDropStatu
 import { useIncrementReputation, useProfile } from '../../hooks/use-profile';
 import { useDropRatings, useHasRated, useSubmitRating } from '../../hooks/use-ratings';
 import { formatScheduled } from '../../lib/date-utils';
+import Theme from '../../constants/Theme';
 import { Application } from '../../types';
 
 const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string; label: string }> = {
-    Work: { accent: '#C1FF72', bg: 'rgba(193,255,114,0.08)', border: 'rgba(193,255,114,0.2)', label: 'WORK' },
-    Instant: { accent: '#FBBF24', bg: 'rgba(251,191,36,0.08)', border: 'rgba(251,191,36,0.2)', label: 'INSTANT' },
-    Hire: { accent: '#A78BFA', bg: 'rgba(167,139,250,0.08)', border: 'rgba(167,139,250,0.2)', label: 'JOB' },
-    Dating: { accent: '#FB7185', bg: 'rgba(251,113,133,0.08)', border: 'rgba(251,113,133,0.2)', label: 'DATE' },
+    Work: { accent: '#C1FF72', bg: 'rgba(193,255,114,0.08)', border: 'rgba(193,255,114,0.3)', label: 'WORK' },
+    Instant: { accent: '#FBBF24', bg: 'rgba(251,191,36,0.08)', border: 'rgba(251,191,36,0.3)', label: 'INSTANT' },
+    Hire: { accent: '#A78BFA', bg: 'rgba(167,139,250,0.08)', border: 'rgba(167,139,250,0.3)', label: 'JOB' },
+    Dating: { accent: '#FB7185', bg: 'rgba(251,113,133,0.08)', border: 'rgba(251,113,133,0.3)', label: 'DATE' },
 };
 
 const BOUNTY_LABELS: Record<string, string> = {
@@ -82,8 +83,8 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
     };
 
     return (
-        <View style={{ backgroundColor: '#0D0D0D', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', padding: 16 }}>
-            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>
+        <View style={{ backgroundColor: Theme.colors.card, borderRadius: Theme.radius.lg, borderWidth: 1, borderColor: Theme.colors.border.default, padding: Theme.spacing[4] }}>
+            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: Theme.colors.text.muted, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: Theme.spacing[3] }}>
                 Host Controls
             </Text>
 
@@ -102,8 +103,8 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                         }}
                         disabled={statusMutation.isPending}
                         style={{
-                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                            paddingVertical: 10, borderRadius: 10,
+                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Theme.spacing[1.5],
+                            paddingVertical: Theme.spacing[2.5], borderRadius: Theme.radius.md,
                             backgroundColor: 'rgba(239,68,68,0.08)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.15)',
                         }}
                     >
@@ -112,7 +113,7 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                         ) : (
                             <>
                                 <X size={14} color="#ef4444" />
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ef4444', fontSize: 11 }}>CANCEL</Text>
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: '#ef4444', fontSize: 11 }}>CANCEL</Text>
                             </>
                         )}
                     </TouchableOpacity>
@@ -140,8 +141,8 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                         }}
                         disabled={statusMutation.isPending}
                         style={{
-                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                            paddingVertical: 10, borderRadius: 10,
+                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Theme.spacing[1.5],
+                            paddingVertical: Theme.spacing[2.5], borderRadius: Theme.radius.md,
                             backgroundColor: 'rgba(167,139,250,0.08)', borderWidth: 1, borderColor: 'rgba(167,139,250,0.15)',
                         }}
                     >
@@ -150,7 +151,7 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                         ) : (
                             <>
                                 <CheckCircle size={14} color="#a78bfa" />
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#a78bfa', fontSize: 11 }}>COMPLETE</Text>
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: '#a78bfa', fontSize: 11 }}>COMPLETE</Text>
                             </>
                         )}
                     </TouchableOpacity>
@@ -195,8 +196,8 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                             }}
                             disabled={payMutation.isPending || statsMutation.isPending}
                             style={{
-                                flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                                paddingVertical: 10, borderRadius: 10,
+                                flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Theme.spacing[1.5],
+                                paddingVertical: Theme.spacing[2.5], borderRadius: Theme.radius.md,
                                 backgroundColor: 'rgba(34,197,94,0.08)', borderWidth: 1, borderColor: 'rgba(34,197,94,0.15)',
                             }}
                         >
@@ -205,7 +206,7 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                             ) : (
                                 <>
                                     <CreditCard size={14} color="#22c55e" />
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#22c55e', fontSize: 11 }}>PAY</Text>
+                                    <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: '#22c55e', fontSize: 11 }}>PAY</Text>
                                 </>
                             )}
                         </TouchableOpacity>
@@ -220,13 +221,13 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                             }
                         }}
                         style={{
-                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                            paddingVertical: 10, borderRadius: 10,
+                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Theme.spacing[1.5],
+                            paddingVertical: Theme.spacing[2.5], borderRadius: Theme.radius.md,
                             backgroundColor: 'rgba(251,191,36,0.08)', borderWidth: 1, borderColor: 'rgba(251,191,36,0.15)',
                         }}
                     >
                         <Star size={14} color="#FBBF24" fill="#FBBF24" />
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FBBF24', fontSize: 11 }}>RATE SEEKER</Text>
+                        <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: '#FBBF24', fontSize: 11 }}>RATE SEEKER</Text>
                     </TouchableOpacity>
                 )}
             </View>
@@ -234,12 +235,12 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
             {/* Application List */}
             {drop.status === 'open' ? (
                 <>
-                    <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 13, marginBottom: 10 }}>
+                    <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.base, marginBottom: Theme.spacing[2.5] }}>
                         Applicants ({applicants.length})
                     </Text>
-                    {fetchingApps && <ActivityIndicator size="small" color="#fff" />}
+                    {fetchingApps && <ActivityIndicator size="small" color={Theme.colors.text.primary} />}
                     {!fetchingApps && applicants.length === 0 && (
-                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#444', fontSize: 12, fontStyle: 'italic' }}>
+                        <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.dim, fontSize: Theme.typography.fontSize.sm, fontStyle: 'italic' }}>
                             No applications yet.
                         </Text>
                     )}
@@ -256,20 +257,20 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
 
                         return (
                             <View key={a.id} style={{
-                                flexDirection: 'row', alignItems: 'center', paddingVertical: 12,
-                                borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)'
+                                flexDirection: 'row', alignItems: 'center', paddingVertical: Theme.spacing[3],
+                                borderTopWidth: 1, borderTopColor: Theme.colors.border.subtle
                             }}>
                                 <TouchableOpacity onPress={() => router.push(`/profile/user-profile?id=${a.seeker_id}` as any)}>
                                     <Image
                                         source={{ uri: avatar }}
-                                        style={{ width: 32, height: 32, borderRadius: 10, marginRight: 10 }}
+                                        style={{ width: 32, height: 32, borderRadius: Theme.radius.sm, marginRight: Theme.spacing[2.5] }}
                                         contentFit="cover"
                                         transition={300}
                                     />
                                 </TouchableOpacity>
                                 <View style={{ flex: 1 }}>
-                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                        <Text style={{ fontFamily: 'Outfit-Medium', color: '#ddd', fontSize: 13 }}>{seeker.name}</Text>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1.5] }}>
+                                        <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.secondary, fontSize: Theme.typography.fontSize.base }}>{seeker.name}</Text>
                                         {isMatch && (
                                             <View style={{
                                                 backgroundColor: 'rgba(193, 255, 114, 0.1)',
@@ -283,16 +284,16 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                                         )}
                                     </View>
 
-                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10 }}>⚡ {seeker.aura || 0}</Text>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1.5], marginTop: Theme.spacing[0.5] }}>
+                                        <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.dim, fontSize: Theme.typography.fontSize.xs }}>⚡ {seeker.aura || 0}</Text>
                                         {isMatch && (
-                                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 10 }} numberOfLines={1}>
+                                            <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.muted, fontSize: Theme.typography.fontSize.xs }} numberOfLines={1}>
                                                 • Matches: {matchingTags.join(', ')}
                                             </Text>
                                         )}
                                     </View>
                                 </View>
-                                <View style={{ flexDirection: 'row', gap: 6 }}>
+                                <View style={{ flexDirection: 'row', gap: Theme.spacing[1.5] }}>
                                     <TouchableOpacity
                                         onPress={() => {
                                             showModal({
@@ -300,34 +301,18 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                                                 message: `Accept ${seeker.name} for this drop?`,
                                                 type: 'question',
                                                 confirmLabel: 'ACCEPT',
-                                                onConfirm: async () => {
-                                                    try {
-                                                        await acceptMutation.mutateAsync({ dropId: drop.id, seekerId: a.seeker_id });
-                                                        showModal({
-                                                            title: 'Accepted',
-                                                            message: `${seeker.name} has been assigned!`,
-                                                            type: 'success',
-                                                            confirmLabel: 'OK',
-                                                            onConfirm: () => {
-                                                                closeModal();
-                                                                onRefresh();
-                                                            }
-                                                        });
-                                                    } catch (e: any) {
-                                                        showModal({ title: 'Error', message: e.message, type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
-                                                    }
-                                                }
+                                                onConfirm: () => acceptMutation.mutate({ dropId: drop.id, seekerId: a.seeker_id })
                                             });
                                         }}
                                         disabled={acceptMutation.isPending}
                                         style={{
-                                            paddingHorizontal: 12, height: 32, borderRadius: 8,
-                                            backgroundColor: '#C1FF72', alignItems: 'center', justifyContent: 'center',
+                                            paddingHorizontal: Theme.spacing[3], height: 32, borderRadius: Theme.radius.sm,
+                                            backgroundColor: Theme.colors.accent, alignItems: 'center', justifyContent: 'center',
                                             opacity: acceptMutation.isPending ? 0.7 : 1
                                         }}
                                     >
                                         {acceptMutation.isPending ? <ActivityIndicator size="small" color="#000" /> : (
-                                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 10 }}>ACCEPT</Text>
+                                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: '#000', fontSize: 10 }}>ACCEPT</Text>
                                         )}
                                     </TouchableOpacity>
                                 </View>
@@ -337,24 +322,24 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                 </>
             ) : (
                 acceptedSeeker && (
-                    <View style={{ marginTop: 8 }}>
-                        <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 13, marginBottom: 10 }}>
+                    <View style={{ marginTop: Theme.spacing[2] }}>
+                        <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.base, marginBottom: Theme.spacing[2.5] }}>
                             Assigned To
                         </Text>
                         <View style={{
-                            flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 12,
-                            backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)'
+                            flexDirection: 'row', alignItems: 'center', padding: Theme.spacing[3], borderRadius: Theme.radius.md,
+                            backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: Theme.colors.border.subtle
                         }}>
                             <TouchableOpacity onPress={() => router.push(`/profile/user-profile?id=${acceptedSeeker.id}` as any)}>
                                 <Image
                                     source={{ uri: acceptedSeeker.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${acceptedSeeker.name}` }}
-                                    style={{ width: 36, height: 36, borderRadius: 10, marginRight: 10 }}
+                                    style={{ width: 36, height: 36, borderRadius: Theme.radius.sm, marginRight: Theme.spacing[2.5] }}
                                     contentFit="cover"
                                     transition={300}
                                 />
                             </TouchableOpacity>
                             <View style={{ flex: 1 }}>
-                                <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 14 }}>{acceptedSeeker.name}</Text>
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.base }}>{acceptedSeeker.name}</Text>
                             </View>
                         </View>
                     </View>
@@ -572,38 +557,38 @@ export default function DropDetailScreen() {
                 <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
 
                     {/* Top Bar */}
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 }}>
-                        <TouchableOpacity onPress={() => router.back()} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            <ArrowLeft size={20} color="#fff" />
-                            <Text style={{ fontFamily: 'Outfit-Medium', color: '#888', fontSize: 13 }}>Back</Text>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Theme.spacing[4], paddingVertical: Theme.spacing[3] }}>
+                        <TouchableOpacity onPress={() => router.back()} style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1.5] }}>
+                            <ArrowLeft size={20} color={Theme.colors.text.primary} />
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.muted, fontSize: 13 }}>Back</Text>
                         </TouchableOpacity>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1] }}>
                             {isHost && drop.status === 'open' && (
                                 <TouchableOpacity
                                     onPress={() => setIsEditModalOpen(true)}
-                                    style={{ padding: 8 }}
+                                    style={{ padding: Theme.spacing[2] }}
                                 >
                                     <Edit3 size={18} color={colors.accent} />
                                 </TouchableOpacity>
                             )}
                             <TouchableOpacity
                                 onPress={handleShare}
-                                style={{ padding: 8 }}
+                                style={{ padding: Theme.spacing[2] }}
                             >
-                                <Share2 size={18} color="#666" />
+                                <Share2 size={18} color={Theme.colors.text.dim} />
                             </TouchableOpacity>
                             <TouchableOpacity
                                 onPress={() => setIsReportModalVisible(true)}
-                                style={{ padding: 8, marginLeft: 8 }}
+                                style={{ padding: Theme.spacing[2], marginLeft: Theme.spacing[2] }}
                             >
-                                <Text style={{ fontFamily: 'Outfit-Medium', color: '#EF4444', fontSize: 13 }}>Report</Text>
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: '#EF4444', fontSize: 13 }}>Report</Text>
                             </TouchableOpacity>
                         </View>
                     </View>
 
                     {/* Hero Image */}
                     {drop.image_url && (
-                        <View style={{ marginHorizontal: 20, marginBottom: 16, marginTop: 4, borderRadius: 16, overflow: 'hidden', height: 200 }}>
+                        <View style={{ marginHorizontal: Theme.spacing[5], marginBottom: Theme.spacing[4], marginTop: Theme.spacing[1], borderRadius: Theme.radius.xl, overflow: 'hidden', height: 200 }}>
                             <Image
                                 source={{ uri: drop.image_url }}
                                 style={{ width: '100%', height: '100%' }}
@@ -614,12 +599,12 @@ export default function DropDetailScreen() {
                     )}
 
                     {/* Type Badge + Status + Expired */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, marginBottom: 8, flexWrap: 'wrap' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[2], paddingHorizontal: Theme.spacing[5], marginBottom: Theme.spacing[2], flexWrap: 'wrap' }}>
                         <View style={{
-                            paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6,
+                            paddingHorizontal: Theme.spacing[2.5], paddingVertical: Theme.spacing[1], borderRadius: Theme.radius.sm,
                             backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
                         }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 10, letterSpacing: 1 }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: colors.accent, fontSize: 10, letterSpacing: 1 }}>
                                 {colors.label}
                             </Text>
                         </View>
@@ -660,21 +645,21 @@ export default function DropDetailScreen() {
 
                     {/* Title */}
                     <Text style={{
-                        fontFamily: 'Syne-Bold', color: '#fff', fontSize: 24, lineHeight: 32,
-                        paddingHorizontal: 20, marginBottom: 6,
+                        fontFamily: Theme.typography.fontFamily.syne, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize['3xl'], lineHeight: 32,
+                        paddingHorizontal: Theme.spacing[5], marginBottom: Theme.spacing[1.5],
                     }}>{drop.title}</Text>
 
                     {/* Location + Time */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, marginBottom: 20 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[3], paddingHorizontal: Theme.spacing[5], marginBottom: Theme.spacing[5] }}>
                         {drop.location_name && (
                             <TouchableOpacity
                                 onPress={handleOpenMap}
                                 activeOpacity={0.6}
-                                style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                                style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1] }}
                             >
                                 <MapPin size={12} color={colors.accent} />
                                 <Text style={{
-                                    fontFamily: 'Outfit-Medium',
+                                    fontFamily: Theme.typography.fontFamily.outfitMedium,
                                     color: colors.accent,
                                     fontSize: 12,
                                     textDecorationLine: 'underline',
@@ -685,9 +670,9 @@ export default function DropDetailScreen() {
                             </TouchableOpacity>
                         )}
                         {drop.scheduled_at && (
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                                <Clock size={12} color="rgba(255,255,255,0.3)" />
-                                <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(255,255,255,0.3)', fontSize: 12 }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1] }}>
+                                <Clock size={12} color={Theme.colors.text.dim} />
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.dim, fontSize: 12 }}>
                                     {formatScheduled(drop.scheduled_at)}
                                 </Text>
                             </View>
@@ -697,28 +682,28 @@ export default function DropDetailScreen() {
 
                     {/* ──── Bounty Card ──── */}
                     <View style={{
-                        marginHorizontal: 20, marginBottom: 20,
-                        borderRadius: 16, overflow: 'hidden',
-                        backgroundColor: '#0D0D0D', borderWidth: 1, borderColor: colors.border,
+                        marginHorizontal: Theme.spacing[5], marginBottom: Theme.spacing[5],
+                        borderRadius: Theme.radius.xl, overflow: 'hidden',
+                        backgroundColor: Theme.colors.card, borderWidth: 1, borderColor: Theme.colors.border.default,
                     }}>
                         <View style={{ height: 2, backgroundColor: colors.accent, opacity: 0.5 }} />
-                        <View style={{ padding: 20, alignItems: 'center' }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.3)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 4 }}>
+                        <View style={{ padding: Theme.spacing[5], alignItems: 'center' }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.dim, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', marginBottom: Theme.spacing[1] }}>
                                 {BOUNTY_LABELS[drop.type] || 'Bounty'}
                             </Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 36 }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: colors.accent, fontSize: Theme.typography.fontSize['4xl'] }}>
                                 ₹{isHost ? drop.bounty?.toLocaleString('en-IN') : ((drop.bounty || 0) * 0.8)?.toLocaleString('en-IN')}
                             </Text>
-                            {isHost ? <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.4)', fontSize: 12, marginTop: 4 }}>
+                            {isHost ? <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.muted, fontSize: Theme.typography.fontSize.sm, marginTop: Theme.spacing[1] }}>
                                 Seeker gets: ₹{((drop.bounty || 0) * 0.8).toLocaleString('en-IN')}
                             </Text> : null}
                             {drop.status !== 'open' && <View style={{
-                                flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8,
-                                paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, alignSelf: 'center',
+                                flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1], marginTop: Theme.spacing[2],
+                                paddingHorizontal: Theme.spacing[2], paddingVertical: Theme.spacing[0.5], borderRadius: Theme.radius.sm, alignSelf: 'center',
                                 backgroundColor: drop.paid ? 'rgba(34,197,94,0.1)' : 'rgba(251,191,36,0.1)',
                             }}>
                                 <CreditCard size={10} color={drop.paid ? '#22c55e' : '#FBBF24'} />
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: drop.paid ? '#22c55e' : '#FBBF24', fontSize: 9, letterSpacing: 0.5 }}>
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: drop.paid ? '#22c55e' : '#FBBF24', fontSize: 9, letterSpacing: 0.5 }}>
                                     {drop.paid ? 'PAID' : 'PAYMENT PENDING'}
                                 </Text>
                             </View>}
@@ -727,11 +712,11 @@ export default function DropDetailScreen() {
 
                     {/* ──── Description ──── */}
                     {drop.description && (
-                        <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>
+                        <View style={{ paddingHorizontal: Theme.spacing[5], marginBottom: Theme.spacing[5] }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: Theme.colors.text.muted, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: Theme.spacing[2] }}>
                                 Details
                             </Text>
-                            <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(255,255,255,0.6)', fontSize: 14, lineHeight: 22 }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.secondary, fontSize: 14, lineHeight: 22 }}>
                                 {drop.description}
                             </Text>
                         </View>
@@ -739,27 +724,27 @@ export default function DropDetailScreen() {
 
                     {/* ──── Tags ──── */}
                     {drop.tags && drop.tags.length > 0 && (
-                        <View style={{ paddingHorizontal: 20, marginBottom: 24 }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>
+                        <View style={{ paddingHorizontal: Theme.spacing[5], marginBottom: Theme.spacing[6] }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: Theme.colors.text.muted, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: Theme.spacing[2] }}>
                                 Tags
                             </Text>
-                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Theme.spacing[1.5] }}>
                                 {drop.tags.map(tag => (
                                     <View key={tag} style={{
-                                        paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8,
-                                        backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+                                        paddingHorizontal: Theme.spacing[2.5], paddingVertical: Theme.spacing[1.25] || 5, borderRadius: Theme.radius.sm,
+                                        backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: Theme.colors.border.subtle,
                                     }}>
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.5)', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                        <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.dim, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                             {tag}
                                         </Text>
                                     </View>
-                                ))}
+                                    ))}
                             </View>
                         </View>
                     )}
 
                     {/* ──── Divider ──── */}
-                    <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: 20, marginBottom: 20 }} />
+                    <View style={{ height: 1, backgroundColor: Theme.colors.border.subtle, marginHorizontal: 20, marginBottom: 20 }} />
 
                     {/* ──── Host Controls (Only for Host) ──── */}
                     {isHost && (

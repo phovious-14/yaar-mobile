@@ -12,6 +12,7 @@ import { formatScheduled } from '../../lib/date-utils';
 import { supabase } from '../../lib/supabase';
 import { Drop } from '../../types';
 import { useAuth } from '../providers/AuthProvider';
+import Theme from '../../constants/Theme';
 import { ConfirmationModal, ModalType } from '../ui/ConfirmationModal';
 
 interface CreateDropProps {
@@ -316,15 +317,16 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 showsVerticalScrollIndicator={false}
             >
                 {/* Header */}
-                <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18, marginBottom: 2 }}>
+                <Text style={{ fontFamily: Theme.typography.fontFamily.syne, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.lg, marginBottom: Theme.spacing[0.5] }}>
                     {isEditing ? 'Edit Drop' : 'New Drop'}
                 </Text>
-                <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 11, marginBottom: 12 }}>
+                <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.muted, fontSize: 11, marginBottom: Theme.spacing[3] }}>
                     {isEditing ? 'Update the details of your drop' : 'What do you need help with?'}
                 </Text>
+ strategy
 
                 {/* Type Selection — 2x2 Grid */}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Theme.spacing[2], marginBottom: Theme.spacing[3] }}>
                     {DROP_TYPES.map(t => {
                         const isActive = selectedType === t.id;
                         return (
@@ -334,31 +336,31 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                                 onPress={() => handleTypeChange(t.id as any)}
                                 style={{
                                     width: '48.5%',
-                                    paddingVertical: 10,
-                                    paddingHorizontal: 8,
-                                    borderRadius: 12,
+                                    paddingVertical: Theme.spacing[2.5],
+                                    paddingHorizontal: Theme.spacing[2],
+                                    borderRadius: Theme.radius.md,
                                     borderWidth: 1,
                                     backgroundColor: isActive ? `${t.color}10` : 'rgba(255,255,255,0.03)',
-                                    borderColor: isActive ? `${t.color}40` : 'rgba(255,255,255,0.06)',
+                                    borderColor: isActive ? `${t.color}40` : Theme.colors.border.subtle,
                                     alignItems: 'center',
                                     flexDirection: 'row',
-                                    gap: 8,
+                                    gap: Theme.spacing[2],
                                     opacity: isLoading ? 0.5 : 1
                                 }}
                             >
-                                <t.icon size={16} color={isActive ? t.color : '#555'} />
+                                <t.icon size={16} color={isActive ? t.color : Theme.colors.text.dim} />
                                 <View style={{ flex: 1 }}>
                                     <Text style={{
-                                        fontFamily: 'SpaceGrotesk-Bold',
+                                        fontFamily: Theme.typography.fontFamily.spaceGroteskBold,
                                         fontSize: 10,
-                                        color: isActive ? t.color : '#555',
+                                        color: isActive ? t.color : Theme.colors.text.dim,
                                         textTransform: 'uppercase',
                                         letterSpacing: 0.5,
                                     }}>{t.label}</Text>
                                     <Text style={{
-                                        fontFamily: 'Outfit-Regular',
+                                        fontFamily: Theme.typography.fontFamily.outfit,
                                         fontSize: 7,
-                                        color: isActive ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.15)',
+                                        color: isActive ? Theme.colors.text.muted : Theme.colors.text.dim,
                                     }} numberOfLines={1}>{t.desc}</Text>
                                 </View>
                             </TouchableOpacity>
@@ -369,28 +371,28 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 {/* Budget Input - Condensed */}
                 <View style={{
                     backgroundColor: 'rgba(255,255,255,0.03)',
-                    borderRadius: 12, padding: 12,
-                    borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
-                    marginBottom: 10,
+                    borderRadius: Theme.radius.md, padding: Theme.spacing[3],
+                    borderWidth: 1, borderColor: Theme.colors.border.subtle,
+                    marginBottom: Theme.spacing[2.5],
                 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                         <Text style={{
-                            fontFamily: 'SpaceGrotesk-Bold',
-                            color: '#555',
+                            fontFamily: Theme.typography.fontFamily.spaceGroteskBold,
+                            color: Theme.colors.text.dim,
                             fontSize: 9,
                             textTransform: 'uppercase',
                             letterSpacing: 1,
                         }}>{selectedType === 'Hire' ? 'Salary / Rate' : 'Amount'}</Text>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: 'rgba(255,255,255,0.2)', fontSize: 20 }}>₹</Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1] }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: 'rgba(255,255,255,0.2)', fontSize: Theme.typography.fontSize['2xl'] }}>₹</Text>
                             <TextInput
                                 value={totalBudget}
                                 onChangeText={setTotalBudget}
                                 placeholder="0"
-                                placeholderTextColor="#333"
+                                placeholderTextColor={Theme.colors.text.dim}
                                 keyboardType="numeric"
                                 editable={!isLoading}
-                                style={{ fontFamily: 'SpaceGrotesk-Bold', color: isLoading ? '#666' : '#fff', fontSize: 22, minWidth: 60, textAlign: 'right' }}
+                                style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: isLoading ? Theme.colors.text.muted : Theme.colors.text.primary, fontSize: Theme.typography.fontSize['3xl'], minWidth: 60, textAlign: 'right' }}
                             />
                         </View>
                     </View>
@@ -398,35 +400,35 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 {/* Platform Fee Notice - UX Improved */}
                 {totalBudget && !isNaN(parseFloat(totalBudget)) && (
                     <View style={{
-                        marginTop: 4, marginBottom: 16,
-                        marginHorizontal: 4,
-                        padding: 12,
+                        marginTop: Theme.spacing[1], marginBottom: Theme.spacing[4],
+                        marginHorizontal: Theme.spacing[1],
+                        padding: Theme.spacing[3],
                         backgroundColor: 'rgba(255,255,255,0.05)',
-                        borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
-                        borderRadius: 12,
+                        borderWidth: 1, borderColor: Theme.colors.border.default,
+                        borderRadius: Theme.radius.md,
                     }}>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
-                            <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Theme.spacing[1] }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.muted, fontSize: 12 }}>
                                 Total Budget
                             </Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.muted, fontSize: 12 }}>
                                 ₹{parseFloat(totalBudget).toLocaleString()}
                             </Text>
                         </View>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
-                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#ff6b6b', fontSize: 12 }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Theme.spacing[2] }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: '#ff6b6b', fontSize: 12 }}>
                                 Platform Fee (20%)
                             </Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#ff6b6b', fontSize: 12 }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: '#ff6b6b', fontSize: 12 }}>
                                 - ₹{(parseFloat(totalBudget) * 0.2).toFixed(0)}
                             </Text>
                         </View>
-                        <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginBottom: 8 }} />
+                        <View style={{ height: 1, backgroundColor: Theme.colors.border.subtle, marginBottom: Theme.spacing[2] }} />
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <Text style={{ fontFamily: 'Outfit-Bold', color: '#C1FF72', fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.accent, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                 Bounty
                             </Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#C1FF72', fontSize: 16 }}>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: Theme.colors.accent, fontSize: Theme.typography.fontSize.lg }}>
                                 ₹{(parseFloat(totalBudget) * 0.8).toFixed(0)}
                             </Text>
                         </View>
@@ -436,16 +438,16 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 {/* Title */}
                 <TextInput
                     placeholder={selectedType === 'Work' ? 'Task Title (e.g., Fix Leaky Tap)' : 'What do you need? (e.g., 2 Litre Coke)'}
-                    placeholderTextColor="#444"
+                    placeholderTextColor={Theme.colors.text.dim}
                     value={title}
                     onChangeText={setTitle}
                     editable={!isLoading}
                     style={{
                         backgroundColor: 'rgba(255,255,255,0.03)',
-                        borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
-                        borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-                        fontFamily: 'Outfit-Medium', color: isLoading ? '#888' : '#fff', fontSize: 13,
-                        marginBottom: 8,
+                        borderWidth: 1, borderColor: Theme.colors.border.subtle,
+                        borderRadius: Theme.radius.sm, paddingHorizontal: Theme.spacing[3], paddingVertical: Theme.spacing[2.5],
+                        fontFamily: Theme.typography.fontFamily.outfitMedium, color: isLoading ? Theme.colors.text.muted : Theme.colors.text.primary, fontSize: Theme.typography.fontSize.base,
+                        marginBottom: Theme.spacing[2],
                         opacity: isLoading ? 0.7 : 1
                     }}
                 />
@@ -453,27 +455,27 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 {/* Description - Reduced minHeight */}
                 <TextInput
                     placeholder={selectedType === 'Work' ? "Describe the task, tools needed, and estimated duration..." : "Details, store preference, urgency..."}
-                    placeholderTextColor="#444"
+                    placeholderTextColor={Theme.colors.text.dim}
                     value={description}
                     onChangeText={setDescription}
                     multiline
                     editable={!isLoading}
                     style={{
                         backgroundColor: 'rgba(255,255,255,0.03)',
-                        borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
-                        borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-                        fontFamily: 'Outfit-Regular', color: isLoading ? '#888' : '#fff', fontSize: 12,
+                        borderWidth: 1, borderColor: Theme.colors.border.subtle,
+                        borderRadius: Theme.radius.sm, paddingHorizontal: Theme.spacing[3], paddingVertical: Theme.spacing[2.5],
+                        fontFamily: Theme.typography.fontFamily.outfit, color: isLoading ? Theme.colors.text.muted : Theme.colors.text.primary, fontSize: 12,
                         minHeight: 50, textAlignVertical: 'top',
-                        marginBottom: 8,
+                        marginBottom: Theme.spacing[2],
                         opacity: isLoading ? 0.7 : 1
                     }}
                 />
 
                 {/* Image Picker */}
-                <View style={{ marginBottom: 12 }}>
+                <View style={{ marginBottom: Theme.spacing[3] }}>
                     {imageUrl ? (
                         <View style={{
-                            height: 160, borderRadius: 12, overflow: 'hidden',
+                            height: 160, borderRadius: Theme.radius.md, overflow: 'hidden',
                             borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
                             position: 'relative'
                         }}>
@@ -482,7 +484,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                                 onPress={() => setImageUrl(null)}
                                 style={{
                                     position: 'absolute', top: 10, right: 10,
-                                    backgroundColor: 'rgba(0,0,0,0.6)', padding: 8, borderRadius: 20
+                                    backgroundColor: 'rgba(0,0,0,0.6)', padding: Theme.spacing[2], borderRadius: Theme.radius.full
                                 }}
                             >
                                 <Trash2 size={16} color="#ef4444" />
@@ -493,15 +495,15 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                             onPress={pickImage}
                             disabled={isLoading}
                             style={{
-                                flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-                                paddingVertical: 14, borderRadius: 12,
+                                flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Theme.spacing[2],
+                                paddingVertical: Theme.spacing[3.5], borderRadius: Theme.radius.md,
                                 backgroundColor: 'rgba(255,255,255,0.03)',
-                                borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+                                borderWidth: 1, borderColor: Theme.colors.border.subtle,
                                 borderStyle: 'dashed'
                             }}
                         >
-                            <Camera size={18} color="#666" />
-                            <Text style={{ fontFamily: 'Outfit-Medium', color: '#888', fontSize: 13 }}>
+                            <Camera size={18} color={Theme.colors.text.dim} />
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.muted, fontSize: 13 }}>
                                 Add Photo (Optional)
                             </Text>
                         </TouchableOpacity>
@@ -509,24 +511,24 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 </View>
 
                 {/* Location & Time Row */}
-                <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+                <View style={{ flexDirection: 'row', gap: Theme.spacing[2], marginBottom: Theme.spacing[2.5] }}>
                     <View style={{
                         flex: 1.2,
                         backgroundColor: 'rgba(255,255,255,0.03)',
-                        borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
-                        borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
-                        flexDirection: 'row', alignItems: 'center', gap: 8,
+                        borderWidth: 1, borderColor: Theme.colors.border.subtle,
+                        borderRadius: Theme.radius.sm, paddingHorizontal: Theme.spacing[3], paddingVertical: Theme.spacing[2],
+                        flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[2],
                     }}>
-                        <MapPin size={14} color="#555" />
+                        <MapPin size={14} color={Theme.colors.text.dim} />
                         <TextInput
                             placeholder="Location (e.g. Park)"
-                            placeholderTextColor="#444"
+                            placeholderTextColor={Theme.colors.text.dim}
                             value={locationName}
                             onChangeText={setLocationName}
                             editable={!isLoading}
                             style={{
                                 flex: 1,
-                                fontFamily: 'Outfit-Medium', color: isLoading ? '#888' : '#fff', fontSize: 12,
+                                fontFamily: Theme.typography.fontFamily.outfitMedium, color: isLoading ? Theme.colors.text.muted : Theme.colors.text.primary, fontSize: 12,
                             }}
                         />
                     </View>
@@ -535,14 +537,14 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                             flex: 1,
                             backgroundColor: 'rgba(251, 191, 36, 0.1)',
                             borderWidth: 1, borderColor: 'rgba(251, 191, 36, 0.3)',
-                            borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
-                            flexDirection: 'row', alignItems: 'center', gap: 8,
+                            borderRadius: Theme.radius.sm, paddingHorizontal: Theme.spacing[3], paddingVertical: Theme.spacing[2],
+                            flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[2],
                             opacity: isLoading ? 0.5 : 1
                         }}>
                             <Zap size={14} color="#FBBF24" fill="#FBBF24" />
                             <Text style={{
                                 flex: 1,
-                                fontFamily: 'SpaceGrotesk-Bold', color: '#FBBF24', fontSize: 11,
+                                fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: '#FBBF24', fontSize: 11,
                                 letterSpacing: 0.5
                             }}>
                                 ASAP (Now)
@@ -555,16 +557,16 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                             style={{
                                 flex: 1,
                                 backgroundColor: 'rgba(255,255,255,0.03)',
-                                borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
-                                borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
-                                flexDirection: 'row', alignItems: 'center', gap: 8,
+                                borderWidth: 1, borderColor: Theme.colors.border.subtle,
+                                borderRadius: Theme.radius.sm, paddingHorizontal: Theme.spacing[3], paddingVertical: Theme.spacing[2],
+                                flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[2],
                                 opacity: isLoading ? 0.5 : 1
                             }}
                         >
-                            <Clock size={14} color="#555" />
+                            <Clock size={14} color={Theme.colors.text.dim} />
                             <Text style={{
                                 flex: 1,
-                                fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 11,
+                                fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.primary, fontSize: 11,
                             }}>
                                 {formatScheduled(scheduledAt)}
                             </Text>
@@ -586,24 +588,24 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 )}
 
                 {/* Tags - Selective Chip Input */}
-                <View style={{ marginBottom: 16 }}>
+                <View style={{ marginBottom: Theme.spacing[4] }}>
                     {/* Selected Tags Chips */}
                     {tags.length > 0 && (
-                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Theme.spacing[1.5], marginBottom: Theme.spacing[2.5] }}>
                             {tags.map(tag => (
                                 <TouchableOpacity
                                     key={tag}
                                     onPress={() => toggleTag(tag)}
                                     disabled={isLoading}
                                     style={{
-                                        paddingLeft: 10, paddingRight: 8, paddingVertical: 6,
-                                        borderRadius: 20,
+                                        paddingLeft: Theme.spacing[2.5], paddingRight: Theme.spacing[2], paddingVertical: Theme.spacing[1.5],
+                                        borderRadius: Theme.radius.full,
                                         backgroundColor: typeConfig.color,
-                                        flexDirection: 'row', alignItems: 'center', gap: 4
+                                        flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1]
                                     }}
                                 >
                                     <Text style={{
-                                        fontFamily: 'SpaceGrotesk-Bold',
+                                        fontFamily: Theme.typography.fontFamily.spaceGroteskBold,
                                         fontSize: 10,
                                         color: '#000',
                                         textTransform: 'uppercase',
@@ -618,19 +620,19 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                     <View style={{
                         flexDirection: 'row', alignItems: 'center',
                         backgroundColor: 'rgba(255,255,255,0.03)',
-                        borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
-                        borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
-                        marginBottom: 10
+                        borderWidth: 1, borderColor: Theme.colors.border.subtle,
+                        borderRadius: Theme.radius.sm, paddingHorizontal: Theme.spacing[3], paddingVertical: Theme.spacing[2],
+                        marginBottom: Theme.spacing[2.5]
                     }}>
-                        <Search size={14} color="#555" style={{ marginRight: 8 }} />
+                        <Search size={14} color={Theme.colors.text.dim} style={{ marginRight: Theme.spacing[2] }} />
                         <TextInput
                             placeholder={tags.length === 0 ? `Search ${selectedType} tags...` : "Add more tags..."}
-                            placeholderTextColor="#444"
+                            placeholderTextColor={Theme.colors.text.dim}
                             value={tagSearch}
                             onChangeText={setTagSearch}
                             style={{
                                 flex: 1,
-                                fontFamily: 'Outfit-Regular', color: '#fff', fontSize: 13,
+                                fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.primary, fontSize: 13,
                                 padding: 0
                             }}
                         />
@@ -663,7 +665,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                                     style={{
                                         paddingHorizontal: 16, paddingVertical: 12,
                                         borderBottomWidth: index === filteredTags.length - 1 ? 0 : 1,
-                                        borderBottomColor: 'rgba(255,255,255,0.05)',
+                                        borderBottomColor: Theme.colors.border.subtle,
                                         flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
                                         opacity: isLoading ? 0.5 : 1
                                     }}
@@ -688,11 +690,11 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                     style={{
                         backgroundColor: typeConfig.color,
                         height: 52,
-                        borderRadius: 14,
+                        borderRadius: Theme.radius.md,
                         alignItems: 'center',
                         justifyContent: 'center',
                         flexDirection: 'row',
-                        gap: 10,
+                        gap: Theme.spacing[2.5],
                         shadowColor: typeConfig.color,
                         shadowOffset: { width: 0, height: 4 },
                         shadowOpacity: 0.2,
@@ -706,14 +708,12 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                     ) : (
                         <>
                             <Text style={{
-                                fontFamily: 'Outfit-Black',
+                                fontFamily: Theme.typography.fontFamily.outfitBlack,
                                 color: '#000',
                                 fontSize: 15,
                                 textTransform: 'uppercase',
                                 letterSpacing: 0.5
-                            }}>
-                                {isEditing ? 'Save Changes' : `Drop ${typeConfig.label}`}
-                            </Text>
+                            }}>{isEditing ? 'Save Changes' : `Drop ${typeConfig.label}`}</Text>
                             <Zap size={18} color="#000" fill="#000" />
                         </>
                     )}
