@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { ChevronRight, ClipboardList } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import Theme from '../../constants/Theme';
 import { Application, Drop } from '../../types';
 import { HubHeader } from './HubHeader';
 import { RoleSelector } from './RoleSelector';
@@ -24,10 +25,10 @@ function MiniDropCard({ drop, onPress }: { drop: Drop; onPress: () => void }) {
             activeOpacity={0.7}
             onPress={onPress}
             style={{
-                backgroundColor: '#0D0D0D', borderRadius: 14, padding: 12,
-                borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-                flexDirection: 'row', alignItems: 'center', gap: 10,
-                marginBottom: 8,
+                backgroundColor: Theme.colors.card, borderRadius: Theme.radius.md, padding: Theme.spacing[3],
+                borderWidth: 1, borderColor: Theme.colors.border.subtle,
+                flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[3],
+                marginBottom: Theme.spacing[2],
             }}
         >
             {/* Color accent bar */}
@@ -36,19 +37,19 @@ function MiniDropCard({ drop, onPress }: { drop: Drop; onPress: () => void }) {
                 backgroundColor: colors.accent, opacity: drop.status === 'open' ? 0.8 : 0.3,
             }} />
             <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1.5], marginBottom: Theme.spacing[0.5] }}>
                     <View style={{
                         paddingHorizontal: 4, paddingVertical: 1, borderRadius: 3,
                         backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
                     }}>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 7, letterSpacing: 0.5 }}>{colors.label}</Text>
+                        <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: colors.accent, fontSize: 7, letterSpacing: 0.5 }}>{colors.label}</Text>
                     </View>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.2)', fontSize: 8, textTransform: 'uppercase' }}>{drop.status}</Text>
+                    <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.dim, fontSize: 8, textTransform: 'uppercase' }}>{drop.status}</Text>
                 </View>
-                <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 13 }} numberOfLines={1}>{drop.title}</Text>
+                <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.base }} numberOfLines={1}>{drop.title}</Text>
             </View>
-            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 15 }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
-            <ChevronRight size={14} color="rgba(255,255,255,0.15)" />
+            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: colors.accent, fontSize: Theme.typography.fontSize.lg }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
+            <ChevronRight size={14} color={Theme.colors.text.dim} />
         </TouchableOpacity>
     );
 }
@@ -65,10 +66,10 @@ function MiniAppCard({ application, onPress }: { application: Application; onPre
             activeOpacity={0.7}
             onPress={onPress}
             style={{
-                backgroundColor: '#0D0D0D', borderRadius: 14, padding: 12,
-                borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-                flexDirection: 'row', alignItems: 'center', gap: 10,
-                marginBottom: 8,
+                backgroundColor: Theme.colors.card, borderRadius: Theme.radius.md, padding: Theme.spacing[3],
+                borderWidth: 1, borderColor: Theme.colors.border.subtle,
+                flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[3],
+                marginBottom: Theme.spacing[2],
             }}
         >
             <View style={{
@@ -76,19 +77,19 @@ function MiniAppCard({ application, onPress }: { application: Application; onPre
                 backgroundColor: statusColor, opacity: 0.7,
             }} />
             <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1.5], marginBottom: Theme.spacing[0.5] }}>
                     <View style={{
                         paddingHorizontal: 4, paddingVertical: 1, borderRadius: 3,
                         backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
                     }}>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 7, letterSpacing: 0.5 }}>{colors.label}</Text>
+                        <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: colors.accent, fontSize: 7, letterSpacing: 0.5 }}>{colors.label}</Text>
                     </View>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: statusColor, fontSize: 8, textTransform: 'uppercase' }}>{application.status}</Text>
+                    <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: statusColor, fontSize: 8, textTransform: 'uppercase' }}>{application.status}</Text>
                 </View>
-                <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 13 }} numberOfLines={1}>{drop.title}</Text>
+                <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.base }} numberOfLines={1}>{drop.title}</Text>
             </View>
-            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 15 }}>₹{(drop.bounty * 0.8)?.toLocaleString('en-IN')}</Text>
-            <ChevronRight size={14} color="rgba(255,255,255,0.15)" />
+            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: colors.accent, fontSize: Theme.typography.fontSize.lg }}>₹{(drop.bounty * 0.8)?.toLocaleString('en-IN')}</Text>
+            <ChevronRight size={14} color={Theme.colors.text.dim} />
         </TouchableOpacity>
     );
 }
@@ -128,17 +129,17 @@ export function HubLayoutEngine({
                 showsVerticalScrollIndicator={false}
             >
                 <HubHeader />
-                <View style={{ marginBottom: 16 }}>
+                <View style={{ marginBottom: Theme.spacing[4] }}>
                     <RoleSelector hubRole={hubRole} onRoleChange={onRoleChange} />
                 </View>
-                <View style={{ marginBottom: 20 }}>
+                <View style={{ marginBottom: Theme.spacing[5] }}>
                     <StatsRow hubRole={hubRole} hostStats={hostStats} seekerStats={seekerStats} />
                 </View>
 
                 {/* Recent Items Preview */}
-                <View style={{ marginBottom: 16 }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 15 }}>
+                <View style={{ marginBottom: Theme.spacing[4] }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Theme.spacing[3] }}>
+                        <Text style={{ fontFamily: Theme.typography.fontFamily.syne, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.lg }}>
                             {hubRole === 'host' ? 'Recent Drops' : 'Recent Applications'}
                         </Text>
                         <TouchableOpacity
@@ -148,7 +149,7 @@ export function HubLayoutEngine({
                             }}
                             style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         >
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: roleConfig.accent, fontSize: 10, letterSpacing: 0.5 }}>VIEW ALL</Text>
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: roleConfig.accent, fontSize: 10, letterSpacing: 0.5 }}>VIEW ALL</Text>
                             <ChevronRight size={12} color={roleConfig.accent} />
                         </TouchableOpacity>
                     </View>
@@ -167,12 +168,12 @@ export function HubLayoutEngine({
                                 />
                             ))
                         ) : (
-                            <View style={{
-                                paddingVertical: 24, alignItems: 'center',
-                                backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 14,
-                                borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
+                             <View style={{
+                                paddingVertical: Theme.spacing[6], alignItems: 'center',
+                                backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: Theme.radius.md,
+                                borderWidth: 1, borderColor: Theme.colors.border.subtle,
                             }}>
-                                <Text style={{ fontFamily: 'Outfit-Regular', color: '#444', fontSize: 12 }}>No drops yet</Text>
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.muted, fontSize: Theme.typography.fontSize.sm }}>No drops yet</Text>
                             </View>
                         )
                     ) : (
@@ -186,11 +187,11 @@ export function HubLayoutEngine({
                             ))
                         ) : (
                             <View style={{
-                                paddingVertical: 24, alignItems: 'center',
-                                backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 14,
-                                borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
+                                paddingVertical: Theme.spacing[6], alignItems: 'center',
+                                backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: Theme.radius.md,
+                                borderWidth: 1, borderColor: Theme.colors.border.subtle,
                             }}>
-                                <Text style={{ fontFamily: 'Outfit-Regular', color: '#444', fontSize: 12 }}>No applications yet</Text>
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.muted, fontSize: Theme.typography.fontSize.sm }}>No applications yet</Text>
                             </View>
                         )
                     )}
@@ -204,9 +205,9 @@ export function HubLayoutEngine({
                         onViewActivity();
                     }}
                     style={{
-                        backgroundColor: roleConfig.bg,
-                        borderRadius: 20, padding: 18,
-                        borderWidth: 1, borderColor: roleConfig.border,
+                        backgroundColor: 'rgba(255,255,255,0.05)',
+                        borderRadius: 12, padding: 14,
+                        borderWidth: 1, borderColor: Theme.colors.border.subtle,
                         flexDirection: 'row', alignItems: 'center',
                     }}
                 >

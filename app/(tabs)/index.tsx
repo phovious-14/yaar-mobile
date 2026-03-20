@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, Image, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DropCard } from '../../components/features/DropCard';
+import { Ticker } from '../../components/features/Ticker';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { Button } from '../../components/ui/Button';
 import { SkeletonDropCard } from '../../components/ui/SkeletonDropCard';
@@ -230,6 +231,7 @@ export default function HomeScreen() {
     <View style={{ flex: 1, backgroundColor: '#000' }}>
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+        <Ticker />
         {header}
         {loading && !refreshing ? (
           <View style={{ padding: 16 }}>

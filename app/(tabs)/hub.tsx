@@ -13,6 +13,7 @@ import { useToast } from '../../components/providers/ToastProvider';
 import { useMyApplications } from '../../hooks/use-applications';
 import { useMyDrops } from '../../hooks/use-drops';
 import { seedDrops } from '../../lib/api';
+import Theme from '../../constants/Theme';
 
 export default function HubScreen() {
     const router = useRouter();
@@ -77,7 +78,7 @@ export default function HubScreen() {
                 <View style={{
                     width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(255,255,255,0.04)',
                     alignItems: 'center', justifyContent: 'center', marginBottom: 20,
-                    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+                    borderWidth: 1, borderColor: Theme.colors.border.default,
                 }}>
                     <Wallet size={28} color="#666" />
                 </View>
