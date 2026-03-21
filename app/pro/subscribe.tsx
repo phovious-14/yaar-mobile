@@ -97,7 +97,7 @@ export default function SubscribeScreen() {
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
                     <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 36 }}>₹{plan.price}</Text>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.8)', fontSize: 14, marginBottom: 6 }}>/ week</Text>
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.8)', fontSize: 14, marginBottom: 6 }}>/ Month</Text>
                 </View>
             </LinearGradient>
 
