@@ -246,7 +246,7 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                     )}
 
                     {applicants.map((a: Application) => {
-                        const seeker: any = a.seeker || { name: 'Unknown', mobile: '', aura: 0, avatar_url: undefined };
+                        const seeker: any = a.seeker || { name: 'Unknown', mobile: '', avatar_url: undefined };
                         const avatar = seeker.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${seeker.name}`;
 
                         // Smart Matching Logic
@@ -285,10 +285,9 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                                     </View>
 
                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1.5], marginTop: Theme.spacing[0.5] }}>
-                                        <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.dim, fontSize: Theme.typography.fontSize.xs }}>⚡ {seeker.aura || 0}</Text>
                                         {isMatch && (
                                             <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: Theme.colors.text.muted, fontSize: Theme.typography.fontSize.xs }} numberOfLines={1}>
-                                                • Matches: {matchingTags.join(', ')}
+                                                Matches: {matchingTags.join(', ')}
                                             </Text>
                                         )}
                                     </View>
@@ -543,7 +542,6 @@ export default function DropDetailScreen() {
     const colors = TYPE_COLORS[drop.type] || TYPE_COLORS['Work'];
     const hostName = drop.host?.name || 'Anonymous';
     const hostAvatar = drop.host?.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${hostName}`;
-    const hostAura = drop.host?.aura;
     const createdAt = drop.created_at ? new Date(drop.created_at) : null;
     const isExpired = drop.status === 'open' && drop.scheduled_at ? new Date(new Date(drop.scheduled_at).getTime() + 3600000) < new Date() : false;
 
@@ -692,11 +690,13 @@ export default function DropDetailScreen() {
                                 {BOUNTY_LABELS[drop.type] || 'Bounty'}
                             </Text>
                             <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: colors.accent, fontSize: Theme.typography.fontSize['4xl'] }}>
-                                ₹{isHost ? drop.bounty?.toLocaleString('en-IN') : ((drop.bounty || 0) * 0.8)?.toLocaleString('en-IN')}
+                                ₹{drop.bounty?.toLocaleString('en-IN')}
                             </Text>
-                            {isHost ? <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.muted, fontSize: Theme.typography.fontSize.sm, marginTop: Theme.spacing[1] }}>
-                                Seeker gets: ₹{((drop.bounty || 0) * 0.8).toLocaleString('en-IN')}
-                            </Text> : null}
+                            <View style={{ backgroundColor: 'rgba(34,197,94,0.1)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, marginTop: Theme.spacing[2], marginBottom: Theme.spacing[1] }}>
+                                <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: '#22c55e', fontSize: Theme.typography.fontSize.xs }}>
+                                    ✨ Platform Fee Waived (Save ₹{((drop.bounty || 0) * 0.2).toLocaleString('en-IN')})
+                                </Text>
+                            </View>
                             {drop.status !== 'open' && <View style={{
                                 flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1], marginTop: Theme.spacing[2],
                                 paddingHorizontal: Theme.spacing[2], paddingVertical: Theme.spacing[0.5], borderRadius: Theme.radius.sm, alignSelf: 'center',

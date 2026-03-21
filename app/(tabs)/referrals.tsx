@@ -52,7 +52,7 @@ export default function ReferralDashboard() {
         if (!profile?.referral_code) return;
         try {
             const shareUrl = `https://yaar.buzz/join?ref=${profile.referral_code}`;
-            const message = `Join me on Yaar and get 10 Aura instantly! 🚀\n\nUse my referral code: ${profile.referral_code}\n\nJoin here: ${shareUrl}`;
+            const message = `Join me on Yaar! 🚀\n\nUse my referral code: ${profile.referral_code}\n\nJoin here: ${shareUrl}`;
             await Share.share({
                 message,
                 title: 'Join Yaar',
@@ -162,7 +162,7 @@ export default function ReferralDashboard() {
                                     </View>
                                     <View>
                                         <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 16 }}>Got a Referral Code?</Text>
-                                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 13 }}>Claim your 10 Aura welcome gift!</Text>
+                                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 13 }}>Claim your welcome referral code!</Text>
                                     </View>
                                 </View>
 
@@ -241,11 +241,6 @@ export default function ReferralDashboard() {
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 24 }}>{stats?.totalInvites || 0}</Text>
                             <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 11 }}>Friends Invited</Text>
                         </View>
-                        <View style={{ flex: 1, backgroundColor: '#0D0D0D', padding: 16, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' }}>
-                            <Sparkles size={20} color="#FBBF24" style={{ marginBottom: 10 }} />
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 24 }}>{stats?.totalAura || 0}</Text>
-                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 11 }}>Aura Earned</Text>
-                        </View>
                     </View>
 
                     {/* Referral List */}
@@ -281,8 +276,6 @@ export default function ReferralDashboard() {
                                             </View>
                                             <View style={{ alignItems: 'flex-end' }}>
                                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                                                    <Sparkles size={12} color="#FBBF24" />
-                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FBBF24', fontSize: 14 }}>+{item.aura_earned || 0}</Text>
                                                 </View>
                                                 <View style={{
                                                     marginTop: 4, paddingHorizontal: 6, paddingVertical: 2,
@@ -354,8 +347,8 @@ export default function ReferralDashboard() {
                                     <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#C1FF72', fontSize: 16 }}>2</Text>
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 15 }}>Instant Signup Gift</Text>
-                                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#C1FF72', fontSize: 13, marginTop: 4 }}>They get ⚡10 Aura welcome gift. You get ⚡5 Aura instantly!</Text>
+                                    <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 15 }}>Friends Join</Text>
+                                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#C1FF72', fontSize: 13, marginTop: 4 }}>They sign up using your code.</Text>
                                 </View>
                             </View>
 
@@ -364,8 +357,8 @@ export default function ReferralDashboard() {
                                     <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#C1FF72', fontSize: 16 }}>3</Text>
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 15 }}>Milestone Bonus</Text>
-                                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#C1FF72', fontSize: 13, marginTop: 4 }}>When they complete their 1st task: You get ⚡15 Aura & they get ⚡30 Aura!</Text>
+                                    <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 15 }}>Milestone Progress</Text>
+                                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#C1FF72', fontSize: 13, marginTop: 4 }}>When they complete their 1st task, they appear as rewarded in your dashboard!</Text>
                                 </View>
                             </View>
                         </View>

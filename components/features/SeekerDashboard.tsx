@@ -119,7 +119,10 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
                         )}
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 22 }}>₹{(drop.bounty * 0.8)?.toLocaleString('en-IN')}</Text>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 22 }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10, marginTop: 4 }}>
+                            Fee waived (~₹{(drop.bounty * 0.2)?.toLocaleString('en-IN')})
+                        </Text>
                     </View>
                 </View>
 
@@ -135,9 +138,6 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
                     <View style={{ flex: 1 }}>
                         <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 12 }}>
                             {drop.host?.name || 'Anonymous Host'}
-                        </Text>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.2)', fontSize: 9 }}>
-                            ⚡ {drop.host?.aura || 0}
                         </Text>
                     </View>
                     {drop.location_name && (
@@ -287,8 +287,8 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
         const pending = applications.filter((x: Application) => x.status === 'pending');
         onStatsUpdate({
             applied: applications.length,
-            earned: acceptedOrCompleted.filter((x: Application) => x.drop?.paid).reduce((s: number, x: Application) => s + ((x.drop?.bounty || 0) * 0.8), 0),
-            pending: pending.reduce((s: number, x: Application) => s + ((x.drop?.bounty || 0) * 0.8), 0),
+            earned: acceptedOrCompleted.filter((x: Application) => x.drop?.paid).reduce((s: number, x: Application) => s + (x.drop?.bounty || 0), 0),
+            pending: pending.reduce((s: number, x: Application) => s + (x.drop?.bounty || 0), 0),
         });
     }, [applications, onStatsUpdate]);
 

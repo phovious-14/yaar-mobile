@@ -1,6 +1,5 @@
 import { Profile, Referral } from '../../types';
 import { supabase } from '../supabase';
-import { incrementAura } from './profile';
 
 /**
  * Activates a referral code for a new user.
@@ -41,8 +40,7 @@ export async function activateReferral(userId: string, code: string) {
         .insert({
             referrer_id: referrer.id,
             referred_id: userId,
-            status: 'active',
-            aura_earned: 5 // Initial signup reward for referrer
+            status: 'active'
         });
 
     if (refError) throw refError;
@@ -53,13 +51,6 @@ export async function activateReferral(userId: string, code: string) {
         .eq('id', userId);
 
     if (upError) throw upError;
-
-    // 4. Initial Rewards (Signup Milestone)
-    // Referrer: +5 Aura, Referred: +10 Aura
-    await Promise.all([
-        incrementAura(referrer.id, 5),
-        incrementAura(userId, 10)
-    ]);
 
     return { success: true };
 }
@@ -79,12 +70,10 @@ export async function fetchReferralStats(userId: string) {
 
     if (error) throw error;
 
-    const totalAura = data.reduce((acc, curr) => acc + (curr.aura_earned || 0), 0);
     const totalInvites = data.length;
 
     return {
         referrals: data as (Referral & { referred: Partial<Profile> })[],
-        totalAura,
         totalInvites
     };
 }
@@ -103,15 +92,10 @@ export async function processFirstMilestone(referredId: string) {
 
     if (error || !referral) return; // Not a referral or already rewarded
 
-    // Milestone 1 Rewards: Referrer +15 Aura, Referred +30 Aura
-    await Promise.all([
-        incrementAura(referral.referrer_id, 15),
-        incrementAura(referredId, 30),
-        supabase.from('referrals').update({
-            status: 'rewarded',
-            aura_earned: (referral.aura_earned || 0) + 15 // Add referrer's milestone reward
-        }).eq('id', referral.id)
-    ]);
+    // Milestone 1 Rewards: Referrer +15 Aura, Referred +30 Aura (Aura rewards removed)
+    await supabase.from('referrals').update({
+        status: 'rewarded'
+    }).eq('id', referral.id);
 }
 
 /**

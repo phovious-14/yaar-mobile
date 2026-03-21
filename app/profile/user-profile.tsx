@@ -50,8 +50,7 @@ export default function UserProfileScreen() {
         try {
             const appUrl = Linking.createURL(`profile/user-profile?id=${effectiveId}`);
             const webUrl = `https://yaar.buzz/profile/${effectiveId}`;
-            const auraText = profile.aura != null ? ` • ⚡ ${profile.aura} Aura` : '';
-            const shareTitle = `${profile.name} on Yaar${auraText}`;
+            const shareTitle = `${profile.name} on Yaar`;
             const message = Platform.select({
                 ios: `${shareTitle}\n\nView Profile: ${webUrl}\nApp Link: ${appUrl}`,
                 android: `${shareTitle}\n\nCheck out this profile on Yaar!\n\n${webUrl}\nApp Link: ${appUrl}\n\nJoin the local gig economy on Yaar! 🚀`,
@@ -97,11 +96,10 @@ export default function UserProfileScreen() {
                                         <Gift size={20} color="#000" />
                                     </View>
                                     <View>
-                                        <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 14 }}>Invite & Earn Aura</Text>
-                                        <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(193,255,114,0.7)', fontSize: 11 }}>Invite friends to get Reputation & Aura</Text>
+                                        <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 14 }}>Invite Friends</Text>
+                                        <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(193,255,114,0.7)', fontSize: 11 }}>Invite friends to the platform</Text>
                                     </View>
                                 </View>
-                                <Sparkles size={16} color="#C1FF72" />
                             </LinearGradient>
                         </TouchableOpacity>
                     )}
@@ -122,15 +120,8 @@ export default function UserProfileScreen() {
                         </View>
                         <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 24, textAlign: 'center' }}>{profile.name}</Text>
 
-                        {/* Aura + Reputation inline */}
+                        {/* Reputation inline */}
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 10 }}>
-                            {profile.aura != null && (
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                                    <Sparkles size={14} color="#FBBF24" />
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FBBF24', fontSize: 14 }}>{profile.aura}</Text>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.3)', fontSize: 11 }}>Aura</Text>
-                                </View>
-                            )}
                             {avgRating && avgRating.count > 0 ? (
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                                     <Star size={14} color="#FBBF24" fill="#FBBF24" />
