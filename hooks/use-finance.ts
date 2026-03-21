@@ -26,7 +26,7 @@ export function useFinanceHistory(type: 'earned' | 'spent' = 'earned', period: '
             });
             return paidApps.map((app: Application) => ({
                 id: app.id,
-                amount: (app.drop?.bounty || 0) * 0.8, // Net earning
+                amount: (app.drop?.bounty || 0), // Net earning
                 date: new Date(app.drop?.created_at || new Date()),
                 title: app.drop?.title || 'Unknown Drop',
                 partyName: app.drop?.host?.name || 'Unknown Host'

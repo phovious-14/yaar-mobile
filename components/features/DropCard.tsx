@@ -107,7 +107,7 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
                         fontFamily: Theme.typography.fontFamily.spaceGroteskBold,
                         color: colors.accent,
                         fontSize: Theme.typography.fontSize['2xl'],
-                    }}>₹{(drop.bounty ? drop.bounty * 0.8 : 0).toLocaleString()}</Text>
+                    }}>₹{(drop.bounty || 0).toLocaleString()}</Text>
                 </View>
             </View>
 

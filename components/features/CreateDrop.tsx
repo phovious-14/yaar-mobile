@@ -416,20 +416,20 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                             </Text>
                         </View>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Theme.spacing[2] }}>
-                            <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: '#ff6b6b', fontSize: 12 }}>
-                                Platform Fee (20%)
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: '#22C55E', fontSize: 12 }}>
+                                Waived Platform Fee
                             </Text>
-                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: '#ff6b6b', fontSize: 12 }}>
-                                - ₹{(parseFloat(totalBudget) * 0.2).toFixed(0)}
+                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: '#22C55E', fontSize: 12 }}>
+                                - ₹0
                             </Text>
                         </View>
                         <View style={{ height: 1, backgroundColor: Theme.colors.border.subtle, marginBottom: Theme.spacing[2] }} />
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Text style={{ fontFamily: Theme.typography.fontFamily.outfitMedium, color: Theme.colors.accent, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                Bounty
+                                Seeker Gets 100%
                             </Text>
                             <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: Theme.colors.accent, fontSize: Theme.typography.fontSize.lg }}>
-                                ₹{(parseFloat(totalBudget) * 0.8).toFixed(0)}
+                                ₹{parseFloat(totalBudget).toFixed(0)}
                             </Text>
                         </View>
                     </View>
