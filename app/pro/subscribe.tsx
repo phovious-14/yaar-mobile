@@ -3,20 +3,27 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, Bell, Crown, Flame, MapPin, Star, TrendingUp, Zap } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Dimensions, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Image, ScrollView, Text, TouchableOpacity, View, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as WebBrowser from 'expo-web-browser';
+import * as Linking from 'expo-linking';
+import { createDodoCheckoutSession } from '../../lib/api/dodo';
+import { useAuth } from '../../components/providers/AuthProvider';
 
 const { width } = Dimensions.get('window');
 
 export default function SubscribeScreen() {
     const router = useRouter();
+    const { user } = useAuth();
     const [role, setRole] = useState<'seeker' | 'host'>('seeker');
+    const [isProcessing, setIsProcessing] = useState<string | null>(null);
     const isSeeker = role === 'seeker';
 
     const plans = {
         seeker: [
             {
                 id: 'hustler',
+                productId: 'pdt_0NawvfWkj6ZorXzMObyNf',
                 title: "HUSTLER",
                 subtitle: "Basic Seeker Pro",
                 color: '#a78bfa',
@@ -28,6 +35,7 @@ export default function SubscribeScreen() {
             },
             {
                 id: 'hustler_max',
+                productId: 'pdt_0NawxVucQFBvJoxMm9f6r',
                 title: "HUSTLER MAX",
                 subtitle: "Elite Seeker Pro",
                 color: '#8b5cf6',
@@ -42,6 +50,7 @@ export default function SubscribeScreen() {
         host: [
             {
                 id: 'mogul',
+                productId: 'pdt_0Nawxc7p7KKbOyW7vBhor',
                 title: "MOGUL",
                 subtitle: "Basic Host Pro",
                 color: '#fbbf24',
@@ -53,6 +62,7 @@ export default function SubscribeScreen() {
             },
             {
                 id: 'mogul_max',
+                productId: 'pdt_0NawxfWBZh2SxVskMpuxM',
                 title: "MOGUL MAX",
                 subtitle: "Elite Host Pro",
                 color: '#f59e0b',
@@ -67,6 +77,47 @@ export default function SubscribeScreen() {
     };
 
     const activePlans = isSeeker ? plans.seeker : plans.host;
+
+    const handleGetPlan = async (plan: typeof plans.seeker[0]) => {
+        if (!user) {
+            Alert.alert("Authentication Required", "Please log in to subscribe.");
+            return;
+        }
+
+        setIsProcessing(plan.id);
+        try {
+            // Get checkout URL from backend
+            const returnUrl = Linking.createURL('payment-status');
+            const response = await createDodoCheckoutSession(
+                plan.productId,
+                user.email || 'customer@example.com',
+                user.user_metadata?.name || 'Customer Name',
+                returnUrl
+            );
+
+            // Open InAppBrowser for checkout
+            const result = await WebBrowser.openAuthSessionAsync(response.checkout_url || response.payment_link, returnUrl);
+
+            if (result.type === 'success' && result.url) {
+                const parsedUrl = Linking.parse(result.url);
+                const status = parsedUrl.queryParams?.status;
+
+                if (status === 'succeeded' || status === 'paid') {
+                    Alert.alert("Success", `You are now subscribed to ${plan.title}!`);
+                    // Optionally update local user profile/subscription status
+                } else if (status === 'failed' || status === 'cancelled') {
+                    Alert.alert("Payment Cancelled", "The payment was cancelled or failed.");
+                }
+            } else if (result.type === 'cancel' || result.type === 'dismiss') {
+                console.log('Payment checkout was dismissed');
+            }
+        } catch (error: any) {
+            Alert.alert('Error', error.message || 'Failed to open payment page');
+            console.error('Dodo checkout error:', error);
+        } finally {
+            setIsProcessing(null);
+        }
+    };
 
     const renderPlanCard = (plan: typeof plans.seeker[0]) => (
         <View key={plan.id} style={{
@@ -126,22 +177,30 @@ export default function SubscribeScreen() {
             {/* Action Button */}
             <View style={{ padding: 24, paddingTop: 8 }}>
                 <TouchableOpacity
+                    onPress={() => handleGetPlan(plan)}
+                    disabled={isProcessing === plan.id}
                     activeOpacity={0.9}
                     style={{
                         backgroundColor: plan.color,
                         paddingVertical: 16,
                         borderRadius: 16,
                         alignItems: 'center',
+                        justifyContent: 'center',
                         shadowColor: plan.color,
                         shadowOffset: { width: 0, height: 4 },
                         shadowOpacity: 0.2,
                         shadowRadius: 8,
-                        elevation: 6
+                        elevation: 6,
+                        opacity: isProcessing === plan.id ? 0.7 : 1
                     }}
                 >
-                    <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 14, letterSpacing: 1 }}>
-                        GET {plan.title}
-                    </Text>
+                    {isProcessing === plan.id ? (
+                        <ActivityIndicator color="#000" />
+                    ) : (
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 14, letterSpacing: 1 }}>
+                            GET {plan.title}
+                        </Text>
+                    )}
                 </TouchableOpacity>
             </View>
         </View>
