@@ -11,44 +11,141 @@ const { width } = Dimensions.get('window');
 export default function SubscribeScreen() {
     const router = useRouter();
     const [role, setRole] = useState<'seeker' | 'host'>('seeker');
-
     const isSeeker = role === 'seeker';
-    const activeColor = isSeeker ? '#b91c1c' : '#22c55e'; // Red for Seeker (Hustler), Green for Host (Mogul) - or maybe flip? 
-    // Let's go with: Seeker = "The Hustler" (Energetic Orange/Red), Host = "The Mogul" (Wealthy Green/Gold)
 
-    // Actually, let's use Purple/Blue for Hustler (Tech/Fast) and Gold/Green for Mogul.
-    // Let's stick to the brand colors but amped up.
-    // Seeker: #8b5cf6 (Violet)
-    // Host: #fbbf24 (Amber)
-
-    const theme = {
-        seeker: {
-            title: "THE HUSTLER",
-            color: '#8b5cf6',
-            gradient: ['#4c1d95', '#8b5cf6'],
-            price: 169,
-            perks: [
-                { icon: Zap, label: "Aura Multiplier (1.5x)", desc: "Level up your rep faster than everyone else." },
-                { icon: MapPin, label: "Radar Boost (+10km)", desc: "See drops others can't. More gigs = more cash." },
-                { icon: TrendingUp, label: "Priority Bidding", desc: "Your application stays at the top of the stack." },
-                { icon: Bell, label: "Instant Alerts", desc: "Custom push notifications for high-value drops (>₹500)." },
-                { icon: Flame, label: "Rush Applications", desc: "Highlight your application with a special border." },
-            ]
-        },
-        host: {
-            title: "THE MOGUL",
-            color: '#f59e0b',
-            gradient: ['#78350f', '#f59e0b'],
-            price: 69,
-            perks: [
-                { icon: Crown, label: "Empire Expansion (+10km)", desc: "Reach workers from way further out." },
-                { icon: Star, label: "Top Tier Drops", desc: "Attract the highest rated 5-star workers only." },
-                { icon: Zap, label: "Instant Fulfillment", desc: "Your drops get pushed to 'Urgent' feeds automatically." },
-            ]
-        }
+    const plans = {
+        seeker: [
+            {
+                id: 'hustler',
+                title: "HUSTLER",
+                subtitle: "Basic Seeker Pro",
+                color: '#a78bfa',
+                gradient: ['#4c1d95', '#a78bfa'],
+                price: 59,
+                perks: [
+                    { icon: MapPin, label: "Radar Boost (+5km)", desc: "See more nearby drops before others." },
+                ]
+            },
+            {
+                id: 'hustler_max',
+                title: "HUSTLER MAX",
+                subtitle: "Elite Seeker Pro",
+                color: '#8b5cf6',
+                gradient: ['#5b21b6', '#8b5cf6'],
+                price: 129,
+                perks: [
+                    { icon: MapPin, label: "Max Radar (+10km)", desc: "See the highest paying drops across the city." },
+                    { icon: TrendingUp, label: "Priority Bidding", desc: "Your application stays pinned at the top." },
+                ]
+            }
+        ],
+        host: [
+            {
+                id: 'mogul',
+                title: "MOGUL",
+                subtitle: "Basic Host Pro",
+                color: '#fbbf24',
+                gradient: ['#92400e', '#fbbf24'],
+                price: 59,
+                perks: [
+                    { icon: Crown, label: "Empire Expansion (+5km)", desc: "Reach workers slightly further out." },
+                ]
+            },
+            {
+                id: 'mogul_max',
+                title: "MOGUL MAX",
+                subtitle: "Elite Host Pro",
+                color: '#f59e0b',
+                gradient: ['#b45309', '#f59e0b'],
+                price: 129,
+                perks: [
+                    { icon: Crown, label: "Global Empire (+10km)", desc: "Find the best workers across the entire city." },
+                    { icon: Zap, label: "Priority Fulfillment", desc: "Stays pinned in urgent feeds until filled." }
+                ]
+            }
+        ]
     };
 
-    const activeTheme = isSeeker ? theme.seeker : theme.host;
+    const activePlans = isSeeker ? plans.seeker : plans.host;
+
+    const renderPlanCard = (plan: typeof plans.seeker[0]) => (
+        <View key={plan.id} style={{
+            backgroundColor: 'rgba(255,255,255,0.02)',
+            borderRadius: 24,
+            borderWidth: 1,
+            borderColor: `${plan.color}30`,
+            overflow: 'hidden',
+            marginBottom: 24
+        }}>
+            {/* Card Header Gradient */}
+            <LinearGradient
+                colors={plan.gradient as any}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                    padding: 24,
+                    borderBottomWidth: 1,
+                    borderBottomColor: 'rgba(255,255,255,0.05)',
+                    alignItems: 'center'
+                }}
+            >
+                <Text style={{ fontFamily: 'Outfit-Medium', color: 'rgba(255,255,255,0.8)', fontSize: 11, textTransform: 'uppercase', letterSpacing: 2, marginBottom: 4 }}>
+                    {plan.subtitle}
+                </Text>
+                <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 24, letterSpacing: 1, marginBottom: 12 }}>
+                    {plan.title}
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 36 }}>₹{plan.price}</Text>
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.8)', fontSize: 14, marginBottom: 6 }}>/ week</Text>
+                </View>
+            </LinearGradient>
+
+            {/* Perks */}
+            <View style={{ padding: 24, gap: 16 }}>
+                {plan.perks.map((perk, index) => (
+                    <View key={index} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
+                        <View style={{
+                            width: 32, height: 32, borderRadius: 10,
+                            backgroundColor: `${plan.color}15`, alignItems: 'center', justifyContent: 'center', marginTop: 2
+                        }}>
+                            <perk.icon size={16} color={plan.color} />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 13, marginBottom: 4 }}>
+                                {perk.label}
+                            </Text>
+                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 12, lineHeight: 16 }}>
+                                {perk.desc}
+                            </Text>
+                        </View>
+                    </View>
+                ))}
+            </View>
+
+            {/* Action Button */}
+            <View style={{ padding: 24, paddingTop: 8 }}>
+                <TouchableOpacity
+                    activeOpacity={0.9}
+                    style={{
+                        backgroundColor: plan.color,
+                        paddingVertical: 16,
+                        borderRadius: 16,
+                        alignItems: 'center',
+                        shadowColor: plan.color,
+                        shadowOffset: { width: 0, height: 4 },
+                        shadowOpacity: 0.2,
+                        shadowRadius: 8,
+                        elevation: 6
+                    }}
+                >
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 14, letterSpacing: 1 }}>
+                        GET {plan.title}
+                    </Text>
+                </TouchableOpacity>
+            </View>
+        </View>
+    );
 
     return (
         <View style={{ flex: 1, backgroundColor: '#000' }}>
@@ -56,21 +153,21 @@ export default function SubscribeScreen() {
 
             {/* Background Texture/Gradient */}
             <LinearGradient
-                colors={activeTheme.gradient as any}
+                colors={['#1a1a1a', '#000']}
                 start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '60%', opacity: 0.2 }}
+                end={{ x: 0, y: 1 }}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
             />
 
             <SafeAreaView style={{ flex: 1 }}>
-                <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
-
+                <ScrollView contentContainerStyle={{ paddingBottom: 60, paddingHorizontal: 20 }}>
+                    
                     {/* Header */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12 }}>
-                        <TouchableOpacity onPress={() => router.back()} style={{ padding: 8, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, marginBottom: 10 }}>
+                        <TouchableOpacity onPress={() => router.back()} style={{ padding: 8, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12 }}>
                             <ArrowLeft size={20} color="#fff" />
                         </TouchableOpacity>
-                        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginRight: 40, gap: 8 }}>
+                        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginRight: 36, gap: 8 }}>
                             <Image
                                 source={require('../../assets/images/logo-icon.png')}
                                 style={{ width: 24, height: 24, borderRadius: 6 }}
@@ -80,91 +177,44 @@ export default function SubscribeScreen() {
                     </View>
 
                     {/* Role Toggles */}
-                    <View style={{ flexDirection: 'row', marginHorizontal: 20, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, padding: 4, marginBottom: 20 }}>
+                    <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, padding: 4, marginBottom: 24 }}>
                         <TouchableOpacity
                             onPress={() => setRole('seeker')}
                             style={{
-                                flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 8,
+                                flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 8,
                                 backgroundColor: isSeeker ? 'rgba(139, 92, 246, 0.2)' : 'transparent',
-                                borderWidth: 1, borderColor: isSeeker ? theme.seeker.color : 'transparent'
+                                borderWidth: 1, borderColor: isSeeker ? '#8b5cf6' : 'transparent'
                             }}
                         >
-                            <Text style={{ fontFamily: 'Syne-Bold', color: isSeeker ? '#fff' : '#666', fontSize: 12 }}>HUSTLER</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: isSeeker ? '#fff' : '#888', fontSize: 12 }}>FOR SEEKERS</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                             onPress={() => setRole('host')}
                             style={{
-                                flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 8,
+                                flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 8,
                                 backgroundColor: !isSeeker ? 'rgba(245, 158, 11, 0.2)' : 'transparent',
-                                borderWidth: 1, borderColor: !isSeeker ? theme.host.color : 'transparent'
+                                borderWidth: 1, borderColor: !isSeeker ? '#f59e0b' : 'transparent'
                             }}
                         >
-                            <Text style={{ fontFamily: 'Syne-Bold', color: !isSeeker ? '#fff' : '#666', fontSize: 12 }}>MOGUL</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: !isSeeker ? '#fff' : '#888', fontSize: 12 }}>FOR HOSTS</Text>
                         </TouchableOpacity>
                     </View>
 
                     {/* Hero Text */}
-                    <View style={{ alignItems: 'center', marginBottom: 24 }}>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: activeTheme.color, fontSize: 12, letterSpacing: 2, marginBottom: 4, textTransform: 'uppercase' }}>
-                            Unlock Your Potential
+                    <View style={{ alignItems: 'center', marginBottom: 32 }}>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 12, letterSpacing: 3, marginBottom: 8, textTransform: 'uppercase' }}>
+                            {isSeeker ? "Boost Your Earnings" : "Build Your Empire"}
+                        </Text>
+                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 14, textAlign: 'center', paddingHorizontal: 20 }}>
+                            Choose the plan that fits your strategy. Cancel anytime.
                         </Text>
                     </View>
 
-                    {/* Perks List */}
-                    <View style={{ paddingHorizontal: 20, gap: 10, marginBottom: 24 }}>
-                        {activeTheme.perks.map((perk, index) => (
-                            <View key={index} style={{
-                                flexDirection: 'row', alignItems: 'center', gap: 12,
-                                backgroundColor: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 16,
-                                borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)'
-                            }}>
-                                <View style={{
-                                    width: 36, height: 36, borderRadius: 10,
-                                    backgroundColor: `${activeTheme.color}20`, alignItems: 'center', justifyContent: 'center'
-                                }}>
-                                    <perk.icon size={18} color={activeTheme.color} />
-                                </View>
-                                <View style={{ flex: 1 }}>
-                                    <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 14, marginBottom: 2 }}>
-                                        {perk.label}
-                                    </Text>
-                                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 11, lineHeight: 14 }}>
-                                        {perk.desc}
-                                    </Text>
-                                </View>
-                            </View>
-                        ))}
-                    </View>
-
-                    {/* Pricing */}
-                    <View style={{ alignItems: 'center', marginBottom: 20 }}>
-                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 12, marginBottom: 4 }}>
-                            One Price. Full Access.
-                        </Text>
-                        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 24 }}>{activeTheme.price}</Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 14, marginBottom: 4 }}>/ week</Text>
-                        </View>
-                    </View>
+                    {/* Cards */}
+                    {activePlans.map(renderPlanCard)}
 
                 </ScrollView>
             </SafeAreaView>
-
-            {/* Floating Action Button */}
-            <View style={{ position: 'absolute', bottom: 24, left: 20, right: 20 }}>
-                <TouchableOpacity
-                    activeOpacity={0.9}
-                    style={{
-                        backgroundColor: activeTheme.color, paddingVertical: 16, borderRadius: 20,
-                        alignItems: 'center', shadowColor: activeTheme.color, shadowOffset: { width: 0, height: 8 },
-                        shadowOpacity: 0.3, shadowRadius: 16, elevation: 12
-                    }}
-                >
-                    <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 16, letterSpacing: 1 }}>
-                        GET YAAR PRO
-                    </Text>
-                </TouchableOpacity>
-            </View>
         </View>
     );
 }
