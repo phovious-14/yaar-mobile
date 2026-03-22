@@ -10,7 +10,7 @@ export default function TabLayout() {
       tabBar={(props) => <ProfessionalTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: 'black' },
+        sceneStyle: { backgroundColor: 'white' },
       }}>
       <Tabs.Screen
         name="index"
@@ -30,7 +30,7 @@ export default function TabLayout() {
         name="create"
         options={{
           title: 'Create',
-          tabBarIcon: ({ color }) => <PlusCircle size={32} color="#FFF" />,
+          tabBarIcon: ({ color }) => <PlusCircle size={32} color="black" />,
         }}
       />
       <Tabs.Screen

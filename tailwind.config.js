@@ -4,17 +4,17 @@ module.exports = {
     theme: {
         extend: {
             colors: {
-                primary: '#FF5733',
-                secondary: '#7B2CBF',
-                accent: '#C1FF72',
-                background: '#000000',
-                foreground: '#FFFFFF',
-                card: '#0D0D0D',
-                muted: '#1A1A1A',
-                border: 'rgba(255, 255, 255, 0.12)',
-                'border-strong': 'rgba(255, 255, 255, 0.20)',
-                'card-foreground': '#FFFFFF',
-                'muted-foreground': '#888888',
+                primary: '#FF5733', // 10% Orange
+                secondary: '#000000', // 30% Black
+                accent: '#000000',
+                background: '#FFFFFF', // 60% White
+                foreground: '#000000',
+                card: '#FFFFFF',
+                muted: '#F2F2F2',
+                border: '#000000',
+                'border-strong': '#000000',
+                'card-foreground': '#000000',
+                'muted-foreground': 'rgba(0, 0, 0, 0.6)',
             },
             fontFamily: {
                 sans: ['Outfit-Regular'],
@@ -29,6 +29,23 @@ module.exports = {
                 num: ['SpaceGrotesk-Regular'],
                 'num-medium': ['SpaceGrotesk-Medium'],
                 'num-bold': ['SpaceGrotesk-Bold'],
+            },
+            borderRadius: {
+                'none': '0',
+                'sm': '0',
+                'md': '0',
+                'lg': '0',
+                'xl': '0',
+                '2xl': '0',
+                '3xl': '0',
+                'full': '0',
+            },
+            borderWidth: {
+                DEFAULT: '1px',
+                '0': '0',
+                '2': '2px',
+                '4': '4px',
+                '8': '8px',
             },
         },
     },

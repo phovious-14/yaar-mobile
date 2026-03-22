@@ -41,50 +41,58 @@ export function RatingModal({ visible, targetName, onSubmit, onClose }: RatingMo
         onClose();
     };
 
-    const labels = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'];
+    const labels = ['', 'POOR', 'FAIR', 'GOOD', 'GREAT', 'EXCELLENT'];
 
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
             <View style={{
-                flex: 1, backgroundColor: 'rgba(0,0,0,0.85)',
+                flex: 1, backgroundColor: 'rgba(0,0,0,0.9)',
                 justifyContent: 'center', alignItems: 'center', padding: 24,
             }}>
-                <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%', alignItems: 'center' }}>
                     <View style={{
-                        backgroundColor: '#111', borderRadius: 20, padding: 28, width: '100%', maxWidth: 340,
-                        borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+                        backgroundColor: '#fff', borderRadius: 0, padding: 32, width: '100%', maxWidth: 360,
+                        borderWidth: 4, borderColor: '#000',
+                        shadowColor: '#000', shadowOffset: { width: 10, height: 10 }, shadowOpacity: 1, shadowRadius: 0
                     }}>
                         {/* Title */}
                         <Text style={{
-                            fontFamily: 'Syne-Bold', color: '#fff', fontSize: 20,
-                            textAlign: 'center', marginBottom: 6,
+                            fontFamily: 'Syne-Bold', color: '#000', fontSize: 24,
+                            textAlign: 'center', marginBottom: 8, textTransform: 'uppercase', fontStyle: 'italic', tracking: -1
                         }}>
-                            Rate {targetName}
+                            RATE_{targetName}
                         </Text>
                         <Text style={{
-                            fontFamily: 'Outfit-Regular', color: '#bbb', fontSize: 13,
-                            textAlign: 'center', marginBottom: 24,
+                            fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 11,
+                            textAlign: 'center', marginBottom: 32, textTransform: 'uppercase', tracking: 1
                         }}>
                             How was your experience?
                         </Text>
 
                         {/* Stars */}
-                        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 8 }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12, marginBottom: 12 }}>
                             {[1, 2, 3, 4, 5].map(i => (
                                 <TouchableOpacity key={i} onPress={() => setRating(i)} activeOpacity={0.7}>
-                                    <Star
-                                        size={36}
-                                        color={i <= rating ? '#FBBF24' : 'rgba(255,255,255,0.1)'}
-                                        fill={i <= rating ? '#FBBF24' : 'transparent'}
-                                    />
+                                    <View style={{ 
+                                        padding: 8, 
+                                        backgroundColor: i <= rating ? '#FF5733' : '#fff',
+                                        borderWidth: 2, 
+                                        borderColor: '#000'
+                                    }}>
+                                        <Star
+                                            size={28}
+                                            color={i <= rating ? '#000' : '#ddd'}
+                                            fill={i <= rating ? '#000' : 'transparent'}
+                                        />
+                                    </View>
                                 </TouchableOpacity>
                             ))}
                         </View>
 
                         {/* Label */}
                         <Text style={{
-                            fontFamily: 'SpaceGrotesk-Bold', color: '#FBBF24', fontSize: 12,
-                            textAlign: 'center', marginBottom: 20, letterSpacing: 1,
+                            fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 13,
+                            textAlign: 'center', marginBottom: 24, letterSpacing: 2,
                             opacity: rating > 0 ? 1 : 0,
                         }}>
                             {labels[rating] || ''}
@@ -94,47 +102,48 @@ export function RatingModal({ visible, targetName, onSubmit, onClose }: RatingMo
                         <TextInput
                             value={comment}
                             onChangeText={setComment}
-                            placeholder="Add a comment (optional)"
-                            placeholderTextColor="#444"
+                            placeholder="ADD_OPTIONAL_LOG..."
+                            placeholderTextColor="#999"
                             multiline
                             maxLength={200}
                             style={{
-                                fontFamily: 'Outfit-Regular', color: '#fff', fontSize: 14,
-                                backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 12,
-                                borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-                                padding: 14, minHeight: 70, textAlignVertical: 'top',
-                                marginBottom: 20,
+                                fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 13,
+                                backgroundColor: '#f9f9f9', borderRadius: 0,
+                                borderWidth: 2, borderColor: '#000',
+                                padding: 16, minHeight: 100, textAlignVertical: 'top',
+                                marginBottom: 24, textTransform: 'uppercase'
                             }}
                         />
 
                         {/* Buttons */}
-                        <View style={{ flexDirection: 'row', gap: 10 }}>
+                        <View style={{ flexDirection: 'row', gap: 12 }}>
                             <TouchableOpacity
                                 onPress={handleClose}
                                 style={{
-                                    flex: 1, paddingVertical: 13, borderRadius: 12,
-                                    backgroundColor: 'rgba(255,255,255,0.05)',
-                                    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+                                    flex: 1, paddingVertical: 16, borderRadius: 0,
+                                    backgroundColor: '#fff',
+                                    borderWidth: 2, borderColor: '#000',
                                     alignItems: 'center',
                                 }}
                             >
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ddd', fontSize: 12 }}>SKIP</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11, textTransform: 'uppercase' }}>SKIP</Text>
                             </TouchableOpacity>
 
                             <TouchableOpacity
                                 onPress={handleSubmit}
                                 disabled={rating === 0 || submitting}
                                 style={{
-                                    flex: 1, paddingVertical: 13, borderRadius: 12,
-                                    backgroundColor: rating > 0 ? '#FBBF24' : 'rgba(251,191,36,0.15)',
+                                    flex: 1, paddingVertical: 16, borderRadius: 0,
+                                    backgroundColor: rating > 0 ? '#000' : '#eee',
+                                    borderWidth: 2, borderColor: '#000',
                                     alignItems: 'center',
-                                    opacity: rating === 0 ? 0.4 : 1,
+                                    opacity: rating === 0 ? 0.5 : 1,
                                 }}
                             >
                                 {submitting ? (
-                                    <ActivityIndicator size="small" color="#000" />
+                                    <ActivityIndicator size="small" color="#fff" />
                                 ) : (
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12 }}>SUBMIT</Text>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 11, textTransform: 'uppercase' }}>SUBMIT</Text>
                                 )}
                             </TouchableOpacity>
                         </View>

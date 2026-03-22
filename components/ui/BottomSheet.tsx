@@ -68,7 +68,7 @@ export function BottomSheet({ isVisible, onClose, title, children }: BottomSheet
                             <View style={styles.header}>
                                 <Text style={styles.title}>{title}</Text>
                                 <TouchableOpacity onPress={onClose}>
-                                    <X size={24} color="#fff" />
+                                    <X size={24} color="#000" />
                                 </TouchableOpacity>
                             </View>
                         )}
@@ -85,7 +85,7 @@ export function BottomSheet({ isVisible, onClose, title, children }: BottomSheet
 const styles = StyleSheet.create({
     overlay: {
         flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.5)',
+        backgroundColor: 'rgba(0,0,0,0.8)',
         justifyContent: 'flex-end',
     },
     backdrop: {
@@ -94,35 +94,42 @@ const styles = StyleSheet.create({
     bottomSheetContainer: {
         height: SCREEN_HEIGHT,
         width: '100%',
-        backgroundColor: '#1A1A1A',
-        borderTopLeftRadius: 25,
-        borderTopRightRadius: 25,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 0,
+        borderTopWidth: 6,
+        borderTopColor: '#000',
         position: 'absolute',
         top: SCREEN_HEIGHT,
         zIndex: 1000,
     },
     line: {
-        width: 75,
+        width: 60,
         height: 4,
-        backgroundColor: 'grey',
+        backgroundColor: '#000',
         alignSelf: 'center',
-        marginVertical: 15,
-        borderRadius: 2,
+        marginTop: 12,
+        marginBottom: 24,
+        borderRadius: 0,
     },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: 20,
-        marginBottom: 20,
+        paddingHorizontal: 24,
+        marginBottom: 24,
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(0,0,0,0.1)',
+        paddingBottom: 16,
     },
     title: {
         fontFamily: 'Syne-Bold',
-        color: '#fff',
-        fontSize: 18,
+        color: '#000',
+        fontSize: 20,
+        textTransform: 'uppercase',
+        fontStyle: 'italic',
     },
     content: {
-        paddingHorizontal: 20,
+        paddingHorizontal: 24,
         flex: 1,
     }
 });

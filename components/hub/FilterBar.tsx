@@ -38,56 +38,56 @@ export function FilterBar({ searchQuery, setSearchQuery, typeFilter, setTypeFilt
     const activeFiltersCount = (typeFilter !== 'all' ? 1 : 0) + (dateRange !== 'all' ? 1 : 0) + (paidFilter !== 'all' ? 1 : 0);
 
     return (
-        <View style={{ marginBottom: Theme.spacing[4] }}>
-            {/* Minimal Trigger Button */}
+        <View style={{ marginBottom: 16 }}>
+            {/* Hardened Trigger Button */}
             <TouchableOpacity
                 onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     setShowFilters(true);
                 }}
                 style={{
-                    backgroundColor: '#1A1A1A', paddingHorizontal: Theme.spacing[4], paddingVertical: Theme.spacing[3], borderRadius: Theme.radius.md,
+                    backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 14, borderRadius: 0,
                     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-                    borderWidth: 1, borderColor: Theme.colors.border.default
+                    borderWidth: 2, borderColor: '#000'
                 }}
             >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[2.5] }}>
-                    <Search size={16} color={Theme.colors.text.dim} />
-                    <Text style={{ fontFamily: Theme.typography.fontFamily.outfit, color: searchQuery ? Theme.colors.text.primary : Theme.colors.text.dim, fontSize: Theme.typography.fontSize.base }}>
-                        {searchQuery || "Search & Filter..."}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <Search size={18} color="#000" />
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: searchQuery ? '#000' : '#888', fontSize: 13, textTransform: 'uppercase' }}>
+                        {searchQuery || "SEARCH_AND_FILTER"}
                     </Text>
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[2] }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     {activeFiltersCount > 0 && (
-                        <View style={{ backgroundColor: '#FF5733', width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}>
-                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: '#000', fontSize: 10 }}>{activeFiltersCount}</Text>
+                        <View style={{ backgroundColor: '#FF5733', width: 22, height: 22, borderRadius: 0, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#000' }}>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 10 }}>{activeFiltersCount}</Text>
                         </View>
                     )}
-                    <SlidersHorizontal size={16} color={Theme.colors.text.dim} />
+                    <SlidersHorizontal size={18} color="#000" />
                 </View>
             </TouchableOpacity>
 
             {/* Bottom Sheet containing ALL controls */}
-            <BottomSheet isVisible={showFilters} onClose={() => setShowFilters(false)} title="Search & Filters">
-                <View style={{ gap: Theme.spacing[6], marginTop: Theme.spacing[2.5] }}>
-                    {/* Search Input inside Sheet */}
-                    <View style={{ backgroundColor: Theme.colors.card, borderRadius: Theme.radius.md, paddingHorizontal: Theme.spacing[3], borderWidth: 1, borderColor: Theme.colors.border.default, height: 48, flexDirection: 'row', alignItems: 'center' }}>
-                        <Search size={16} color={Theme.colors.text.dim} />
+            <BottomSheet isVisible={showFilters} onClose={() => setShowFilters(false)} title="Mission Filters">
+                <View style={{ gap: 24, marginTop: 10 }}>
+                    {/* Search Input inside Sheet: Hardened */}
+                    <View style={{ backgroundColor: '#fff', borderRadius: 0, paddingHorizontal: 12, borderWidth: 2, borderColor: '#000', height: 52, flexDirection: 'row', alignItems: 'center' }}>
+                        <Search size={18} color="#000" />
                         <TextInput
-                            placeholder="Type to search..."
-                            placeholderTextColor={Theme.colors.text.dim}
+                            placeholder="TYPE_TO_SEARCH"
+                            placeholderTextColor="#888"
                             value={searchQuery}
                             onChangeText={setSearchQuery}
-                            style={{ flex: 1, color: Theme.colors.text.primary, fontFamily: Theme.typography.fontFamily.outfit, fontSize: 15, marginLeft: Theme.spacing[2.5] }}
-                            autoFocus={false} // Avoid keyboard jumping immediately if preferred
+                            style={{ flex: 1, color: '#000', fontFamily: 'SpaceGrotesk-Bold', fontSize: 14, marginLeft: 10, textTransform: 'uppercase' }}
+                            autoFocus={false}
                         />
-                        {searchQuery.length > 0 && <TouchableOpacity onPress={() => setSearchQuery('')}><X size={16} color={Theme.colors.text.dim} /></TouchableOpacity>}
+                        {searchQuery.length > 0 && <TouchableOpacity onPress={() => setSearchQuery('')}><X size={18} color="#000" /></TouchableOpacity>}
                     </View>
 
                     {/* Category Filters */}
                     <View>
-                        <Text style={{ fontFamily: Theme.typography.fontFamily.syne, color: Theme.colors.text.muted, fontSize: 12, textTransform: 'uppercase', marginBottom: Theme.spacing[3], letterSpacing: 1 }}>Category</Text>
-                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Theme.spacing[2] }}>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase', marginBottom: 12, letterSpacing: 1 }}>FILTER_BY_TYPE</Text>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                             {TYPE_CHIPS.map(chip => (
                                 <TouchableOpacity
                                     key={chip.id}
@@ -96,12 +96,18 @@ export function FilterBar({ searchQuery, setSearchQuery, typeFilter, setTypeFilt
                                         setTypeFilter(chip.id);
                                     }}
                                     style={{
-                                        paddingHorizontal: Theme.spacing[3.5], paddingVertical: Theme.spacing[2.5], borderRadius: Theme.radius.sm,
-                                        backgroundColor: typeFilter === chip.id ? `${chip.color}15` : 'rgba(255,255,255,0.02)',
-                                        borderWidth: 1, borderColor: typeFilter === chip.id ? `${chip.color}40` : Theme.colors.border.subtle,
+                                        paddingHorizontal: 14, paddingVertical: 10, borderRadius: 0,
+                                        backgroundColor: typeFilter === chip.id ? (chip.id === 'all' ? '#000' : chip.color) : '#fff',
+                                        borderWidth: 1, borderColor: '#000',
                                     }}
                                 >
-                                    <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, fontSize: 11, color: typeFilter === chip.id ? chip.color : Theme.colors.text.muted, textTransform: 'uppercase' }}>{chip.label}</Text>
+                                    <Text style={{ 
+                                        fontFamily: 'SpaceGrotesk-Bold', fontSize: 11, 
+                                        color: typeFilter === chip.id ? (chip.id === 'all' ? '#fff' : '#000') : '#888', 
+                                        textTransform: 'uppercase', letterSpacing: 0.5 
+                                    }}>
+                                        {chip.label}
+                                    </Text>
                                 </TouchableOpacity>
                             ))}
                         </View>
@@ -109,19 +115,19 @@ export function FilterBar({ searchQuery, setSearchQuery, typeFilter, setTypeFilt
 
                     {/* Timeline */}
                     <View>
-                        <Text style={{ fontFamily: Theme.typography.fontFamily.syne, color: Theme.colors.text.muted, fontSize: 12, textTransform: 'uppercase', marginBottom: Theme.spacing[3], letterSpacing: 1 }}>Timeline</Text>
-                        <View style={{ flexDirection: 'row', gap: Theme.spacing[2.5], flexWrap: 'wrap' }}>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase', marginBottom: 12, letterSpacing: 1 }}>TIME_HORIZON</Text>
+                        <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
                             {DATE_CHIPS.map(chip => (
                                 <TouchableOpacity
                                     key={chip.id}
                                     onPress={() => setDateRange(chip.id)}
                                     style={{
-                                        paddingHorizontal: Theme.spacing[4], paddingVertical: Theme.spacing[2.5], borderRadius: Theme.radius.sm,
-                                        backgroundColor: dateRange === chip.id ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.03)',
-                                        borderWidth: 1, borderColor: dateRange === chip.id ? 'rgba(255,255,255,0.25)' : Theme.colors.border.subtle
+                                        paddingHorizontal: 16, paddingVertical: 10, borderRadius: 0,
+                                        backgroundColor: dateRange === chip.id ? '#000' : '#fff',
+                                        borderWidth: 2, borderColor: '#000'
                                     }}
                                 >
-                                    <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, fontSize: 13, color: dateRange === chip.id ? Theme.colors.text.primary : Theme.colors.text.dim }}>{chip.label}</Text>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 12, color: dateRange === chip.id ? '#fff' : '#000', textTransform: 'uppercase' }}>{chip.label}</Text>
                                 </TouchableOpacity>
                             ))}
                         </View>
@@ -130,19 +136,19 @@ export function FilterBar({ searchQuery, setSearchQuery, typeFilter, setTypeFilt
                     {/* Paid Status (Host Only) */}
                     {hubRole === 'host' && (
                         <View>
-                            <Text style={{ fontFamily: Theme.typography.fontFamily.syne, color: Theme.colors.text.muted, fontSize: 12, textTransform: 'uppercase', marginBottom: Theme.spacing[3], letterSpacing: 1 }}>Payment Status</Text>
-                            <View style={{ flexDirection: 'row', gap: Theme.spacing[2.5] }}>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase', marginBottom: 12, letterSpacing: 1 }}>SETTLEMENT_STATUS</Text>
+                            <View style={{ flexDirection: 'row', gap: 10 }}>
                                 {(['all', 'paid', 'unpaid'] as const).map(p => (
                                     <TouchableOpacity
                                         key={p}
                                         onPress={() => setPaidFilter(p)}
                                         style={{
-                                            paddingHorizontal: Theme.spacing[4], paddingVertical: Theme.spacing[2.5], borderRadius: Theme.radius.sm,
-                                            backgroundColor: paidFilter === p ? 'rgba(34,197,94,0.1)' : 'rgba(255,255,255,0.03)',
-                                            borderWidth: 1, borderColor: paidFilter === p ? 'rgba(34,197,94,0.4)' : Theme.colors.border.subtle
+                                            paddingHorizontal: 16, paddingVertical: 10, borderRadius: 0,
+                                            backgroundColor: paidFilter === p ? '#FF5733' : '#fff',
+                                            borderWidth: 2, borderColor: '#000'
                                         }}
                                     >
-                                        <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, fontSize: 13, color: paidFilter === p ? '#22C55E' : Theme.colors.text.dim, textTransform: 'uppercase' }}>{p}</Text>
+                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 12, color: '#000', textTransform: 'uppercase' }}>{p}</Text>
                                     </TouchableOpacity>
                                 ))}
                             </View>

@@ -35,18 +35,24 @@ export function RainbowProButton({ isPro, onPress }: RainbowProButtonProps) {
             <TouchableOpacity
                 onPress={onPress}
                 style={{
-                    paddingHorizontal: 8, paddingVertical: 5, backgroundColor: 'rgba(245, 158, 11, 0.1)', borderRadius: 8,
-                    borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.2)', alignItems: 'center', justifyContent: 'center'
+                    paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#fff', 
+                    borderRadius: 0, 
+                    borderWidth: 2, borderColor: '#FF5733', 
+                    alignItems: 'center', justifyContent: 'center',
+                    shadowColor: '#FF5733',
+                    shadowOffset: { width: 2, height: 2 },
+                    shadowOpacity: 1,
+                    shadowRadius: 0,
                 }}
             >
-                <Text style={{ fontFamily: 'Syne-Bold', color: '#f59e0b', fontSize: 10 }}>PRO</Text>
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 10, textTransform: 'uppercase' }}>PRO</Text>
             </TouchableOpacity>
         );
     }
 
     return (
-        <TouchableOpacity onPress={onPress} style={{ width: 42, height: 26, borderRadius: 8, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-            {/* Rotating Gradient Background (Absolute over edges) */}
+        <TouchableOpacity onPress={onPress} style={{ width: 48, height: 28, borderRadius: 0, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#000' }}>
+            {/* Rotating Gradient Background */}
             <Animated.View style={{ ...StyleSheet.absoluteFillObject, width: '200%', left: '-50%', top: '-50%', height: '200%', transform: [{ rotate: spin }] }}>
                 <LinearGradient
                     colors={['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', '#ff0000']}
@@ -57,8 +63,8 @@ export function RainbowProButton({ isPro, onPress }: RainbowProButtonProps) {
             </Animated.View>
 
             {/* Inner Button Mask */}
-            <View style={{ ...StyleSheet.absoluteFillObject, margin: 1.5, backgroundColor: '#0D0D0D', borderRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: 'Syne-Bold', color: '#f59e0b', fontSize: 10 }}>PRO</Text>
+            <View style={{ ...StyleSheet.absoluteFillObject, margin: 2, backgroundColor: '#fff', borderRadius: 0, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 10, textTransform: 'uppercase' }}>PRO</Text>
             </View>
         </TouchableOpacity>
     );

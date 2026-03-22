@@ -1,42 +1,34 @@
+import { Star, User } from 'lucide-react-native';
 import React from 'react';
-import { View, Text } from 'react-native';
-import { styled } from 'nativewind';
-import { Star, MessageCircle } from 'lucide-react-native';
+import { Text, View } from 'react-native';
 
-const StyledView = styled(View);
-const StyledText = styled(Text);
-
-interface RatingSpotlightProps {
-    rating: number;
-    reviewCount: number;
-    className?: string;
-}
-
-export const RatingSpotlight: React.FC<RatingSpotlightProps> = ({ rating, reviewCount, className }) => {
+export function RatingSpotlight() {
     return (
-        <StyledView className={`bg-[#1a1a1a] border border-white/5 rounded-[2rem] p-5 ${className}`}>
-            <StyledText className="text-xs font-black text-gray-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-                <View className="w-1.5 h-1.5 bg-yellow-500 rounded-full mr-2" />
-                Reputation
-            </StyledText>
-
-            <View className="flex-row items-end justify-between">
+        <View style={{
+            backgroundColor: '#FF5733', borderRadius: 0, padding: 24,
+            borderWidth: 2, borderColor: '#000',
+            marginBottom: 16
+        }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                 <View>
-                    <View className="flex-row items-center gap-2 mb-1">
-                        <StyledText className="text-4xl font-black text-white leading-none">{rating}</StyledText>
-                        <Star fill="#EAB308" color="#EAB308" size={20} />
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 24, textTransform: 'uppercase', fontStyle: 'italic' }}>GLOBAL_RATING</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12 }}>4.9 OUT OF 5</Text>
                     </View>
-                    <StyledText className="text-xs font-bold text-gray-500 uppercase tracking-wider">Average Rating</StyledText>
                 </View>
-
-                <View className="items-end">
-                    <View className="flex-row items-center gap-2 mb-1">
-                        <StyledText className="text-xl font-black text-white">{reviewCount}</StyledText>
-                        <MessageCircle size={16} color="#6B7280" />
-                    </View>
-                    <StyledText className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Reviews</StyledText>
+                <View style={{ width: 56, height: 56, borderRadius: 0, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' }}>
+                    <Star size={32} color="#FF5733" fill="#FF5733" />
                 </View>
             </View>
-        </StyledView>
+
+            <View style={{ paddingTop: 16, borderTopWidth:1, borderTopColor: 'rgba(0,0,0,0.1)' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1 }}>// LATEST_FEEDBACK</Text>
+                </View>
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 13, lineHeight: 18, fontStyle: 'italic' }}>
+                    "EXCELLENT_SERVICE_NODE. HIGHLY_RECOMMENDED_FOR_INSTANT_DROPS."
+                </Text>
+            </View>
+        </View>
     );
-};
+}

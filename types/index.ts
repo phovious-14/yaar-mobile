@@ -17,6 +17,7 @@ export interface Profile {
     referral_activated?: boolean;
     is_banned?: boolean;
     pro_tier?: 'standard' | 'hustler' | 'mogul';
+    wallet_balance?: number;
 }
 
 export interface Application {

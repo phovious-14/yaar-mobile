@@ -1,7 +1,6 @@
-import { BlurView } from 'expo-blur';
 import { CheckCircle2, Info, XCircle } from 'lucide-react-native';
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -65,12 +64,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     exiting={FadeOutUp}
                     style={[styles.container, { top: insets.top + 10 }]}
                 >
-                    <BlurView intensity={80} tint="dark" style={styles.blur}>
+                    <View style={styles.toast}>
                         <View style={styles.content}>
                             <ToastIcon type={options.type || 'info'} />
-                            <Text style={styles.text}>{options.message}</Text>
+                            <Text style={styles.text}>{options.message.toUpperCase()}</Text>
                         </View>
-                    </BlurView>
+                    </View>
                 </Animated.View>
             )}
         </ToastContext.Provider>
@@ -78,7 +77,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 };
 
 const ToastIcon = ({ type }: { type: ToastType }) => {
-    const color = type === 'success' ? '#C1FF72' : type === 'error' ? '#FF5733' : '#3B82F6';
+    const color = type === 'success' ? '#000' : type === 'error' ? '#FF5733' : '#000';
     if (type === 'success') return <CheckCircle2 size={18} color={color} />;
     if (type === 'error') return <XCircle size={18} color={color} />;
     return <Info size={18} color={color} />;
@@ -92,24 +91,30 @@ const styles = StyleSheet.create({
         zIndex: 9999,
         alignItems: 'center',
     },
-    blur: {
-        borderRadius: 16,
-        overflow: 'hidden',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.1)',
+    toast: {
+        backgroundColor: '#fff',
+        borderRadius: 0,
         width: '100%',
+        borderWidth: 3,
+        borderColor: '#000',
+        shadowColor: '#000',
+        shadowOffset: { width: 6, height: 6 },
+        shadowOpacity: 1,
+        shadowRadius: 0,
+        elevation: 5,
     },
     content: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 12,
+        paddingVertical: 14,
         paddingHorizontal: 16,
-        gap: 10,
+        gap: 12,
     },
     text: {
-        fontFamily: 'Outfit-Medium',
-        color: '#fff',
-        fontSize: 14,
+        fontFamily: 'SpaceGrotesk-Bold',
+        color: '#000',
+        fontSize: 12,
         flex: 1,
+        letterSpacing: 1,
     }
 });

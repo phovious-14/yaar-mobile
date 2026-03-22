@@ -13,15 +13,16 @@ import { Button } from '../../components/ui/Button';
 import { RainbowProButton } from '../../components/ui/RainbowProButton';
 import { SkeletonDropCard } from '../../components/ui/SkeletonDropCard';
 import { useDrops } from '../../hooks/use-drops';
+import Theme from '../../constants/Theme';
 
-// ─── Filter chip definitions (type-only) ─────────────────
+// ─── Filter chip definitions (Hard Minimalist) ─────────────────
 type FilterId = 'all' | 'Work' | 'Instant' | 'Hire';
 
 const FILTER_CHIPS: { id: FilterId; label: string; color: string; activeText: string }[] = [
-  { id: 'all', label: 'All', color: '#fff', activeText: '#000' },
-  { id: 'Work', label: 'Work', color: '#C1FF72', activeText: '#000' },
-  { id: 'Instant', label: 'Instant', color: '#FBBF24', activeText: '#000' },
-  { id: 'Hire', label: 'Jobs', color: '#A78BFA', activeText: '#fff' },
+  { id: 'all', label: 'All', color: '#000', activeText: '#fff' },
+  { id: 'Work', label: 'Work', color: '#FF5733', activeText: '#000' },
+  { id: 'Instant', label: 'Instant', color: '#000', activeText: '#fff' },
+  { id: 'Hire', label: 'Jobs', color: '#000', activeText: '#fff' },
 ];
 
 export default function HomeScreen() {
@@ -105,11 +106,6 @@ export default function HomeScreen() {
     return data?.pages.flatMap(page => page.data ?? []) || [];
   }, [data]);
 
-  // Count drops per type for badges - separate query or approximate based on loaded data
-  const filterCounts = useMemo(() => {
-    return { all: 0, Work: 0, Instant: 0, Hire: 0 };
-  }, []);
-
   const onRefresh = useCallback(() => {
     if (locationPermission === true) {
       getLocation();
@@ -122,52 +118,64 @@ export default function HomeScreen() {
   // ─── Header ─────────────────
   const header = useMemo(() => (
     <View style={{ marginBottom: 10 }}>
-      {/* Top Bar */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingHorizontal: 16, paddingTop: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Image source={require('../../assets/images/logo-icon.png')} style={{ width: 28, height: 28, borderRadius: 6 }} />
+      {/* Top Bar: Simplified (No internal boxes) */}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingHorizontal: 16, paddingTop: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Image source={require('../../assets/images/logo-icon.png')} style={{ width: 32, height: 32, borderRadius: 0 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <MapPin size={12} color="#FF5733" />
-            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#ccc', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.5 }}>
+            <MapPin size={14} color="#FF5733" />
+            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1 }}>
               {locationName}
             </Text>
           </View>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <RainbowProButton
             isPro={false}
             onPress={() => router.push('/pro/subscribe' as any)}
           />
           <TouchableOpacity
             onPress={() => setShowSearch(!showSearch)}
-            style={{ padding: 6, backgroundColor: showSearch ? '#FF5733' : 'rgba(255,255,255,0.05)', borderRadius: 10, borderWidth: 1, borderColor: showSearch ? '#FF5733' : 'rgba(255,255,255,0.1)' }}
+            style={{ 
+                padding: 8, 
+                backgroundColor: showSearch ? '#000' : '#fff', 
+                borderRadius: 0, 
+                borderWidth: 1, 
+                borderColor: '#fff',
+            }}
           >
-            <Search size={16} color={showSearch ? '#000' : '#fff'} />
+            <Search size={18} color={showSearch ? '#fff' : '#000'} />
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={() => router.push('/(tabs)/hub')}
-            style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+            style={{ 
+                width: 38, height: 38, 
+                borderRadius: 0, 
+                backgroundColor: '#fff', 
+                borderWidth: 1, borderColor: '#fff', 
+                alignItems: 'center', justifyContent: 'center', overflow: 'hidden' 
+            }}
           >
             {user?.user_metadata?.avatar_url ? (
-              <Image source={{ uri: user.user_metadata.avatar_url }} style={{ width: 30, height: 30 }} />
+              <Image source={{ uri: user.user_metadata.avatar_url }} style={{ width: 38, height: 38 }} />
             ) : (
-              <User size={14} color="gray" />
+              <User size={20} color="#000" />
             )}
           </TouchableOpacity>
         </View>
       </View>
 
       {showSearch && (
-        <View style={{ paddingHorizontal: 16, marginBottom: 8 }}>
-          <View style={{ backgroundColor: '#0D0D0D', borderWidth: 1, borderColor: 'rgba(255,87,51,0.5)', borderRadius: 20, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, height: 42 }}>
-            <Search size={15} color="#FF5733" />
+        <View style={{ paddingHorizontal: 16, marginBottom: 16 }}>
+          <View style={{ backgroundColor: '#fff', borderBottomWidth: 1, borderColor: '#000', borderRadius: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4, height: 48 }}>
+            <Search size={18} color="#000" />
             <TextInput
               ref={searchRef}
-              placeholder="Search by title, tags, location…"
-              placeholderTextColor="#eee"
-              style={{ flex: 1, marginLeft: 8, color: '#fff', fontFamily: 'Outfit-Regular', fontSize: 13, height: '100%' }}
+              placeholder="SEARCH_THE_GRID_UID"
+              placeholderTextColor="#888"
+              style={{ flex: 1, marginLeft: 12, color: '#000', fontFamily: 'SpaceGrotesk-Bold', fontSize: 14, height: '100%', textTransform: 'uppercase' }}
               value={searchInput}
               onChangeText={setSearchInput}
               returnKeyType="search"
@@ -176,15 +184,15 @@ export default function HomeScreen() {
             />
             {searchInput.length > 0 && (
               <TouchableOpacity onPress={() => setSearchInput('')} style={{ padding: 4 }}>
-                <X size={14} color="#bbb" />
+                <X size={18} color="#000" />
               </TouchableOpacity>
             )}
           </View>
         </View>
       )}
 
-      {/* Filter Chips */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 32, gap: 6 }}>
+      {/* Filter Chips: Flattened (No Shadow) */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 32, gap: 10, paddingBottom: 10 }}>
         {FILTER_CHIPS.map((chip) => {
           const isActive = activeFilter === chip.id;
           return (
@@ -193,38 +201,48 @@ export default function HomeScreen() {
               onPress={() => setActiveFilter(chip.id)}
               style={{
                 flexDirection: 'row', alignItems: 'center',
-                paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16,
+                paddingHorizontal: 18, paddingVertical: 10, borderRadius: 0,
                 borderWidth: 1,
-                backgroundColor: isActive ? chip.color : 'rgba(255,255,255,0.04)',
-                borderColor: isActive ? chip.color : 'rgba(255,255,255,0.08)',
-                gap: 5,
+                backgroundColor: isActive ? '#000' : '#fff',
+                borderColor: '#000',
+                gap: 6,
               }}
             >
               <Text style={{
-                fontFamily: 'SpaceGrotesk-Bold', fontSize: 10,
-                color: isActive ? chip.activeText : '#ddd',
-                textTransform: 'uppercase', letterSpacing: 0.8,
+                fontFamily: 'SpaceGrotesk-Bold', fontSize: 11,
+                color: isActive ? '#fff' : '#000',
+                textTransform: 'uppercase', letterSpacing: 1.5,
               }}>{chip.label}</Text>
             </TouchableOpacity>
           );
         })}
       </ScrollView>
     </View>
-  ), [isActiveMode, activeFilter, filterCounts, searchInput, user, locationName, showSearch]);
+  ), [isActiveMode, activeFilter, searchInput, user, locationName, showSearch]);
 
   if (locationPermission === false) return (
-    <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }}>
-      <StatusBar style="light" />
-      <MapPin size={48} color="#FF5733" />
-      <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 20, marginTop: 16, marginBottom: 8, textAlign: 'center' }}>Location Needed</Text>
-      <Text style={{ fontFamily: 'Outfit-Regular', color: '#ddd', textAlign: 'center', marginBottom: 32 }}>To see drops around you, we need access to your location.</Text>
-      <Button variant="primary" size="lg" onPress={requestLocationPermission}>Enable Location</Button>
+    <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }}>
+      <StatusBar style="dark" />
+      <View style={{ backgroundColor: '#000', padding: 20, marginBottom: 24 }}>
+          <MapPin size={48} color="#FF5733" />
+      </View>
+      <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 24, marginBottom: 12, textAlign: 'center', textTransform: 'uppercase', fontStyle: 'italic' }}>GPS_LINK_REQUIRED</Text>
+      <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', textAlign: 'center', marginBottom: 40, textTransform: 'uppercase', fontSize: 11, letterSpacing: 1 }}>TO_SEE_DROPS_AROUND_YOU_WE_NEED_ACCESS_TO_YOUR_COORDINATES.</Text>
+      <TouchableOpacity 
+        onPress={requestLocationPermission}
+        style={{
+            backgroundColor: '#000', paddingVertical: 18, paddingHorizontal: 32,
+            borderWidth: 1, borderColor: '#000'
+        }}
+      >
+          <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 14, textTransform: 'uppercase' }}>ENABLE_LOCATION_UID</Text>
+      </TouchableOpacity>
     </View>
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <StatusBar style="light" />
+    <View style={{ flex: 1, backgroundColor: '#fff' }}>
+      <StatusBar style="dark" />
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <Ticker />
         {header}
@@ -239,23 +257,23 @@ export default function HomeScreen() {
             data={drops}
             keyExtractor={item => item.id}
             renderItem={({ item }) => (
-              <View style={{ paddingHorizontal: 16 }}>
+              <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
                 <DropCard drop={item} userLocation={userLocation} onPress={() => router.push(`/drop/${item.id}` as any)} />
               </View>
             )}
-            contentContainerStyle={{ paddingBottom: 100 }}
+            contentContainerStyle={{ paddingBottom: 120 }}
             onEndReached={() => {
               if (hasNextPage) fetchNextPage();
             }}
             onEndReachedThreshold={0.5}
-            ListFooterComponent={isFetchingNextPage ? <ActivityIndicator color="#FF5733" style={{ marginVertical: 20 }} /> : null}
+            ListFooterComponent={isFetchingNextPage ? <ActivityIndicator color="#000" style={{ marginVertical: 20 }} /> : null}
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF5733" colors={["#FF5733"]} />
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#000" colors={["#000"]} />
             }
             ListEmptyComponent={
               <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 80 }}>
-                <Text style={{ fontFamily: 'Outfit-Regular', color: '#ccc', fontSize: 14 }}>
-                  {searchInput ? `No results for "${searchInput}"` : 'No drops found'}
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 13, textTransform: 'uppercase', letterSpacing: 1 }}>
+                  {searchInput ? `NO_RESULTS_FOR_"${searchInput.toUpperCase()}"` : 'NO_DROPS_FOUND_ON_GRID'}
                 </Text>
               </View>
             }

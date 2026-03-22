@@ -1,40 +1,40 @@
 
 export const Theme = {
     colors: {
-        background: '#000000',
-        foreground: '#FFFFFF',
-        card: '#0D0D0D', // Slightly lighter than pure black
-        elevated: '#161616', // For nested or active elements
+        background: '#FFFFFF',
+        foreground: '#000000',
+        card: '#FFFFFF', // Clean White
+        elevated: '#F2F2F2', // Light Grey for depth
         
-        // Brand Colors
-        primary: '#FF5733',
-        secondary: '#7B2CBF',
-        accent: '#C1FF72',
+        // Brand Colors (Strict 60/30/10)
+        primary: '#FF5733', // 10% Orange Accent
+        secondary: '#000000', // 30% Black
+        accent: '#000000',
         
-        // Border System (Standardizing)
+        // Border System (Hard Minimalist)
         border: {
-            subtle: 'rgba(255, 255, 255, 0.08)',
-            default: 'rgba(255, 255, 255, 0.12)', // Increased from 0.05/0.06
-            medium: 'rgba(255, 255, 255, 0.20)', // For interactive elements
-            strong: 'rgba(255, 255, 255, 0.35)', // For focused/alert elements
+            subtle: 'rgba(0, 0, 0, 0.05)',
+            default: '#000000', // Hard Black
+            medium: '#000000', 
+            strong: '#000000', 
         },
         
-        // Text
+        // Text (30% Black)
         text: {
-            primary: '#FFFFFF',
-            secondary: 'rgba(255, 255, 255, 0.85)',
-            muted: 'rgba(255, 255, 255, 0.7)',
-            dim: 'rgba(255, 255, 255, 0.5)',
+            primary: '#000000',
+            secondary: 'rgba(0, 0, 0, 0.85)',
+            muted: 'rgba(0, 0, 0, 0.6)',
+            dim: 'rgba(0, 0, 0, 0.4)',
         }
     },
     
     radius: {
-        xs: 6,
-        sm: 8,
-        md: 12,
-        lg: 16,
-        xl: 24,
-        full: 9999,
+        xs: 0,
+        sm: 0,
+        md: 0,
+        lg: 0,
+        xl: 0,
+        full: 0,
     },
     
     spacing: {

@@ -1,40 +1,31 @@
+import { Clock, Tag } from 'lucide-react-native';
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { styled } from 'nativewind';
-import { ArrowRight, History } from 'lucide-react-native';
-import { MissionHistoryItem, MissionActivityItem } from './MissionHistoryItem';
+import { Text, View } from 'react-native';
 
-const StyledView = styled(View);
-const StyledText = styled(Text);
-const StyledTouchableOpacity = styled(TouchableOpacity);
-
-interface ActivityListProps {
-    title: string;
-    items: MissionActivityItem[];
-}
-
-export function ActivityList({ title, items }: ActivityListProps) {
+export function ActivityList() {
     return (
-        <View className="mt-6">
-            <View className="flex-row items-center justify-between mb-4">
-                <View className="flex-row items-center gap-2">
-                    <History size={16} color="gray" />
-                    <StyledText className="text-xs font-black text-gray-500 uppercase tracking-widest">{title}</StyledText>
-                </View>
-                <StyledTouchableOpacity className="flex-row items-center gap-1">
-                    <StyledText className="text-xs text-white">View All</StyledText>
-                    <ArrowRight size={12} color="white" />
-                </StyledTouchableOpacity>
-            </View>
-
-            <View>
-                {items.length === 0 ? (
-                    <StyledText className="text-center py-8 text-gray-500 text-xs">No activity yet.</StyledText>
-                ) : (
-                    items.map((item) => (
-                        <MissionHistoryItem key={item.id} item={item} />
-                    ))
-                )}
+        <View style={{
+            backgroundColor: '#fff', borderRadius: 0, padding: 24,
+            borderWidth: 3, borderColor: '#000',
+            shadowColor: '#000', shadowOffset: { width: 4, height: 4 }, shadowOpacity: 1, shadowRadius: 0
+        }}>
+            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 20, textTransform: 'uppercase', fontStyle: 'italic', marginBottom: 20 }}>ACTIVITY_LOG</Text>
+            
+            <View style={{ gap: 16 }}>
+                {[
+                    { action: 'CREDIT_ADDED', target: 'VAULT_01', time: '2H_AGO', color: '#FF5733' },
+                    { action: 'MISSION_ACCEPTED', target: 'DROP_X42', time: '5H_AGO', color: '#000' },
+                    { action: 'REPUTATION_GAIN', target: 'GLOBAL_NODE', time: '1D_AGO', color: '#000' },
+                ].map((item, i) => (
+                    <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                        <View style={{ width: 8, height: 8, borderRadius: 0, backgroundColor: item.color }} />
+                        <View style={{ flex: 1 }}>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase' }}>{item.action}</Text>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 9 }}>{item.target}</Text>
+                        </View>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#bbb', fontSize: 9 }}>{item.time}</Text>
+                    </View>
+                ))}
             </View>
         </View>
     );
