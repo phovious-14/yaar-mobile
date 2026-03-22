@@ -46,7 +46,7 @@ export default function FinanceDashboard() {
                             backgroundColor: '#0D0D0D', borderRadius: 24, padding: 24,
                             borderWidth: 1, borderColor: isEarned ? 'rgba(34,197,94,0.2)' : 'rgba(255,255,255,0.1)', marginBottom: 16
                         }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#888', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#ddd', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>
                                 {isEarned ? 'Total Earned (Net)' : 'Total Spent'}
                             </Text>
                             <Text style={{ fontFamily: 'Syne-Bold', color: labelColor, fontSize: 48, lineHeight: 52 }}>
@@ -56,7 +56,7 @@ export default function FinanceDashboard() {
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 4, backgroundColor: isEarned ? 'rgba(34,197,94,0.1)' : 'rgba(255,255,255,0.1)', borderRadius: 6 }}>
                                     <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: labelColor, fontSize: 10 }}>+12%</Text>
                                 </View>
-                                <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 12 }}>vs last period</Text>
+                                <Text style={{ fontFamily: 'Outfit-Regular', color: '#bbb', fontSize: 12 }}>vs last period</Text>
                             </View>
                         </View>
 
@@ -67,7 +67,7 @@ export default function FinanceDashboard() {
                                     <TrendingUp size={16} color="#3b82f6" />
                                 </View>
                                 <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 20 }}>₹{Math.round(avgPerItem).toLocaleString('en-IN')}</Text>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10, marginTop: 4 }}>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#bbb', fontSize: 10, marginTop: 4 }}>
                                     {isEarned ? 'Avg. per Job' : 'Avg. per Drop'}
                                 </Text>
                             </View>
@@ -76,7 +76,7 @@ export default function FinanceDashboard() {
                                     <CreditCard size={16} color="#a78bfa" />
                                 </View>
                                 <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 20 }}>{activeCount}</Text>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10, marginTop: 4 }}>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#bbb', fontSize: 10, marginTop: 4 }}>
                                     {isEarned ? 'Active Jobs' : 'Active Drops'}
                                 </Text>
                             </View>
@@ -94,7 +94,7 @@ export default function FinanceDashboard() {
 
                     {/* Recent Transactions */}
                     <View style={{ paddingHorizontal: 20 }}>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#bbb', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>
                             Recent Transactions
                         </Text>
 
@@ -114,14 +114,14 @@ export default function FinanceDashboard() {
                                             </View>
                                             <View>
                                                 <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 14 }}>{t.title}</Text>
-                                                <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 11 }}>{t.date.toLocaleDateString()}</Text>
+                                                <Text style={{ fontFamily: 'Outfit-Regular', color: '#bbb', fontSize: 11 }}>{t.date.toLocaleDateString()}</Text>
                                             </View>
                                         </View>
                                         <View style={{ alignItems: 'flex-end' }}>
                                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: isEarned ? '#22c55e' : '#fff', fontSize: 16 }}>
                                                 {isEarned ? '+' : '-'}₹{t.amount.toLocaleString()}
                                             </Text>
-                                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10 }}>
+                                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#bbb', fontSize: 10 }}>
                                                 {isEarned ? `from ${t.partyName}` : 'Paid'}
                                             </Text>
                                         </View>

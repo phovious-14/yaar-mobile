@@ -23,7 +23,7 @@ export default function SubscribeScreen() {
         seeker: [
             {
                 id: 'hustler',
-                productId: 'pdt_0NawvfWkj6ZorXzMObyNf',
+                productId: 'pdt_0NawvfWkJ6ZorXzMObyNf',
                 title: "HUSTLER",
                 subtitle: "Basic Seeker Pro",
                 color: '#a78bfa',
@@ -31,6 +31,7 @@ export default function SubscribeScreen() {
                 price: 59,
                 perks: [
                     { icon: MapPin, label: "Radar Boost (+5km)", desc: "See more nearby drops before others." },
+                    { icon: Star, label: "Upgrade Missions", desc: "30 missions/month." },
                 ]
             },
             {
@@ -44,6 +45,7 @@ export default function SubscribeScreen() {
                 perks: [
                     { icon: MapPin, label: "Max Radar (+10km)", desc: "See the highest paying drops across the city." },
                     { icon: TrendingUp, label: "Priority Bidding", desc: "Your application stays pinned at the top." },
+                    { icon: Star, label: "Unlimited Missions", desc: "Bypass the free limit of 10 missions/month." },
                 ]
             }
         ],
@@ -58,6 +60,7 @@ export default function SubscribeScreen() {
                 price: 59,
                 perks: [
                     { icon: Crown, label: "Empire Expansion (+5km)", desc: "Reach workers slightly further out." },
+                    { icon: Star, label: "Upgrade Mission Posts", desc: "30 missions/month." },
                 ]
             },
             {
@@ -70,7 +73,8 @@ export default function SubscribeScreen() {
                 price: 129,
                 perks: [
                     { icon: Crown, label: "Global Empire (+10km)", desc: "Find the best workers across the entire city." },
-                    { icon: Zap, label: "Priority Fulfillment", desc: "Stays pinned in urgent feeds until filled." }
+                    { icon: Zap, label: "Priority Fulfillment", desc: "Stays pinned in urgent feeds until filled." },
+                    { icon: Star, label: "Unlimited Mission Posts", desc: "Bypass the free limit of 10 missions/month." }
                 ]
             }
         ]
@@ -111,8 +115,8 @@ export default function SubscribeScreen() {
             } else if (result.type === 'cancel' || result.type === 'dismiss') {
                 console.log('Payment checkout was dismissed');
             }
-        } catch (error: any) {
-            Alert.alert('Error', error.message || 'Failed to open payment page');
+        } catch (error: any) { console.log('Dodo checkout error:', error);
+            Alert.alert('Error', error.message + process.env.EXPO_PUBLIC_MODERATION_API_URL || 'Failed to open payment page');
             console.error('Dodo checkout error:', error);
         } finally {
             setIsProcessing(null);
@@ -166,7 +170,7 @@ export default function SubscribeScreen() {
                             <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 13, marginBottom: 4 }}>
                                 {perk.label}
                             </Text>
-                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 12, lineHeight: 16 }}>
+                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#ddd', fontSize: 12, lineHeight: 16 }}>
                                 {perk.desc}
                             </Text>
                         </View>
@@ -245,7 +249,7 @@ export default function SubscribeScreen() {
                                 borderWidth: 1, borderColor: isSeeker ? '#8b5cf6' : 'transparent'
                             }}
                         >
-                            <Text style={{ fontFamily: 'Syne-Bold', color: isSeeker ? '#fff' : '#888', fontSize: 12 }}>FOR SEEKERS</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: isSeeker ? '#fff' : '#ddd', fontSize: 12 }}>FOR SEEKERS</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                             onPress={() => setRole('host')}
@@ -255,7 +259,7 @@ export default function SubscribeScreen() {
                                 borderWidth: 1, borderColor: !isSeeker ? '#f59e0b' : 'transparent'
                             }}
                         >
-                            <Text style={{ fontFamily: 'Syne-Bold', color: !isSeeker ? '#fff' : '#888', fontSize: 12 }}>FOR HOSTS</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: !isSeeker ? '#fff' : '#ddd', fontSize: 12 }}>FOR HOSTS</Text>
                         </TouchableOpacity>
                     </View>
 
@@ -264,7 +268,7 @@ export default function SubscribeScreen() {
                         <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 12, letterSpacing: 3, marginBottom: 8, textTransform: 'uppercase' }}>
                             {isSeeker ? "Boost Your Earnings" : "Build Your Empire"}
                         </Text>
-                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 14, textAlign: 'center', paddingHorizontal: 20 }}>
+                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#ddd', fontSize: 14, textAlign: 'center', paddingHorizontal: 20 }}>
                             Choose the plan that fits your strategy. Cancel anytime.
                         </Text>
                     </View>

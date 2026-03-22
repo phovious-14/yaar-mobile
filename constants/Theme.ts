@@ -22,9 +22,9 @@ export const Theme = {
         // Text
         text: {
             primary: '#FFFFFF',
-            secondary: 'rgba(255, 255, 255, 0.6)',
-            muted: 'rgba(255, 255, 255, 0.4)',
-            dim: 'rgba(255, 255, 255, 0.2)',
+            secondary: 'rgba(255, 255, 255, 0.85)',
+            muted: 'rgba(255, 255, 255, 0.7)',
+            dim: 'rgba(255, 255, 255, 0.5)',
         }
     },
     

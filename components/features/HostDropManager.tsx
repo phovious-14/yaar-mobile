@@ -121,7 +121,7 @@ function DropManageCard({ drop }: { drop: Drop }) {
                             <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.3)', fontSize: 10 }}>
                                 {expanded ? applicants.length : '...'} applied
                             </Text>
-                            {expanded ? <ChevronUp size={12} color="#666" /> : <ChevronDown size={12} color="#666" />}
+                            {expanded ? <ChevronUp size={12} color="#bbb" /> : <ChevronDown size={12} color="#bbb" />}
                         </View>
                     </View>
                 </TouchableOpacity>
@@ -138,8 +138,8 @@ function DropManageCard({ drop }: { drop: Drop }) {
                                 marginBottom: 12,
                             }}
                         >
-                            <Eye size={12} color="#888" />
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, letterSpacing: 0.5 }}>VIEW & MANAGE</Text>
+                            <Eye size={12} color="#ddd" />
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ddd', fontSize: 10, letterSpacing: 0.5 }}>VIEW & MANAGE</Text>
                         </TouchableOpacity>
 
                         {/* Expired notice */}
@@ -156,7 +156,7 @@ function DropManageCard({ drop }: { drop: Drop }) {
 
                         {/* Total applicants */}
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1 }}>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#bbb', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1 }}>
                                 Total Applicants
                             </Text>
                             <View style={{
@@ -262,7 +262,7 @@ export function HostDropManager({ searchQuery, typeFilter, dateRange, paidFilter
                         >
                             <Text style={{
                                 fontFamily: 'SpaceGrotesk-Bold', fontSize: 10,
-                                color: isActive ? '#fff' : '#666',
+                                color: isActive ? '#fff' : '#bbb',
                                 textTransform: 'uppercase', letterSpacing: 0.5,
                             }}>{tab.label}</Text>
                             <View style={{
@@ -270,7 +270,7 @@ export function HostDropManager({ searchQuery, typeFilter, dateRange, paidFilter
                                 backgroundColor: isActive ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.05)',
                                 alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3,
                             }}>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 8, color: isActive ? '#fff' : '#555' }}>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 8, color: isActive ? '#fff' : '#aaa' }}>
                                     {tabCounts[tab.id]}
                                 </Text>
                             </View>

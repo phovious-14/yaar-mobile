@@ -12,6 +12,7 @@ import { formatScheduled } from '../../lib/date-utils';
 import { supabase } from '../../lib/supabase';
 import { Drop } from '../../types';
 import { useAuth } from '../providers/AuthProvider';
+import { useToast } from '../providers/ToastProvider';
 import Theme from '../../constants/Theme';
 import { ConfirmationModal, ModalType } from '../ui/ConfirmationModal';
 
@@ -25,7 +26,6 @@ const DROP_TYPES = [
     { id: 'Work', label: 'Work', desc: 'Gigs, Tasks & Bounties', icon: Briefcase, color: '#C1FF72' },
     { id: 'Instant', label: 'Instant', desc: 'Quick help right now', icon: Zap, color: '#FBBF24' },
     // { id: 'Hire', label: 'Hire', desc: 'Jobs & Positions', icon: Sparkles, color: '#A78BFA' },
-    // { id: 'Dating', label: 'Dating', desc: 'Meet & Hang out', icon: Heart, color: '#FB7185' },
 ] as const;
 
 // ─── Tags per type ─────────────────
@@ -42,8 +42,7 @@ const TAGS_BY_TYPE: Record<string, string[]> = {
         'Emergency', 'Line Standing', 'Errand', 'Vegetables', 'Fruits', 'Milk/Dairy', 'Pharmacy', 'Bandages',
         'Painkillers', 'Sanitary Pads', 'Diapers', 'Baby Food', 'Water', 'Ice', 'Snacks', 'Coffee', 'Tea',
         'Printing', 'Xerox', 'Cash', 'Fuel', 'Jump Start', 'Towing', 'Locksmith', 'Courier'
-    ],
-    Dating: ['Coffee', 'Fitness', 'Study', 'Hangout', 'Travel', 'Gaming', 'Music', 'Food'],
+    ]
 };
 
 export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
@@ -96,6 +95,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
     const availableTags = TAGS_BY_TYPE[selectedType] || [];
 
     const { session } = useAuth();
+    const { showToast } = useToast();
     const createMutation = useCreateDrop();
     const updateMutation = useUpdateDrop();
 
@@ -109,6 +109,23 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 onConfirm: closeModal
             });
             return;
+        }
+
+        if (session?.user?.id && !isEditing) {
+            const startOfMonth = new Date();
+            startOfMonth.setDate(1);
+            startOfMonth.setHours(0, 0, 0, 0);
+
+            const { count } = await supabase
+                .from('drops')
+                .select('*', { count: 'exact', head: true })
+                .eq('host_id', session.user.id)
+                .gte('created_at', startOfMonth.toISOString());
+
+            if (count !== null && count >= 10) {
+                showToast({ message: 'Monthly limit reached: You can only post 10 missions per month.', type: 'error' });
+                return;
+            }
         }
 
         setIsLoading(true);
@@ -651,7 +668,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                     >
                         {filteredTags.length === 0 ? (
                             <Text style={{
-                                fontFamily: 'Outfit-Regular', color: '#666', fontSize: 12,
+                                fontFamily: 'Outfit-Regular', color: '#bbb', fontSize: 12,
                                 padding: 12, textAlign: 'center'
                             }}>
                                 No tags found for "{tagSearch}"
@@ -675,7 +692,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                                         fontSize: 13,
                                         color: '#ddd',
                                     }}>{tag}</Text>
-                                    <Plus size={14} color="#666" />
+                                    <Plus size={14} color="#bbb" />
                                 </TouchableOpacity>
                             ))
                         )}

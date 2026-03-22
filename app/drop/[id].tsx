@@ -20,17 +20,16 @@ import { useDropRatings, useHasRated, useSubmitRating } from '../../hooks/use-ra
 import { formatScheduled } from '../../lib/date-utils';
 import Theme from '../../constants/Theme';
 import { Application } from '../../types';
+import { supabase } from '../../lib/supabase';
 
 const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string; label: string }> = {
     Work: { accent: '#C1FF72', bg: 'rgba(193,255,114,0.08)', border: 'rgba(193,255,114,0.3)', label: 'WORK' },
     Instant: { accent: '#FBBF24', bg: 'rgba(251,191,36,0.08)', border: 'rgba(251,191,36,0.3)', label: 'INSTANT' },
     Hire: { accent: '#A78BFA', bg: 'rgba(167,139,250,0.08)', border: 'rgba(167,139,250,0.3)', label: 'JOB' },
-    Dating: { accent: '#FB7185', bg: 'rgba(251,113,133,0.08)', border: 'rgba(251,113,133,0.3)', label: 'DATE' },
 };
 
 const BOUNTY_LABELS: Record<string, string> = {
     Hire: 'Salary',
-    Dating: 'Treat',
     Work: 'Bounty',
     Instant: 'Bounty',
 };
@@ -431,7 +430,7 @@ export default function DropDetailScreen() {
         }
     };
 
-    const handleApply = () => {
+    const handleApply = async () => {
         if (!drop) return;
 
         // Authentication Check
@@ -462,6 +461,21 @@ export default function DropDetailScreen() {
                     router.push('/profile/edit');
                 }
             });
+            return;
+        }
+
+        const startOfMonth = new Date();
+        startOfMonth.setDate(1);
+        startOfMonth.setHours(0, 0, 0, 0);
+
+        const { count } = await supabase
+            .from('applications')
+            .select('*', { count: 'exact', head: true })
+            .eq('seeker_id', user.id)
+            .gte('created_at', startOfMonth.toISOString());
+
+        if (count !== null && count >= 10) {
+            showToast({ message: 'Monthly limit reached: You can only apply to 10 missions per month.', type: 'error' });
             return;
         }
 
@@ -534,7 +548,7 @@ export default function DropDetailScreen() {
         return (
             <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
                 <StatusBar style="light" />
-                <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 16 }}>Drop not found</Text>
+                <Text style={{ fontFamily: 'Outfit-Regular', color: '#ddd', fontSize: 16 }}>Drop not found</Text>
             </View>
         );
     }
@@ -623,7 +637,7 @@ export default function DropDetailScreen() {
                                 color: drop.status === 'open' ? '#22c55e'
                                     : drop.status === 'active' ? '#3b82f6'
                                         : drop.status === 'completed' ? '#a78bfa'
-                                            : '#888',
+                                            : '#ddd',
                             }}>
                                 {drop.status}
                             </Text>
@@ -803,7 +817,7 @@ export default function DropDetailScreen() {
                                                     ))}
                                                 </View>
                                             </View>
-                                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10 }}>
+                                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#bbb', fontSize: 10 }}>
                                                 {new Date(r.created_at).toLocaleDateString()}
                                             </Text>
                                         </View>
@@ -821,7 +835,7 @@ export default function DropDetailScreen() {
                     {/* ──── Host Card (hidden for host) ──── */}
                     {!isHost && (
                         <View style={{ paddingHorizontal: 20, marginBottom: 24 }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#bbb', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>
                                 Posted by
                             </Text>
                             <View style={{
@@ -880,7 +894,7 @@ export default function DropDetailScreen() {
                                 }}
                             >
                                 {applyMutation.isPending ? <ActivityIndicator color="#000" /> : (
-                                    <Text style={{ fontFamily: 'Outfit-Bold', color: hasApplied || isExpired ? '#888' : '#000', fontSize: 15 }}>
+                                    <Text style={{ fontFamily: 'Outfit-Bold', color: hasApplied || isExpired ? '#ddd' : '#000', fontSize: 15 }}>
                                         {isExpired ? 'Expired' : drop.status !== 'open' ? 'Closed' : hasApplied ? 'Applied' : drop.type === 'Hire' ? 'Apply Now' : drop.type === 'Dating' ? 'Let\'s Meet' : 'Apply Drop'}
                                     </Text>
                                 )}

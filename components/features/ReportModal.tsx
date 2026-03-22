@@ -72,11 +72,11 @@ export function ReportModal({ isVisible, onClose, reportedId, type }: ReportModa
                             <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18 }}>Report {type === 'drop' ? 'Drop' : 'User'}</Text>
                         </View>
                         <TouchableOpacity onPress={onClose}>
-                            <X size={24} color="#666" />
+                            <X size={24} color="#bbb" />
                         </TouchableOpacity>
                     </View>
 
-                    <Text style={{ fontFamily: 'Outfit-Medium', color: '#888', marginBottom: 16 }}>Select a reason</Text>
+                    <Text style={{ fontFamily: 'Outfit-Medium', color: '#ddd', marginBottom: 16 }}>Select a reason</Text>
                     <View style={{ gap: 10, marginBottom: 20 }}>
                         {REPORT_REASONS.map((r) => (
                             <TouchableOpacity
@@ -93,12 +93,12 @@ export function ReportModal({ isVisible, onClose, reportedId, type }: ReportModa
                         ))}
                     </View>
 
-                    <Text style={{ fontFamily: 'Outfit-Medium', color: '#888', marginBottom: 8 }}>Additional Details (Optional)</Text>
+                    <Text style={{ fontFamily: 'Outfit-Medium', color: '#ddd', marginBottom: 8 }}>Additional Details (Optional)</Text>
                     <TextInput
                         value={details}
                         onChangeText={setDetails}
                         placeholder="Provide more context..."
-                        placeholderTextColor="#555"
+                        placeholderTextColor="#aaa"
                         multiline
                         style={{
                             backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, padding: 16,

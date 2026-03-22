@@ -120,7 +120,7 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
                         <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 22 }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10, marginTop: 4 }}>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#bbb', fontSize: 10, marginTop: 4 }}>
                             Fee waived (~₹{(drop.bounty * 0.2)?.toLocaleString('en-IN')})
                         </Text>
                     </View>
@@ -209,8 +209,8 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
                             backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
                         }}
                     >
-                        <Eye size={12} color="#888" />
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, letterSpacing: 0.5 }}>VIEW</Text>
+                        <Eye size={12} color="#ddd" />
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ddd', fontSize: 10, letterSpacing: 0.5 }}>VIEW</Text>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -355,7 +355,7 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
                             >
                                 <Text style={{
                                     fontFamily: 'SpaceGrotesk-Bold', fontSize: 10,
-                                    color: isActive ? '#fff' : '#666',
+                                    color: isActive ? '#fff' : '#bbb',
                                     textTransform: 'uppercase', letterSpacing: 0.5,
                                 }}>{tab.label}</Text>
                                 <View style={{
@@ -363,7 +363,7 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
                                     backgroundColor: isActive ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.05)',
                                     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3,
                                 }}>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 8, color: isActive ? '#fff' : '#555' }}>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 8, color: isActive ? '#fff' : '#aaa' }}>
                                         {tabCounts[tab.id]}
                                     </Text>
                                 </View>

@@ -97,7 +97,7 @@ export default function ReferralDashboard() {
             <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
                 <StatusBar style="light" />
                 <ActivityIndicator size="large" color="#C1FF72" />
-                <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', marginTop: 16 }}>Loading your rewards...</Text>
+                <Text style={{ fontFamily: 'Outfit-Regular', color: '#bbb', marginTop: 16 }}>Loading your rewards...</Text>
             </View>
         );
     }
@@ -110,7 +110,7 @@ export default function ReferralDashboard() {
                 <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18, textAlign: 'center' }}>
                     {isError ? 'Oops! Something went wrong' : 'Please Sign In'}
                 </Text>
-                <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 14, textAlign: 'center', marginTop: 10 }}>
+                <Text style={{ fontFamily: 'Outfit-Regular', color: '#bbb', fontSize: 14, textAlign: 'center', marginTop: 10 }}>
                     {isError ? 'We couldn\'t load your referral details. Please check your connection.' : 'You need to be logged in to access referrals.'}
                 </Text>
                 <TouchableOpacity
@@ -162,7 +162,7 @@ export default function ReferralDashboard() {
                                     </View>
                                     <View>
                                         <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 16 }}>Got a Referral Code?</Text>
-                                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 13 }}>Claim your welcome referral code!</Text>
+                                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#ddd', fontSize: 13 }}>Claim your welcome referral code!</Text>
                                     </View>
                                 </View>
 
@@ -201,7 +201,7 @@ export default function ReferralDashboard() {
 
                     {/* My Referral Code Card */}
                     <View style={{ marginBottom: 24 }}>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 12, marginLeft: 4 }}>Your Referral Code</Text>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#bbb', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 12, marginLeft: 4 }}>Your Referral Code</Text>
                         <TouchableOpacity
                             activeOpacity={0.7}
                             onPress={handleCopy}
@@ -213,13 +213,13 @@ export default function ReferralDashboard() {
                         >
                             <View>
                                 <Text selectable style={{ fontFamily: 'Syne-Bold', color: '#C1FF72', fontSize: 24, letterSpacing: 2 }}>{profile?.referral_code || '---'}</Text>
-                                <Text style={{ fontFamily: 'Outfit-Regular', color: copied ? '#C1FF72' : '#555', fontSize: 12, marginTop: 4 }}>
+                                <Text style={{ fontFamily: 'Outfit-Regular', color: copied ? '#C1FF72' : '#aaa', fontSize: 12, marginTop: 4 }}>
                                     {copied ? 'Copied to clipboard!' : 'Tap to copy / Share with friends'}
                                 </Text>
                             </View>
                             <View style={{ flexDirection: 'row', gap: 12 }}>
                                 <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' }}>
-                                    {copied ? <CheckCircle2 size={20} color="#C1FF72" /> : <Copy size={20} color="#888" />}
+                                    {copied ? <CheckCircle2 size={20} color="#C1FF72" /> : <Copy size={20} color="#ddd" />}
                                 </View>
                                 <TouchableOpacity
                                     onPress={(e) => {
@@ -239,7 +239,7 @@ export default function ReferralDashboard() {
                         <View style={{ flex: 1, backgroundColor: '#0D0D0D', padding: 16, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' }}>
                             <Users size={20} color="#6366f1" style={{ marginBottom: 10 }} />
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 24 }}>{stats?.totalInvites || 0}</Text>
-                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 11 }}>Friends Invited</Text>
+                            <Text style={{ fontFamily: 'Outfit-Regular', color: '#bbb', fontSize: 11 }}>Friends Invited</Text>
                         </View>
                     </View>
 
@@ -248,7 +248,7 @@ export default function ReferralDashboard() {
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                             <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18 }}>Your Referrals</Text>
                             {stats?.referrals && stats.referrals.length > 0 && (
-                                <Text style={{ fontFamily: 'Outfit-Medium', color: '#666', fontSize: 12 }}>{stats.referrals.length} total</Text>
+                                <Text style={{ fontFamily: 'Outfit-Medium', color: '#bbb', fontSize: 12 }}>{stats.referrals.length} total</Text>
                             )}
                         </View>
 
@@ -271,7 +271,7 @@ export default function ReferralDashboard() {
                                                 />
                                                 <View>
                                                     <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 14 }}>{item.referred?.name || 'New Friend'}</Text>
-                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 11 }}>Joined {joinedDate}</Text>
+                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#bbb', fontSize: 11 }}>Joined {joinedDate}</Text>
                                                 </View>
                                             </View>
                                             <View style={{ alignItems: 'flex-end' }}>
@@ -283,7 +283,7 @@ export default function ReferralDashboard() {
                                                 }}>
                                                     <Text style={{
                                                         fontFamily: 'SpaceGrotesk-Bold', fontSize: 8,
-                                                        color: item.status === 'rewarded' ? '#22c55e' : '#666',
+                                                        color: item.status === 'rewarded' ? '#22c55e' : '#bbb',
                                                         textTransform: 'uppercase'
                                                     }}>
                                                         {item.status}
@@ -329,7 +329,7 @@ export default function ReferralDashboard() {
                         </View>
 
                         <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 24, marginBottom: 8 }}>Referral Benefits</Text>
-                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 14, marginBottom: 32 }}>Invite your friends and grow together!</Text>
+                        <Text style={{ fontFamily: 'Outfit-Regular', color: '#ddd', fontSize: 14, marginBottom: 32 }}>Invite your friends and grow together!</Text>
 
                         <View style={{ gap: 24 }}>
                             <View style={{ flexDirection: 'row', gap: 16 }}>
@@ -338,7 +338,7 @@ export default function ReferralDashboard() {
                                 </View>
                                 <View style={{ flex: 1 }}>
                                     <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 15 }}>Invite Friends</Text>
-                                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#666', fontSize: 13, marginTop: 4 }}>Share your unique code via WhatsApp or Social Media.</Text>
+                                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#bbb', fontSize: 13, marginTop: 4 }}>Share your unique code via WhatsApp or Social Media.</Text>
                                 </View>
                             </View>
 

@@ -18,7 +18,7 @@ interface FilterBarProps {
 }
 
 const TYPE_CHIPS = [
-    { id: 'all', label: 'All', color: '#888' },
+    { id: 'all', label: 'All', color: '#ddd' },
     { id: 'Work', label: 'Work', color: '#C1FF72' },
     { id: 'Instant', label: 'Instant', color: '#FBBF24' },
     { id: 'Hire', label: 'Job', color: '#A78BFA' },

@@ -62,7 +62,7 @@ export function RatingModal({ visible, targetName, onSubmit, onClose }: RatingMo
                             Rate {targetName}
                         </Text>
                         <Text style={{
-                            fontFamily: 'Outfit-Regular', color: '#666', fontSize: 13,
+                            fontFamily: 'Outfit-Regular', color: '#bbb', fontSize: 13,
                             textAlign: 'center', marginBottom: 24,
                         }}>
                             How was your experience?
@@ -118,7 +118,7 @@ export function RatingModal({ visible, targetName, onSubmit, onClose }: RatingMo
                                     alignItems: 'center',
                                 }}
                             >
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 12 }}>SKIP</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ddd', fontSize: 12 }}>SKIP</Text>
                             </TouchableOpacity>
 
                             <TouchableOpacity
