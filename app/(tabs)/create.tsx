@@ -27,18 +27,18 @@ export default function CreateScreen() {
 
     if (!user) {
         return (
-            <View className="flex-1 bg-black items-center justify-center p-6">
-                <StatusBar style="light" />
-                <View className="w-16 h-16 rounded-full bg-[#FF5733]/10 items-center justify-center mb-6 border border-[#FF5733]/20">
-                    <Zap size={32} color="#FF5733" />
+            <View className="flex-1 bg-white items-center justify-center p-8">
+                <StatusBar style="dark" />
+                <View className="w-20 h-20 rounded-none bg-black items-center justify-center mb-10 border-4 border-black shadow-[6px_6px_0px_0px_rgba(255,87,51,1)]">
+                    <Zap size={36} color="#FF5733" />
                 </View>
-                <StyledText className="text-2xl font-display-bold text-white text-center mb-2">Create a Drop</StyledText>
-                <StyledText className="text-gray-400 text-center mb-8 font-sans-medium">Sign in to start posting gigs and jobs.</StyledText>
+                <StyledText className="text-4xl font-black text-black text-center mb-3 uppercase italic tracking-tighter">AUTHENTICATION_REQUIRED</StyledText>
+                <StyledText className="text-black/60 text-center mb-12 font-bold uppercase tracking-widest text-xs">Sign in to start posting to the grid.</StyledText>
 
                 <StyledTouchableOpacity
                     onPress={handleGoogleSignIn}
                     disabled={isSigningIn}
-                    className="w-full bg-white h-14 rounded-2xl flex-row items-center justify-center gap-3 active:scale-95 transition-transform"
+                    className="w-full bg-white h-16 rounded-none flex-row items-center justify-center gap-4 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none"
                     style={{ opacity: isSigningIn ? 0.7 : 1 }}
                 >
                     {isSigningIn ? (
@@ -47,9 +47,9 @@ export default function CreateScreen() {
                         <>
                             <Image
                                 source={{ uri: "https://www.google.com/favicon.ico" }}
-                                className="w-5 h-5"
+                                className="w-6 h-6"
                             />
-                            <StyledText className="text-black font-sans-bold text-base">Continue with Google</StyledText>
+                            <StyledText className="text-black font-black text-xs uppercase tracking-[0.2em]">Continue with Google</StyledText>
                         </>
                     )}
                 </StyledTouchableOpacity>
@@ -58,8 +58,8 @@ export default function CreateScreen() {
     }
 
     return (
-        <View className="flex-1 bg-black">
-            <StatusBar style="light" />
+        <View className="flex-1 bg-white">
+            <StatusBar style="dark" />
             <SafeAreaView className="flex-1">
                 <View style={{ flex: 1, padding: 20 }}>
                     <CreateDrop onClose={() => router.push('/(tabs)')} />

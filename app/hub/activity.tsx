@@ -48,47 +48,47 @@ export default function HubActivityScreen() {
     };
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#000' }}>
-            <StatusBar style="light" />
+        <View style={{ flex: 1, backgroundColor: '#fff' }}>
+            <StatusBar style="dark" />
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-                {/* Header */}
+                {/* Header: Hardened */}
                 <View style={{
                     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-                    paddingHorizontal: Theme.spacing[5], paddingVertical: Theme.spacing[3.5],
-                    borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle,
+                    paddingHorizontal: 20, paddingVertical: 14,
+                    borderBottomWidth: 2, borderBottomColor: '#000',
                 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[3] }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                         <TouchableOpacity
                             onPress={() => {
                                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                                 router.back();
                             }}
                             style={{
-                                width: 36, height: 36, borderRadius: Theme.radius.sm,
-                                backgroundColor: 'rgba(255,255,255,0.05)',
+                                width: 40, height: 40, borderRadius: 0,
+                                backgroundColor: '#fff',
                                 alignItems: 'center', justifyContent: 'center',
-                                borderWidth: 1, borderColor: Theme.colors.border.default,
+                                borderWidth: 2, borderColor: '#000',
                             }}
                         >
-                            <ArrowLeft size={18} color={Theme.colors.text.primary} />
+                            <ArrowLeft size={20} color="#000" />
                         </TouchableOpacity>
                         <View>
-                            <Text style={{ fontFamily: Theme.typography.fontFamily.syne, color: Theme.colors.text.primary, fontSize: Theme.typography.fontSize.lg }}>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 20, textTransform: 'uppercase', fontStyle: 'italic' }}>
                                 {roleConfig.label}
                             </Text>
-                            <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGrotesk, color: Theme.colors.text.dim, fontSize: 11 }}>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, textTransform: 'uppercase' }}>
                                 Manage your {hubRole === 'host' ? 'drops' : 'applications'}
                             </Text>
                         </View>
                     </View>
                     <View style={{
-                        paddingHorizontal: Theme.spacing[2], paddingVertical: Theme.spacing[1], borderRadius: Theme.radius.sm,
-                        backgroundColor: roleConfig.bg,
-                        borderWidth: 1, borderColor: `${roleConfig.accent}30`,
+                        paddingHorizontal: 8, paddingVertical: 4, borderRadius: 0,
+                        backgroundColor: hubRole === 'host' ? '#FF5733' : '#000',
+                        borderWidth: 2, borderColor: '#000',
                     }}>
                         <Text style={{
-                            fontFamily: Theme.typography.fontFamily.spaceGroteskBold, color: roleConfig.accent,
-                            fontSize: 9, letterSpacing: 1, textTransform: 'uppercase',
+                            fontFamily: 'SpaceGrotesk-Bold', color: hubRole === 'host' ? '#000' : '#fff',
+                            fontSize: 10, letterSpacing: 1, textTransform: 'uppercase',
                         }}>
                             {hubRole}
                         </Text>
@@ -98,7 +98,7 @@ export default function HubActivityScreen() {
                 {/* Content */}
                 <ScrollView
                     style={{ flex: 1 }}
-                    contentContainerStyle={{ padding: Theme.spacing[5], paddingBottom: 100 }}
+                    contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
                     showsVerticalScrollIndicator={false}
                 >
                     <FilterBar

@@ -1,10 +1,32 @@
-import { BlurView } from 'expo-blur';
 import { AlertCircle, CheckCircle2, CircleHelp, X } from 'lucide-react-native';
 import React from 'react';
-import { Modal, Platform, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type ModalType = 'question' | 'success' | 'error' | 'info';
+
+const TYPE_CONFIG = {
+    question: {
+        icon: CircleHelp,
+        color: '#000',
+        bg: '#fff',
+    },
+    success: {
+        icon: CheckCircle2,
+        color: '#000',
+        bg: '#fff',
+    },
+    error: {
+        icon: X,
+        color: '#FF5733',
+        bg: '#fff',
+    },
+    info: {
+        icon: AlertCircle,
+        color: '#000',
+        bg: '#fff',
+    },
+};
 
 interface ConfirmationModalProps {
     isVisible: boolean;
@@ -17,29 +39,6 @@ interface ConfirmationModalProps {
     type?: ModalType;
     loading?: boolean;
 }
-
-const TYPE_CONFIG = {
-    question: {
-        icon: CircleHelp,
-        color: '#FF5733',
-        bg: 'rgba(255, 87, 51, 0.1)',
-    },
-    success: {
-        icon: CheckCircle2,
-        color: '#22C55E',
-        bg: 'rgba(34, 197, 94, 0.1)',
-    },
-    error: {
-        icon: X,
-        color: '#EF4444',
-        bg: 'rgba(239, 68, 68, 0.1)',
-    },
-    info: {
-        icon: AlertCircle,
-        color: '#3B82F6',
-        bg: 'rgba(59, 130, 246, 0.1)',
-    },
-};
 
 export function ConfirmationModal({
     isVisible,
@@ -63,7 +62,7 @@ export function ConfirmationModal({
             animationType="slide"
             onRequestClose={onClose}
         >
-            <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.7)' }}>
+            <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.85)' }}>
                 <TouchableOpacity
                     style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
                     activeOpacity={1}
@@ -71,76 +70,88 @@ export function ConfirmationModal({
                 />
 
                 <View style={{
-                    backgroundColor: '#0D0D0D',
-                    borderTopLeftRadius: 32,
-                    borderTopRightRadius: 32,
-                    borderWidth: 1,
-                    borderColor: 'rgba(255,255,255,0.08)',
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: 0,
+                    borderTopWidth: 8,
+                    borderTopColor: '#000',
                     paddingBottom: insets.bottom || 24,
-                    maxHeight: '80%',
+                    maxHeight: '85%',
+                    borderLeftWidth: 1,
+                    borderRightWidth: 1,
+                    borderColor: '#000',
                 }}>
-                    {Platform.OS === 'ios' && (
-                        <BlurView intensity={20} tint="dark" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderTopLeftRadius: 32, borderTopRightRadius: 32 }} />
-                    )}
-
-                    <View style={{ padding: 24, alignItems: 'center' }}>
+                    <View style={{ padding: 32, alignItems: 'center' }}>
                         {/* Handle */}
-                        <View style={{ width: 40, height: 4, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 2, marginBottom: 24 }} />
+                        <View style={{ width: 60, height: 4, backgroundColor: '#000', borderRadius: 0, marginBottom: 32 }} />
 
-                        {/* Icon Circle */}
+                        {/* Icon Block */}
                         <View style={{
-                            width: 64,
-                            height: 64,
-                            borderRadius: 32,
-                            backgroundColor: config.bg,
+                            width: 72,
+                            height: 72,
+                            borderRadius: 0,
+                            backgroundColor: '#fff',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            marginBottom: 16,
-                            borderWidth: 1,
-                            borderColor: 'rgba(255,255,255,0.05)',
+                            marginBottom: 20,
+                            borderWidth: 3,
+                            borderColor: '#000',
+                            shadowColor: '#000',
+                            shadowOffset: { width: 4, height: 4 },
+                            shadowOpacity: 1,
+                            shadowRadius: 0,
                         }}>
-                            <Icon size={32} color={config.color} />
+                            <Icon size={36} color={config.color} />
                         </View>
 
                         <Text style={{
                             fontFamily: 'Syne-Bold',
-                            fontSize: 20,
-                            color: '#FFF',
+                            fontSize: 24,
+                            color: '#000',
                             textAlign: 'center',
                             marginBottom: 8,
+                            textTransform: 'uppercase',
+                            fontStyle: 'italic',
+                            tracking: -1,
                         }}>
                             {title}
                         </Text>
 
                         <Text style={{
-                            fontFamily: 'Outfit-Regular',
+                            fontFamily: 'SpaceGrotesk-Bold',
                             fontSize: 14,
-                            color: 'rgba(255,255,255,0.5)',
+                            color: '#444',
                             textAlign: 'center',
                             lineHeight: 20,
-                            paddingHorizontal: 20,
-                            marginBottom: 32,
+                            paddingHorizontal: 10,
+                            marginBottom: 40,
+                            textTransform: 'uppercase',
                         }}>
                             {message}
                         </Text>
 
-                        <View style={{ width: '100%', gap: 12 }}>
+                        <View style={{ width: '100%', gap: 16 }}>
                             {onConfirm && (
                                 <TouchableOpacity
                                     onPress={onConfirm}
                                     disabled={loading}
                                     style={{
-                                        backgroundColor: config.color,
-                                        paddingVertical: 16,
-                                        borderRadius: 16,
+                                        backgroundColor: '#FF5733',
+                                        paddingVertical: 18,
+                                        borderRadius: 0,
                                         alignItems: 'center',
                                         justifyContent: 'center',
+                                        borderWidth: 3,
+                                        borderColor: '#000',
+                                        shadowColor: '#000',
+                                        shadowOffset: { width: 4, height: 4 },
+                                        shadowOpacity: 1,
+                                        shadowRadius: 0,
                                         flexDirection: 'row',
                                         gap: 8,
                                     }}
                                 >
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 16, textTransform: 'uppercase', letterSpacing: 1 }}>
-                                        {loading ? 'Processing...' : confirmLabel}
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 13, textTransform: 'uppercase', letterSpacing: 2 }}>
+                                        {loading ? 'PROCESSING...' : confirmLabel}
                                     </Text>
                                 </TouchableOpacity>
                             )}
@@ -149,15 +160,15 @@ export function ConfirmationModal({
                                 onPress={onClose}
                                 disabled={loading}
                                 style={{
-                                    backgroundColor: 'rgba(255,255,255,0.05)',
-                                    paddingVertical: 16,
-                                    borderRadius: 16,
+                                    backgroundColor: '#fff',
+                                    paddingVertical: 18,
+                                    borderRadius: 0,
                                     alignItems: 'center',
-                                    borderWidth: 1,
-                                    borderColor: 'rgba(255,255,255,0.08)',
+                                    borderWidth: 2,
+                                    borderColor: '#000',
                                 }}
                             >
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FFF', fontSize: 14, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1 }}>
                                     {cancelLabel}
                                 </Text>
                             </TouchableOpacity>

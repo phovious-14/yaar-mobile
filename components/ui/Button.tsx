@@ -21,88 +21,54 @@ const Button = React.forwardRef<React.ElementRef<typeof TouchableOpacity>, Butto
 
         // Variants for container
         const variantStyles = {
-            primary: "", // Handled by LinearGradient wrapper
-            secondary: "bg-white/5 border border-white/10",
-            outline: "border-2 border-primary",
+            primary: "bg-primary border-2 border-black", 
+            secondary: "bg-black border-2 border-black",
+            outline: "bg-white border-2 border-black",
             ghost: "",
         };
 
         // Variants for text
         const textStyles = {
-            primary: 'text-white font-sans-bold uppercase tracking-wider text-sm',
-            secondary: 'text-black font-sans-bold uppercase tracking-wider text-sm',
-            outline: 'text-white font-sans-bold uppercase tracking-wider text-sm',
-            ghost: 'text-gray-400 font-sans-medium text-sm',
+            primary: 'text-black font-sans-bold uppercase tracking-wider text-sm',
+            secondary: 'text-white font-sans-bold uppercase tracking-wider text-sm',
+            outline: 'text-black font-sans-bold uppercase tracking-wider text-sm',
+            ghost: 'text-black font-sans-medium text-sm opacity-60',
         };
 
         const sizeStyles = {
-            sm: "h-9 px-4",
-            md: "h-12 px-7",
-            lg: "h-15 px-9",
+            sm: "h-10 px-4",
+            md: "h-13 px-8",
+            lg: "h-16 px-10",
         };
 
         const textSizeStyles = {
-            sm: "text-xs tracking-wide",
-            md: "text-sm font-bold tracking-tight",
-            lg: "text-base font-black tracking-tighter",
-        };
-
-        const Container = ({ children }: { children: React.ReactNode }) => {
-            if (variant === "primary") {
-                return (
-                    <StyledLinearGradient
-                        colors={['#FF5733', '#7B2CBF']}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 0 }}
-                        className={cn(
-                            "rounded-2xl items-center justify-center",
-                            sizeStyles[size],
-                            className
-                        )}
-                        style={{
-                            shadowColor: '#FF5733',
-                            shadowOffset: { width: 0, height: 10 },
-                            shadowOpacity: 0.3,
-                            shadowRadius: 20,
-                            elevation: 10,
-                        }}
-                    >
-                        {children}
-                    </StyledLinearGradient>
-                );
-            }
-            return (
-                <View
-                    className={cn(
-                        "rounded-2xl items-center justify-center",
-                        variantStyles[variant],
-                        sizeStyles[size],
-                        className
-                    )}
-                >
-                    {children}
-                </View>
-            );
+            sm: "text-xs font-bold",
+            md: "text-sm font-black tracking-tight",
+            lg: "text-lg font-black tracking-tighter",
         };
 
         return (
             <StyledTouchableOpacity
                 ref={ref}
-                activeOpacity={0.7}
+                activeOpacity={0.8}
+                className={cn(
+                    "items-center justify-center rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]",
+                    variantStyles[variant],
+                    sizeStyles[size],
+                    className
+                )}
                 {...props}
             >
-                <Container>
-                    <StyledText
-                        className={cn(
-                            "font-semibold text-center",
-                            textStyles[variant],
-                            textSizeStyles[size],
-                            textClassName
-                        )}
-                    >
-                        {children}
-                    </StyledText>
-                </Container>
+                <StyledText
+                    className={cn(
+                        "text-center uppercase",
+                        textStyles[variant],
+                        textSizeStyles[size],
+                        textClassName
+                    )}
+                >
+                    {children}
+                </StyledText>
             </StyledTouchableOpacity>
         );
     }

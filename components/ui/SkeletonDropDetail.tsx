@@ -1,6 +1,5 @@
-
 import React, { useEffect } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
     useAnimatedStyle,
     useSharedValue,
@@ -9,16 +8,14 @@ import Animated, {
     withTiming
 } from 'react-native-reanimated';
 
-const { width } = Dimensions.get('window');
-
 export function SkeletonDropDetail() {
-    const opacity = useSharedValue(0.3);
+    const opacity = useSharedValue(0.4);
 
     useEffect(() => {
         opacity.value = withRepeat(
             withSequence(
-                withTiming(0.7, { duration: 1000 }),
-                withTiming(0.3, { duration: 1000 })
+                withTiming(0.8, { duration: 800 }),
+                withTiming(0.4, { duration: 800 })
             ),
             -1,
             true
@@ -32,7 +29,7 @@ export function SkeletonDropDetail() {
     return (
         <View style={styles.container}>
             {/* Top Bar Placeholder */}
-            <View style={{ height: 50, marginBottom: 10 }} />
+            <View style={{ height: 60, marginBottom: 10, borderBottomWidth: 4, borderBottomColor: '#000' }} />
 
             {/* Hero Image */}
             <Animated.View style={[styles.heroImage, animatedStyle]} />
@@ -63,14 +60,17 @@ export function SkeletonDropDetail() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#000',
+        backgroundColor: '#fff',
     },
     heroImage: {
-        height: 200,
+        height: 220,
+        marginHorizontal: 0,
+        borderRadius: 0,
+        backgroundColor: '#eee',
+        marginBottom: 24,
+        borderWidth: 2,
+        borderColor: '#000',
         marginHorizontal: 20,
-        borderRadius: 16,
-        backgroundColor: 'rgba(255,255,255,0.05)',
-        marginBottom: 20,
     },
     content: {
         paddingHorizontal: 20,
@@ -78,36 +78,42 @@ const styles = StyleSheet.create({
     badge: {
         width: 80,
         height: 24,
-        borderRadius: 6,
-        backgroundColor: 'rgba(255,255,255,0.08)',
+        borderRadius: 0,
+        backgroundColor: '#ddd',
         marginBottom: 16,
+        borderWidth: 1,
+        borderColor: '#000',
     },
     title: {
         width: '100%',
         height: 28,
-        borderRadius: 8,
-        backgroundColor: 'rgba(255,255,255,0.1)',
+        borderRadius: 0,
+        backgroundColor: '#eee',
         marginBottom: 8,
     },
     textRow: {
         width: 150,
         height: 16,
-        borderRadius: 4,
-        backgroundColor: 'rgba(255,255,255,0.08)',
+        borderRadius: 0,
+        backgroundColor: '#f5f5f5',
         marginTop: 8,
-        marginBottom: 24,
+        marginBottom: 32,
+        borderLeftWidth: 3,
+        borderLeftColor: '#000',
     },
     bountyCard: {
-        height: 120,
-        borderRadius: 16,
-        backgroundColor: 'rgba(255,255,255,0.05)',
-        marginBottom: 24,
+        height: 140,
+        borderRadius: 0,
+        backgroundColor: '#fff',
+        marginBottom: 32,
+        borderWidth: 3,
+        borderColor: '#000',
     },
     desc: {
         width: '100%',
         height: 14,
-        borderRadius: 4,
-        backgroundColor: 'rgba(255,255,255,0.08)',
-        marginBottom: 8,
+        borderRadius: 0,
+        backgroundColor: '#f0f0f0',
+        marginBottom: 10,
     }
 });

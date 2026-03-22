@@ -73,29 +73,30 @@ export default function HubScreen() {
 
     if (!user) {
         return (
-            <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-                <StatusBar style="light" />
+            <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+                <StatusBar style="dark" />
                 <View style={{
-                    width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(255,255,255,0.04)',
-                    alignItems: 'center', justifyContent: 'center', marginBottom: 20,
-                    borderWidth: 1, borderColor: Theme.colors.border.default,
+                    width: 72, height: 72, borderRadius: 0, backgroundColor: '#fff',
+                    alignItems: 'center', justifyContent: 'center', marginBottom: 24,
+                    borderWidth: 1, borderColor: '#000'
                 }}>
-                    <Wallet size={28} color="#bbb" />
+                    <Wallet size={32} color="#000" />
                 </View>
-                <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 22, textAlign: 'center', marginBottom: 6 }}>My Hub</Text>
-                <Text style={{ fontFamily: 'Outfit-Regular', color: '#aaa', fontSize: 13, textAlign: 'center', marginBottom: 28, maxWidth: 260 }}>
+                <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 24, textAlign: 'center', marginBottom: 12, textTransform: 'uppercase', fontStyle: 'italic' }}>My Hub</Text>
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 11, textAlign: 'center', marginBottom: 40, maxWidth: 280, textTransform: 'uppercase', lineHeight: 18, letterSpacing: 1 }}>
                     Track your earnings, manage reputation, and view your mission history.
                 </Text>
                 <TouchableOpacity
                     onPress={() => signInWithGoogle()}
                     style={{
-                        width: '100%', height: 50, borderRadius: 14,
+                        width: '100%', height: 56, borderRadius: 0,
                         backgroundColor: '#fff', flexDirection: 'row',
-                        alignItems: 'center', justifyContent: 'center', gap: 10,
+                        alignItems: 'center', justifyContent: 'center', gap: 12,
+                        borderWidth: 1, borderColor: '#000'
                     }}
                 >
-                    <Image source={{ uri: "https://www.google.com/favicon.ico" }} style={{ width: 18, height: 18 }} contentFit="contain" />
-                    <Text style={{ fontFamily: 'Outfit-Bold', color: '#000', fontSize: 14 }}>Sign in with Google</Text>
+                    <Image source={{ uri: "https://www.google.com/favicon.ico" }} style={{ width: 22, height: 22 }} contentFit="contain" />
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 14, textTransform: 'uppercase' }}>Sign in with Google</Text>
                 </TouchableOpacity>
             </View>
         );
@@ -106,8 +107,8 @@ export default function HubScreen() {
     };
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#000' }}>
-            <StatusBar style="light" />
+        <View style={{ flex: 1, backgroundColor: '#fff' }}>
+            <StatusBar style="dark" />
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
                 <HubLayoutEngine
                     hubRole={hubRole}

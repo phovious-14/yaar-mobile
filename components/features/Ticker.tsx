@@ -23,7 +23,7 @@ export const Ticker = () => {
         scrollX.setValue(0);
         Animated.timing(scrollX, {
           toValue: -contentWidth,
-          duration: contentWidth * 50, // Higher number = slower scroll
+          duration: contentWidth * 50,
           easing: Easing.linear,
           useNativeDriver: true,
         }).start(() => startAnimation());
@@ -34,27 +34,40 @@ export const Ticker = () => {
 
   const renderContent = (isDuplicate = false) => (
     <View 
-      style={{ flexDirection: 'row' }} 
+      style={{ flexDirection: 'row', alignItems: 'center' }} 
       onLayout={isDuplicate ? undefined : (e) => setContentWidth(e.nativeEvent.layout.width)}
     >
       {TICKER_MESSAGES.map((msg, index) => (
-        <Text 
-          key={isDuplicate ? `dup-${index}` : index} 
-          style={{ 
-            color: '#000', 
-            fontFamily: 'SpaceGrotesk-Bold', 
-            fontSize: 11, 
-            paddingHorizontal: 20
-          }}
-        >
-          {msg} •
-        </Text>
+        <View key={isDuplicate ? `dup-${index}` : index} style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text 
+            style={{ 
+              color: '#000', 
+              fontFamily: 'SpaceGrotesk-Bold', 
+              fontSize: 12, 
+              paddingHorizontal: 32,
+              textTransform: 'uppercase',
+              letterSpacing: 1
+            }}
+          >
+            {msg} ★ [LIVE_UPDATE]
+          </Text>
+          <View style={{ width: 8, height: 8, backgroundColor: '#FF5733', transform: [{ rotate: '45deg' }] }} />
+        </View>
       ))}
     </View>
   );
 
   return (
-    <View style={{ height: 28, backgroundColor: '#FF5733', justifyContent: 'center', overflow: 'hidden' }}>
+    <View style={{ 
+      height: 40, 
+      backgroundColor: '#fff', 
+      justifyContent: 'center', 
+      overflow: 'hidden', 
+      borderBottomWidth: 1, 
+      borderBottomColor: '#000',
+      borderTopWidth: 1,
+      borderTopColor: '#000',
+    }}>
       <Animated.View style={{ flexDirection: 'row', transform: [{ translateX: scrollX }] }}>
         {renderContent()}
         {contentWidth > 0 && renderContent(true)}

@@ -16,30 +16,54 @@ export function RoleSelector({ hubRole, onRoleChange }: RoleSelectorProps) {
     };
 
     return (
-        <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: Theme.radius.lg, padding: Theme.spacing[1], borderWidth: 1, borderColor: Theme.colors.border.subtle }}>
+        <View style={{ 
+            flexDirection: 'row', 
+            backgroundColor: '#fff', 
+            borderRadius: 0, 
+            padding: 2, 
+            borderWidth: 1, 
+            borderColor: '#000',
+            marginBottom: 20
+        }}>
             <TouchableOpacity 
                 onPress={() => handleRoleSwitch('host')} 
                 style={{ 
                     flex: 1, 
-                    paddingVertical: Theme.spacing[2.5] || 10, 
-                    borderRadius: Theme.radius.md, 
+                    paddingVertical: 14, 
+                    borderRadius: 0, 
                     alignItems: 'center', 
-                    backgroundColor: hubRole === 'host' ? Theme.colors.primary : 'transparent' 
+                    backgroundColor: hubRole === 'host' ? '#000' : '#fff',
+                    borderBottomWidth: hubRole === 'host' ? 4 : 0,
+                    borderBottomColor: '#FF5733',
                 }}
             >
-                <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, fontSize: Theme.typography.fontSize.xs, color: hubRole === 'host' ? '#000' : Theme.colors.text.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Host Actions</Text>
+                <Text style={{ 
+                    fontFamily: hubRole === 'host' ? 'Syne-Bold' : 'SpaceGrotesk-Bold', 
+                    fontSize: 11, 
+                    color: hubRole === 'host' ? '#fff' : '#000', 
+                    textTransform: 'uppercase', 
+                    letterSpacing: 1.5,
+                }}>HOST_MODE</Text>
             </TouchableOpacity>
             <TouchableOpacity 
                 onPress={() => handleRoleSwitch('seeker')} 
                 style={{ 
                     flex: 1, 
-                    paddingVertical: Theme.spacing[2.5] || 10, 
-                    borderRadius: Theme.radius.md, 
+                    paddingVertical: 14, 
+                    borderRadius: 0, 
                     alignItems: 'center', 
-                    backgroundColor: hubRole === 'seeker' ? Theme.colors.primary : 'transparent' 
+                    backgroundColor: hubRole === 'seeker' ? '#000' : '#fff',
+                    borderBottomWidth: hubRole === 'seeker' ? 4 : 0,
+                    borderBottomColor: '#FF5733',
                 }}
             >
-                <Text style={{ fontFamily: Theme.typography.fontFamily.spaceGroteskBold, fontSize: Theme.typography.fontSize.xs, color: hubRole === 'seeker' ? '#000' : Theme.colors.text.muted, textTransform: 'uppercase', letterSpacing: 1 }}>Seeker Actions</Text>
+                <Text style={{ 
+                    fontFamily: hubRole === 'seeker' ? 'Syne-Bold' : 'SpaceGrotesk-Bold', 
+                    fontSize: 11, 
+                    color: hubRole === 'seeker' ? '#fff' : '#000', 
+                    textTransform: 'uppercase', 
+                    letterSpacing: 1.5,
+                }}>SEEKER_MODE</Text>
             </TouchableOpacity>
         </View>
     );

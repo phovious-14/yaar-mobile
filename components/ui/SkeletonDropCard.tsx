@@ -1,6 +1,5 @@
-
 import React, { useEffect } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
     useAnimatedStyle,
     useSharedValue,
@@ -9,16 +8,14 @@ import Animated, {
     withTiming
 } from 'react-native-reanimated';
 
-const { width } = Dimensions.get('window');
-
 export function SkeletonDropCard() {
-    const opacity = useSharedValue(0.3);
+    const opacity = useSharedValue(0.4);
 
     useEffect(() => {
         opacity.value = withRepeat(
             withSequence(
-                withTiming(0.7, { duration: 1000 }),
-                withTiming(0.3, { duration: 1000 })
+                withTiming(0.8, { duration: 800 }),
+                withTiming(0.4, { duration: 800 })
             ),
             -1,
             true
@@ -64,17 +61,23 @@ export function SkeletonDropCard() {
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: '#0D0D0D',
-        borderRadius: 24,
+        backgroundColor: '#fff',
+        borderRadius: 0,
         overflow: 'hidden',
         marginBottom: 20,
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.08)',
+        borderWidth: 3,
+        borderColor: '#000',
+        shadowColor: '#000',
+        shadowOffset: { width: 6, height: 6 },
+        shadowOpacity: 1,
+        shadowRadius: 0,
     },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         padding: 16,
+        borderBottomWidth: 1,
+        borderBottomColor: '#eee',
     },
     row: {
         flexDirection: 'row',
@@ -84,23 +87,29 @@ const styles = StyleSheet.create({
     avatar: {
         width: 40,
         height: 40,
-        borderRadius: 12,
-        backgroundColor: 'rgba(255,255,255,0.1)',
+        borderRadius: 0,
+        backgroundColor: '#ddd',
+        borderWidth: 1,
+        borderColor: '#000',
     },
     text: {
-        backgroundColor: 'rgba(255,255,255,0.1)',
-        borderRadius: 4,
+        backgroundColor: '#eee',
+        borderRadius: 0,
     },
     badge: {
         width: 60,
         height: 24,
-        borderRadius: 8,
-        backgroundColor: 'rgba(255,255,255,0.1)',
+        borderRadius: 0,
+        backgroundColor: '#eee',
+        borderWidth: 1,
+        borderColor: '#000',
     },
     image: {
         width: '100%',
         height: 200,
-        backgroundColor: 'rgba(255,255,255,0.05)',
+        backgroundColor: '#f5f5f5',
+        borderBottomWidth: 1,
+        borderBottomColor: '#eee',
     },
     content: {
         padding: 16,
@@ -108,22 +117,24 @@ const styles = StyleSheet.create({
     title: {
         width: '80%',
         height: 20,
-        backgroundColor: 'rgba(255,255,255,0.1)',
+        backgroundColor: '#ddd',
         marginBottom: 10,
-        borderRadius: 4,
+        borderRadius: 0,
     },
     desc: {
         width: '100%',
         height: 12,
-        backgroundColor: 'rgba(255,255,255,0.08)',
+        backgroundColor: '#eee',
         marginBottom: 6,
-        borderRadius: 4,
+        borderRadius: 0,
     },
     tag: {
         width: 50,
         height: 20,
-        borderRadius: 6,
-        backgroundColor: 'rgba(255,255,255,0.08)',
+        borderRadius: 0,
+        backgroundColor: '#f0f0f0',
         marginRight: 6,
+        borderWidth: 1,
+        borderColor: '#ccc',
     }
 });

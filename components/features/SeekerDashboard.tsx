@@ -7,6 +7,7 @@ import { ActivityIndicator, Image, Linking, ScrollView, Text, TouchableOpacity, 
 import { useToast } from '../../components/providers/ToastProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { useMyApplications, useWithdrawApplication } from '../../hooks/use-applications';
+import { isInDateRange } from '../../lib/date-utils';
 import { Application } from '../../types';
 import { useAuth } from '../providers/AuthProvider';
 
@@ -20,40 +21,27 @@ export interface SeekerDashboardProps {
 
 // ─── Constants ─────────────────
 const STATUS_TABS: { id: StatusTab; label: string }[] = [
-    { id: 'all', label: 'All' },
-    { id: 'pending', label: 'Pending' },
-    { id: 'accepted', label: 'Active' },
-    { id: 'completed', label: 'Done' },
-    { id: 'rejected', label: 'Rejected' },
+    { id: 'all', label: 'ALL' },
+    { id: 'pending', label: 'PENDING' },
+    { id: 'accepted', label: 'ACTIVE' },
+    { id: 'completed', label: 'DONE' },
+    { id: 'rejected', label: 'VOID' },
 ];
 
 type StatusTab = 'all' | 'pending' | 'accepted' | 'completed' | 'rejected';
 
 // ─── Colors ─────────────────
 const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string; label: string }> = {
-    Work: { accent: '#C1FF72', bg: 'rgba(193,255,114,0.08)', border: 'rgba(193,255,114,0.2)', label: 'WORK' },
-    Instant: { accent: '#FBBF24', bg: 'rgba(251,191,36,0.08)', border: 'rgba(251,191,36,0.2)', label: 'INSTANT' },
-    Hire: { accent: '#A78BFA', bg: 'rgba(167,139,250,0.08)', border: 'rgba(167,139,250,0.2)', label: 'JOB' },
-    Dating: { accent: '#FB7185', bg: 'rgba(251,113,133,0.08)', border: 'rgba(251,113,133,0.2)', label: 'DATE' },
+    Work: { accent: '#000', bg: '#fff', border: '#000', label: 'WORK' },
+    Instant: { accent: '#FF5733', bg: '#fff', border: '#000', label: 'INSTANT' },
+    Hire: { accent: '#000', bg: '#fff', border: '#000', label: 'JOB' },
 };
 
 const STATUS_STYLE: Record<Application['status'], { color: string; bg: string; icon: any; label: string }> = {
-    pending: { color: '#FBBF24', bg: 'rgba(251,191,36,0.1)', icon: Clock, label: 'Pending' },
-    accepted: { color: '#22c55e', bg: 'rgba(34,197,94,0.1)', icon: CheckCircle, label: 'Accepted' },
-    rejected: { color: '#ef4444', bg: 'rgba(239,68,68,0.1)', icon: X, label: 'Rejected' },
+    pending: { color: '#000', bg: '#fff', icon: Clock, label: 'PENDING' },
+    accepted: { color: '#000', bg: '#FF5733', icon: CheckCircle, label: 'ACCEPTED' },
+    rejected: { color: '#FF5733', bg: '#fff', icon: X, label: 'REJECTED' },
 };
-
-// ─── Date Helpers ─────────────────
-function isInDateRange(dateStr: string | undefined, range: string): boolean {
-    if (!dateStr || range === 'all') return true;
-    const d = new Date(dateStr);
-    const now = new Date();
-    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (range === 'today') return d >= startOfDay;
-    if (range === 'week') { const w = new Date(startOfDay); w.setDate(w.getDate() - 7); return d >= w; }
-    if (range === 'month') { const m = new Date(startOfDay); m.setMonth(m.getMonth() - 1); return d >= m; }
-    return true;
-}
 
 // ─── Application Card ─────────────────
 function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
@@ -73,28 +61,30 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
 
     return (
         <View style={{
-            backgroundColor: '#0D0D0D', borderRadius: 16,
-            borderWidth: 1, borderColor: status === 'accepted' ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.06)',
-            marginBottom: 12, overflow: 'hidden',
+            backgroundColor: '#fff', borderRadius: 0,
+            borderWidth: 2, borderColor: '#000',
+            marginBottom: 16, overflow: 'hidden'
         }}>
-            <View style={{ height: 2, backgroundColor: colors.accent, opacity: status === 'accepted' ? 0.6 : 0.2 }} />
-            <View style={{ padding: 14 }}>
+... (rest of block)
+            <View style={{ height: 4, backgroundColor: status === 'accepted' ? '#FF5733' : colors.accent }} />
+            <View style={{ padding: 16 }}>
                 {/* Header */}
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                     <View style={{ flex: 1, marginRight: 10 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                             <View style={{
-                                paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4,
-                                backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+                                paddingHorizontal: 6, paddingVertical: 2, borderRadius: 0,
+                                backgroundColor: colors.accent === '#000' ? '#000' : '#FF5733', borderWidth: 1, borderColor: '#000',
                             }}>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 8, letterSpacing: 1 }}>{colors.label}</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent === '#000' ? '#fff' : '#000', fontSize: 8, letterSpacing: 1 }}>{colors.label}</Text>
                             </View>
                             <View style={{
                                 flexDirection: 'row', alignItems: 'center', gap: 3,
-                                paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4, backgroundColor: stCfg.bg,
+                                paddingHorizontal: 6, paddingVertical: 2, borderRadius: 0, backgroundColor: stCfg.bg,
+                                borderWidth: 1, borderColor: '#000'
                             }}>
-                                <StIcon size={8} color={stCfg.color} />
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: stCfg.color, fontSize: 8, letterSpacing: 0.5, textTransform: 'uppercase' }}>
+                                <StIcon size={8} color="#000" />
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 8, letterSpacing: 0.5, textTransform: 'uppercase' }}>
                                     {stCfg.label}
                                 </Text>
                             </View>
@@ -102,47 +92,49 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
                         {status === 'accepted' && (
                             <View style={{
                                 flexDirection: 'row', alignItems: 'center', gap: 3,
-                                paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4,
-                                backgroundColor: drop.paid ? 'rgba(34,197,94,0.1)' : 'rgba(251,191,36,0.1)',
+                                paddingHorizontal: 6, paddingVertical: 2, borderRadius: 0,
+                                backgroundColor: drop.paid ? '#FF5733' : '#fff',
+                                borderWidth: 1, borderColor: '#000', marginBottom: 4
                             }}>
-                                <CreditCard size={8} color={drop.paid ? '#22c55e' : '#FBBF24'} />
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: drop.paid ? '#22c55e' : '#FBBF24', fontSize: 8, letterSpacing: 0.5 }}>
-                                    {drop.paid ? 'PAID' : 'UNPAID'}
+                                <CreditCard size={8} color="#000" />
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 8, letterSpacing: 0.5 }}>
+                                    {drop.paid ? 'PAID' : 'COLLECTING'}
                                 </Text>
                             </View>
                         )}
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 15 }} numberOfLines={1}>{drop.title}</Text>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 16, textTransform: 'uppercase' }} numberOfLines={1}>{drop.title}</Text>
                         {createdAt && (
-                            <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(255,255,255,0.2)', fontSize: 10, marginTop: 2 }}>
-                                Applied {createdAt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, marginTop: 4, textTransform: 'uppercase' }}>
+                                APPLIED: {createdAt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                             </Text>
                         )}
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: colors.accent, fontSize: 22 }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#bbb', fontSize: 10, marginTop: 4 }}>
-                            Fee waived (~₹{(drop.bounty * 0.2)?.toLocaleString('en-IN')})
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 24, fontStyle: 'italic' }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 9, marginTop: 4, textTransform: 'uppercase' }}>
+                            ZERO_FEE_TRANSAC ★
                         </Text>
                     </View>
                 </View>
 
                 {/* Host Info */}
                 <View style={{
-                    flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 10,
-                    backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 10, marginBottom: 10,
+                    flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12,
+                    backgroundColor: '#f5f5f5', borderRadius: 0, marginBottom: 16,
+                    borderWidth: 1, borderColor: '#000'
                 }}>
                     <Image
                         source={{ uri: drop.host?.avatar_url || 'https://api.dicebear.com/7.x/avataaars/png?seed=Host' }}
-                        style={{ width: 28, height: 28, borderRadius: 8, marginRight: 8 }}
+                        style={{ width: 32, height: 32, borderRadius: 0, marginRight: 10, borderWidth: 1, borderColor: '#000' }}
                     />
                     <View style={{ flex: 1 }}>
-                        <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 12 }}>
-                            {drop.host?.name || 'Anonymous Host'}
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase' }}>
+                            {drop.host?.name || 'ANON_USER'}
                         </Text>
                     </View>
                     {drop.location_name && (
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.15)', fontSize: 9 }} numberOfLines={1}>
-                            📍 {drop.location_name}
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 9, textTransform: 'uppercase' }} numberOfLines={1}>
+                             GRID: {drop.location_name}
                         </Text>
                     )}
                 </View>
@@ -150,15 +142,15 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
                 {/* Accepted message */}
                 {status === 'accepted' && (
                     <View style={{
-                        backgroundColor: 'rgba(34,197,94,0.06)', borderRadius: 10, padding: 10, marginBottom: 10,
-                        borderWidth: 1, borderColor: 'rgba(34,197,94,0.12)',
+                        backgroundColor: '#FF5733', borderRadius: 0, padding: 12, marginBottom: 16,
+                        borderWidth: 2, borderColor: '#000',
                     }}>
-                        <Text style={{ fontFamily: 'Outfit-Medium', color: '#22c55e', fontSize: 11, marginBottom: 4 }}>
-                            ✅  You've been accepted!
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11, marginBottom: 4, textTransform: 'uppercase' }}>
+                            System: MISSION_ACCEPTED_JOIN_COMMS
                         </Text>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                            <Phone size={10} color="rgba(34,197,94,0.5)" />
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(34,197,94,0.6)', fontSize: 10 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                            <Phone size={12} color="#000" />
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 12, fontStyle: 'italic' }}>
                                 {hostPhone}
                             </Text>
                         </View>
@@ -166,18 +158,18 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
                 )}
 
                 {/* Actions */}
-                <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flexDirection: 'row', gap: 10 }}>
                     {status === 'accepted' && hostPhone !== 'No Phone' && (
                         <TouchableOpacity
                             onPress={() => Linking.openURL(`tel:${hostPhone}`)}
                             style={{
-                                flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                                paddingVertical: 8, borderRadius: 10,
-                                backgroundColor: 'rgba(34,197,94,0.08)', borderWidth: 1, borderColor: 'rgba(34,197,94,0.15)',
+                                flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+                                paddingVertical: 12, borderRadius: 0,
+                                backgroundColor: '#FF5733', borderWidth: 2, borderColor: '#000'
                             }}
                         >
-                            <Phone size={12} color="#22c55e" />
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#22c55e', fontSize: 10, letterSpacing: 0.5 }}>CALL</Text>
+                            <Phone size={14} color="#000" />
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' }}>COMM_LINK</Text>
                         </TouchableOpacity>
                     )}
                     {status === 'pending' && (
@@ -185,18 +177,18 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
                             onPress={onWithdraw}
                             disabled={isWithdrawing}
                             style={{
-                                flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                                paddingVertical: 8, borderRadius: 10,
-                                backgroundColor: 'rgba(239, 68, 68, 0.08)', borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.15)',
+                                flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+                                paddingVertical: 12, borderRadius: 0,
+                                backgroundColor: '#fff', borderWidth: 2, borderColor: '#000',
                                 opacity: isWithdrawing ? 0.7 : 1,
                             }}
                         >
                             {isWithdrawing ? (
-                                <ActivityIndicator size="small" color="#ef4444" />
+                                <ActivityIndicator size="small" color="#000" />
                             ) : (
                                 <>
-                                    <X size={12} color="#ef4444" />
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ef4444', fontSize: 10, letterSpacing: 0.5 }}>WITHDRAW</Text>
+                                    <X size={14} color="#000" />
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' }}>ABORT</Text>
                                 </>
                             )}
                         </TouchableOpacity>
@@ -204,27 +196,18 @@ function ApplicationCard({ application, onWithdraw, isWithdrawing }: {
                     <TouchableOpacity
                         onPress={() => router.push(`/drop/${drop.id}` as any)}
                         style={{
-                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                            paddingVertical: 8, borderRadius: 10,
-                            backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+                            paddingVertical: 12, borderRadius: 0,
+                            backgroundColor: '#000', borderWidth: 2, borderColor: '#000'
                         }}
                     >
-                        <Eye size={12} color="#ddd" />
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ddd', fontSize: 10, letterSpacing: 0.5 }}>VIEW</Text>
+                        <Eye size={16} color="#fff" />
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' }}>INTEL</Text>
                     </TouchableOpacity>
                 </View>
             </View>
         </View>
     );
-}
-
-// ─── Props ─────────────────
-export interface SeekerDashboardProps {
-    searchQuery: string;
-    typeFilter: string;
-    dateRange: string;
-    paidFilter: 'all' | 'paid' | 'unpaid';
-    onStatsUpdate?: (stats: { applied: number; earned: number; pending: number }) => void;
 }
 
 // ─── Main Component ─────────────────
@@ -238,7 +221,6 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
     const { data: applications = [], isLoading: loading } = useMyApplications(user?.id);
     const withdrawMutation = useWithdrawApplication();
 
-    // Modal state
     const [modalConfig, setModalConfig] = useState<{
         visible: boolean;
         title: string;
@@ -256,31 +238,6 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
     const showModal = (config: Omit<typeof modalConfig, 'visible'>) => setModalConfig({ ...config, visible: true });
     const closeModal = () => setModalConfig(prev => ({ ...prev, visible: false }));
 
-    // No manual fetchApps needed, handled by useQuery
-
-    const handleWithdraw = (app: Application) => {
-        showModal({
-            title: 'Withdraw Application',
-            message: `Are you sure you want to withdraw your application for "${app.drop?.title}"?`,
-            type: 'question',
-            confirmLabel: 'WITHDRAW',
-            onConfirm: async () => {
-                try {
-                    await withdrawMutation.mutateAsync(app.id);
-                    closeModal();
-                    showToast({ message: 'Successfully withdrawn application.', type: 'success' });
-                } catch (e: any) {
-                    closeModal();
-                    showToast({ message: e.message || 'Failed to withdraw', type: 'error' });
-                }
-            }
-        });
-    };
-
-    // No manual initial fetch needed
-
-    // ... (rest of filtering and counts logic)
-    // Compute stats and report to parent
     useEffect(() => {
         if (!onStatsUpdate || !applications.length) return;
         const acceptedOrCompleted = applications.filter((x: Application) => x.status === 'accepted');
@@ -292,7 +249,6 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
         });
     }, [applications, onStatsUpdate]);
 
-    // Apply parent filters
     const q = searchQuery.trim().toLowerCase();
     const parentFiltered = applications.filter(({ drop }: Application) => {
         if (!drop) return false;
@@ -307,19 +263,12 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
         return true;
     });
 
-    // Apply status tab
     const filtered = parentFiltered.filter((app: Application) => {
         if (activeTab === 'all') return true;
         if (activeTab === 'pending') return app.status === 'pending';
         if (activeTab === 'rejected') return app.status === 'rejected';
-
-        // Split accepted into active vs completed
-        if (activeTab === 'accepted') {
-            return app.status === 'accepted' && app.drop?.status !== 'completed';
-        }
-        if (activeTab === 'completed') {
-            return app.status === 'accepted' && app.drop?.status === 'completed';
-        }
+        if (activeTab === 'accepted') return app.status === 'accepted' && app.drop?.status !== 'completed';
+        if (activeTab === 'completed') return app.status === 'accepted' && app.drop?.status === 'completed';
         return false;
     });
 
@@ -334,8 +283,8 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
     return (
         <View>
             {/* Status tabs */}
-            <View style={{ flexDirection: 'row', gap: 6, marginBottom: 14 }}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+            <View style={{ marginBottom: 20 }}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                     {STATUS_TABS.map(tab => {
                         const isActive = activeTab === tab.id;
                         return (
@@ -346,24 +295,25 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
                                     setActiveTab(tab.id);
                                 }}
                                 style={{
-                                    flexDirection: 'row', alignItems: 'center', gap: 4,
-                                    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10,
-                                    backgroundColor: isActive ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.03)',
-                                    borderWidth: 1,
-                                    borderColor: isActive ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.06)',
+                                    flexDirection: 'row', alignItems: 'center', gap: 6,
+                                    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 0,
+                                    backgroundColor: isActive ? '#000' : '#fff',
+                                    borderWidth: 2,
+                                    borderColor: '#000',
                                 }}
                             >
                                 <Text style={{
                                     fontFamily: 'SpaceGrotesk-Bold', fontSize: 10,
-                                    color: isActive ? '#fff' : '#bbb',
-                                    textTransform: 'uppercase', letterSpacing: 0.5,
+                                    color: isActive ? '#fff' : '#000',
+                                    textTransform: 'uppercase', letterSpacing: 1,
                                 }}>{tab.label}</Text>
                                 <View style={{
-                                    minWidth: 14, height: 14, borderRadius: 7,
-                                    backgroundColor: isActive ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.05)',
-                                    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3,
+                                    minWidth: 18, height: 18, borderRadius: 0,
+                                    backgroundColor: isActive ? '#FF5733' : '#eee',
+                                    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,
+                                    borderWidth: 1, borderColor: '#000'
                                 }}>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 8, color: isActive ? '#fff' : '#aaa' }}>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 9, color: '#000' }}>
                                         {tabCounts[tab.id]}
                                     </Text>
                                 </View>
@@ -374,17 +324,17 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
             </View>
 
             {loading ? (
-                <View style={{ paddingVertical: 40, alignItems: 'center' }}>
-                    <ActivityIndicator size="small" color="#C1FF72" />
+                <View style={{ paddingVertical: 60, alignItems: 'center' }}>
+                    <ActivityIndicator size="small" color="#FF5733" />
                 </View>
             ) : filtered.length === 0 ? (
                 <View style={{
-                    paddingVertical: 32, alignItems: 'center',
-                    backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 14,
-                    borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
+                    paddingVertical: 48, alignItems: 'center',
+                    backgroundColor: '#fff', borderRadius: 0,
+                    borderBottomWidth: 1, borderColor: '#eee'
                 }}>
-                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#444', fontSize: 13 }}>
-                        {q ? 'No matching applications' : 'No applications found'}
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#aaa', fontSize: 12, textTransform: 'uppercase' }}>
+                        {q ? 'NO_MATCHING_DATA' : `NO_${activeTab.toUpperCase()}_MISSIONS`}
                     </Text>
                 </View>
             ) : (
@@ -393,7 +343,24 @@ export function SeekerDashboard({ searchQuery, typeFilter, dateRange, paidFilter
                         key={app.id}
                         application={app}
                         isWithdrawing={withdrawMutation.isPending && withdrawMutation.variables === app.id}
-                        onWithdraw={() => handleWithdraw(app)}
+                        onWithdraw={() => {
+                            showModal({
+                                title: 'ABORT_MISSION',
+                                message: `CONFIRM ABORT FOR "${app.drop?.title.toUpperCase()}". THIS ACTION IS IRREVERSIBLE.`,
+                                type: 'question',
+                                confirmLabel: 'ABORT',
+                                onConfirm: async () => {
+                                    try {
+                                        await withdrawMutation.mutateAsync(app.id);
+                                        closeModal();
+                                        showToast({ message: 'MISSION_ABORTED', type: 'success' });
+                                    } catch (e: any) {
+                                        closeModal();
+                                        showToast({ message: 'ABORT_FAILED', type: 'error' });
+                                    }
+                                }
+                            });
+                        }}
                     />
                 ))
             )}

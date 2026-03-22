@@ -1,33 +1,22 @@
 import * as React from "react";
 import { View, Text, ViewProps } from "react-native";
 import { styled } from "nativewind";
-import { BlurView } from 'expo-blur';
 import { cn } from "../../lib/utils";
 
 const StyledView = styled(View);
 const StyledText = styled(Text);
-const StyledBlurView = styled(BlurView);
 
 const Card = React.forwardRef<View, ViewProps>(
     ({ className, children, ...props }, ref) => (
         <StyledView
             ref={ref}
             className={cn(
-                "rounded-[2rem] overflow-hidden border border-white/10 bg-black/20",
+                "rounded-none overflow-hidden border-2 border-black bg-white shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]",
                 className
             )}
-            style={{
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 20 },
-                shadowOpacity: 0.5,
-                shadowRadius: 40,
-                elevation: 10,
-            }}
             {...props}
         >
-            <StyledBlurView intensity={20} tint="dark" className="flex-1 p-0">
-                {children}
-            </StyledBlurView>
+            {children}
         </StyledView>
     )
 );
@@ -37,7 +26,7 @@ const CardHeader = React.forwardRef<View, ViewProps>(
     ({ className, ...props }, ref) => (
         <StyledView
             ref={ref}
-            className={cn("flex flex-col space-y-1.5 p-6", className)}
+            className={cn("flex flex-col space-y-1.5 p-6 border-b border-black/10", className)}
             {...props}
         />
     )
@@ -49,7 +38,7 @@ const CardTitle = React.forwardRef<Text, React.ComponentProps<typeof Text>>(
         <StyledText
             ref={ref}
             className={cn(
-                "text-2xl font-semibold leading-none tracking-tight text-foreground",
+                "text-2xl font-black uppercase italic leading-none tracking-tighter text-black font-display",
                 className
             )}
             {...props}
@@ -60,7 +49,7 @@ CardTitle.displayName = "CardTitle";
 
 const CardContent = React.forwardRef<View, ViewProps>(
     ({ className, ...props }, ref) => (
-        <StyledView ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+        <StyledView ref={ref} className={cn("p-6", className)} {...props} />
     )
 );
 CardContent.displayName = "CardContent";
