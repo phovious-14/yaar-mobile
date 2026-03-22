@@ -38,7 +38,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     id: user.id,
                     name: user.user_metadata.full_name || user.email?.split('@')[0] || 'User',
                     avatar_url: user.user_metadata.avatar_url,
-                    aura: 100,
                     is_marquee: false,
                 });
             }

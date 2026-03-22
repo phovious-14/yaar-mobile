@@ -86,7 +86,7 @@ export function ProfessionalTabBar({ state, descriptors, navigation }: BottomTab
                         }
                     };
 
-                    const color = isFocused ? '#FF5733' : '#666';
+                    const color = isFocused ? '#FF5733' : '#bbb';
 
                     return (
                         <TouchableOpacity

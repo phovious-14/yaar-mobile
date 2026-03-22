@@ -2,7 +2,6 @@ export interface Profile {
     id: string;
     name: string;
     avatar_url?: string;
-    aura?: number;
     reputation?: number;
     mobile?: string;
     upi_id?: string;
@@ -82,7 +81,6 @@ export interface Referral {
     id: string;
     referrer_id: string;
     referred_id: string;
-    aura_earned: number;
     status: 'active' | 'rewarded';
     created_at: string;
     updated_at: string;

@@ -65,7 +65,7 @@ export default function SupportScreen() {
                 </View>
 
                 <ScrollView contentContainerStyle={{ padding: 20 }}>
-                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', marginBottom: 24 }}>
+                    <Text style={{ fontFamily: 'Outfit-Regular', color: '#ddd', marginBottom: 24 }}>
                         Have a question or found a bug? Let us know how we can help.
                     </Text>
 
@@ -80,7 +80,7 @@ export default function SupportScreen() {
                             <Mail size={20} color="#C1FF72" />
                             <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 15 }}>Email Support</Text>
                         </View>
-                        <ChevronRight size={20} color="#666" />
+                        <ChevronRight size={20} color="#bbb" />
                     </TouchableOpacity>
 
                     <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.06)', marginVertical: 20 }} />
@@ -90,7 +90,7 @@ export default function SupportScreen() {
                         value={message}
                         onChangeText={setMessage}
                         placeholder="Describe your issue..."
-                        placeholderTextColor="#555"
+                        placeholderTextColor="#aaa"
                         multiline
                         style={{
                             backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 14, padding: 16,

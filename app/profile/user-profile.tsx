@@ -35,7 +35,7 @@ export default function UserProfileScreen() {
         return (
             <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
                 <StatusBar style="light" />
-                <Text style={{ fontFamily: 'Outfit-Regular', color: '#888', fontSize: 16 }}>Profile not found</Text>
+                <Text style={{ fontFamily: 'Outfit-Regular', color: '#ddd', fontSize: 16 }}>Profile not found</Text>
                 <TouchableOpacity onPress={() => router.back()} style={{ marginTop: 16 }}>
                     <Text style={{ fontFamily: 'Outfit-Medium', color: '#C1FF72', fontSize: 14 }}>Go Back</Text>
                 </TouchableOpacity>
@@ -50,8 +50,7 @@ export default function UserProfileScreen() {
         try {
             const appUrl = Linking.createURL(`profile/user-profile?id=${effectiveId}`);
             const webUrl = `https://yaar.buzz/profile/${effectiveId}`;
-            const auraText = profile.aura != null ? ` • ⚡ ${profile.aura} Aura` : '';
-            const shareTitle = `${profile.name} on Yaar${auraText}`;
+            const shareTitle = `${profile.name} on Yaar`;
             const message = Platform.select({
                 ios: `${shareTitle}\n\nView Profile: ${webUrl}\nApp Link: ${appUrl}`,
                 android: `${shareTitle}\n\nCheck out this profile on Yaar!\n\n${webUrl}\nApp Link: ${appUrl}\n\nJoin the local gig economy on Yaar! 🚀`,
@@ -72,10 +71,10 @@ export default function UserProfileScreen() {
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 }}>
                         <TouchableOpacity onPress={() => router.back()} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                             <ArrowLeft size={20} color="#fff" />
-                            <Text style={{ fontFamily: 'Outfit-Medium', color: '#888', fontSize: 13 }}>Back</Text>
+                            <Text style={{ fontFamily: 'Outfit-Medium', color: '#ddd', fontSize: 13 }}>Back</Text>
                         </TouchableOpacity>
                         <TouchableOpacity onPress={handleShare} style={{ padding: 8 }}>
-                            <Share2 size={18} color="#888" />
+                            <Share2 size={18} color="#ddd" />
                         </TouchableOpacity>
                     </View>
 
@@ -97,11 +96,10 @@ export default function UserProfileScreen() {
                                         <Gift size={20} color="#000" />
                                     </View>
                                     <View>
-                                        <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 14 }}>Invite & Earn Aura</Text>
-                                        <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(193,255,114,0.7)', fontSize: 11 }}>Invite friends to get Reputation & Aura</Text>
+                                        <Text style={{ fontFamily: 'Outfit-Bold', color: '#fff', fontSize: 14 }}>Invite Friends</Text>
+                                        <Text style={{ fontFamily: 'Outfit-Regular', color: 'rgba(193,255,114,0.7)', fontSize: 11 }}>Invite friends to the platform</Text>
                                     </View>
                                 </View>
-                                <Sparkles size={16} color="#C1FF72" />
                             </LinearGradient>
                         </TouchableOpacity>
                     )}
@@ -122,15 +120,8 @@ export default function UserProfileScreen() {
                         </View>
                         <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 24, textAlign: 'center' }}>{profile.name}</Text>
 
-                        {/* Aura + Reputation inline */}
+                        {/* Reputation inline */}
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 10 }}>
-                            {profile.aura != null && (
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                                    <Sparkles size={14} color="#FBBF24" />
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FBBF24', fontSize: 14 }}>{profile.aura}</Text>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: 'rgba(255,255,255,0.3)', fontSize: 11 }}>Aura</Text>
-                                </View>
-                            )}
                             {avgRating && avgRating.count > 0 ? (
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                                     <Star size={14} color="#FBBF24" fill="#FBBF24" />
@@ -167,7 +158,7 @@ export default function UserProfileScreen() {
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 22 }}>
                                 {dropStats?.totalPosted ?? '—'}
                             </Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 2 }}>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#bbb', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 2 }}>
                                 Drops Posted
                             </Text>
                         </View>
@@ -179,7 +170,7 @@ export default function UserProfileScreen() {
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 22 }}>
                                 {dropStats?.totalCompleted ?? '—'}
                             </Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#666', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 2 }}>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#bbb', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 2 }}>
                                 Completed
                             </Text>
                         </View>
@@ -196,7 +187,7 @@ export default function UserProfileScreen() {
                             }}>
                                 <Shield size={18} color="rgba(255,255,255,0.3)" />
                                 <View>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1 }}>Gender</Text>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#bbb', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1 }}>Gender</Text>
                                     <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 14, marginTop: 2, textTransform: 'capitalize' }}>{profile.gender}</Text>
                                 </View>
                             </View>
@@ -208,7 +199,7 @@ export default function UserProfileScreen() {
                                 backgroundColor: '#0D0D0D', borderRadius: 14, padding: 16,
                                 borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
                             }}>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Available For</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#bbb', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Available For</Text>
                                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                                     {profile.available_for.map(tag => (
                                         <View key={tag} style={{
@@ -231,7 +222,7 @@ export default function UserProfileScreen() {
                             }}>
                                 <Calendar size={18} color="rgba(255,255,255,0.3)" />
                                 <View>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1 }}>Member Since</Text>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#bbb', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1 }}>Member Since</Text>
                                     <Text style={{ fontFamily: 'Outfit-Medium', color: '#fff', fontSize: 14, marginTop: 2 }}>{joinDate}</Text>
                                 </View>
                             </View>
@@ -256,10 +247,10 @@ export default function UserProfileScreen() {
                                                         backgroundColor: 'rgba(255,255,255,0.05)',
                                                         alignItems: 'center', justifyContent: 'center'
                                                     }}>
-                                                        <User size={16} color="#666" />
+                                                        <User size={16} color="#bbb" />
                                                     </View>
                                                     <View>
-                                                        <Text style={{ fontFamily: 'Outfit-Bold', color: '#888', fontSize: 13 }}>
+                                                        <Text style={{ fontFamily: 'Outfit-Bold', color: '#ddd', fontSize: 13 }}>
                                                             Anonymous
                                                         </Text>
                                                         <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#444', fontSize: 10 }}>

@@ -52,7 +52,7 @@ export function EarningsChart({ data, period, onPeriodChange }: EarningsChartPro
                         >
                             <Text style={{
                                 fontFamily: 'SpaceGrotesk-Bold',
-                                color: period === p ? '#22c55e' : '#666',
+                                color: period === p ? '#22c55e' : '#bbb',
                                 fontSize: 10, textTransform: 'uppercase'
                             }}>
                                 {p === 'week' ? '7 Days' : '30 Days'}
@@ -111,7 +111,7 @@ export function EarningsChart({ data, period, onPeriodChange }: EarningsChartPro
                                         x={x + barWidth / 2}
                                         y={chartHeight + 20}
                                         fontSize="10"
-                                        fill="#666"
+                                        fill="#bbb"
                                         textAnchor="middle"
                                         fontFamily="SpaceGrotesk-Regular"
                                     >

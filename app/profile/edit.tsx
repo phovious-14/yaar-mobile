@@ -171,10 +171,10 @@ export default function EditProfileScreen() {
                     alignItems: 'center', justifyContent: 'center', marginBottom: 20,
                     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
                 }}>
-                    <User size={28} color="#666" />
+                    <User size={28} color="#bbb" />
                 </View>
                 <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 22, textAlign: 'center', marginBottom: 6 }}>Edit Profile</Text>
-                <Text style={{ fontFamily: 'Outfit-Regular', color: '#555', fontSize: 13, textAlign: 'center', marginBottom: 28, maxWidth: 260 }}>
+                <Text style={{ fontFamily: 'Outfit-Regular', color: '#aaa', fontSize: 13, textAlign: 'center', marginBottom: 28, maxWidth: 260 }}>
                     Sign in to manage your public profile and identity.
                 </Text>
                 <TouchableOpacity
@@ -316,7 +316,7 @@ export default function EditProfileScreen() {
                                                 <Text style={{
                                                     fontFamily: 'SpaceGrotesk-Bold',
                                                     fontSize: 13,
-                                                    color: selected ? '#C1FF72' : '#666'
+                                                    color: selected ? '#C1FF72' : '#bbb'
                                                 }}>{g}</Text>
                                             </TouchableOpacity>
                                         );
@@ -364,7 +364,7 @@ export default function EditProfileScreen() {
                                         borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10,
                                         marginBottom: 10
                                     }}>
-                                        <Search size={14} color="#555" style={{ marginRight: 8 }} />
+                                        <Search size={14} color="#aaa" style={{ marginRight: 8 }} />
                                         <TextInput
                                             placeholder={availableFor.length === 0 ? "Search skills (e.g. Plumbing)..." : "Add more skills..."}
                                             placeholderTextColor="#444"
@@ -391,7 +391,7 @@ export default function EditProfileScreen() {
                                     >
                                         {filteredTags.length === 0 ? (
                                             <Text style={{
-                                                fontFamily: 'Outfit-Regular', color: '#666', fontSize: 12,
+                                                fontFamily: 'Outfit-Regular', color: '#bbb', fontSize: 12,
                                                 padding: 12, textAlign: 'center'
                                             }}>
                                                 No skills found for "{tagSearch}"
@@ -413,7 +413,7 @@ export default function EditProfileScreen() {
                                                         fontSize: 13,
                                                         color: '#ddd',
                                                     }}>{tag}</Text>
-                                                    <Plus size={14} color="#666" />
+                                                    <Plus size={14} color="#bbb" />
                                                 </TouchableOpacity>
                                             ))
                                         )}
@@ -466,7 +466,7 @@ export default function EditProfileScreen() {
 
 const labelStyle = {
     fontFamily: 'SpaceGrotesk-Bold',
-    color: '#666',
+    color: '#bbb',
     fontSize: 11,
     textTransform: 'uppercase' as const,
     letterSpacing: 1,

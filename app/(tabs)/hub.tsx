@@ -80,10 +80,10 @@ export default function HubScreen() {
                     alignItems: 'center', justifyContent: 'center', marginBottom: 20,
                     borderWidth: 1, borderColor: Theme.colors.border.default,
                 }}>
-                    <Wallet size={28} color="#666" />
+                    <Wallet size={28} color="#bbb" />
                 </View>
                 <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 22, textAlign: 'center', marginBottom: 6 }}>My Hub</Text>
-                <Text style={{ fontFamily: 'Outfit-Regular', color: '#555', fontSize: 13, textAlign: 'center', marginBottom: 28, maxWidth: 260 }}>
+                <Text style={{ fontFamily: 'Outfit-Regular', color: '#aaa', fontSize: 13, textAlign: 'center', marginBottom: 28, maxWidth: 260 }}>
                     Track your earnings, manage reputation, and view your mission history.
                 </Text>
                 <TouchableOpacity

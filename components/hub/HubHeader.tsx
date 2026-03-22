@@ -21,7 +21,7 @@ export function HubHeader() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[2], flex: 1, marginRight: Theme.spacing[2] }}>
                     <Image
                         source={{ uri: user.user_metadata?.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${user.email || user.id}` }}
-                        style={{ width: 44, height: 44, borderRadius: Theme.radius.md, borderWidth: 1, borderColor: Theme.colors.border.default }}
+                        style={{ width: 44, height: 44, borderRadius: Theme.radius.full, borderWidth: 1, borderColor: Theme.colors.border.default }}
                     />
                     <View style={{ flex: 1 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Theme.spacing[1] }}>
@@ -33,13 +33,13 @@ export function HubHeader() {
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                     <TouchableOpacity onPress={() => router.push('/profile/edit')} style={{ padding: 10, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, borderWidth: 1, borderColor: Theme.colors.border.subtle }}>
-                        <Edit3 size={18} color="#888" />
+                        <Edit3 size={18} color="#ddd" />
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => router.push('/support')} style={{ padding: 10, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, borderWidth: 1, borderColor: Theme.colors.border.subtle }}>
-                        <HelpCircle size={18} color="#888" />
+                        <HelpCircle size={18} color="#ddd" />
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => signOut()} style={{ padding: 10, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, borderWidth: 1, borderColor: Theme.colors.border.subtle }}>
-                        <LogOut size={18} color="#888" />
+                        <LogOut size={18} color="#ddd" />
                     </TouchableOpacity>
                 </View>
             </View>
