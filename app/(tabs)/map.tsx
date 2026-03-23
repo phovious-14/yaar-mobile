@@ -181,7 +181,7 @@ export default function MapScreen() {
                                         <Text
                                             style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase' }}
                                         >
-                                            OPEN_NODE →
+                                            OPEN →
                                         </Text>
                                     </TouchableOpacity>
                                 </View>

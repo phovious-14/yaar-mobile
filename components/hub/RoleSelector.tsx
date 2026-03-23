@@ -20,9 +20,6 @@ export function RoleSelector({ hubRole, onRoleChange }: RoleSelectorProps) {
             flexDirection: 'row', 
             backgroundColor: '#fff', 
             borderRadius: 0, 
-            padding: 2, 
-            borderWidth: 1, 
-            borderColor: '#000',
             marginBottom: 20
         }}>
             <TouchableOpacity 

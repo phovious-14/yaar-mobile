@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, Calendar, CheckCircle2, Gift, Layers, Share2, Shield, Star, User, Zap } from 'lucide-react-native';
+import { ArrowLeft, Calendar, Gift, Share2, Shield, Star, Zap } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, Platform, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -35,7 +35,7 @@ export default function UserProfileScreen() {
                 <StatusBar style="dark" />
                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 16, textTransform: 'uppercase' }}>PROFILE_NOT_FOUND</Text>
                 <TouchableOpacity onPress={() => router.back()} style={{ marginTop: 24, padding: 12, borderWidth: 1, borderColor: '#000' }}>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12 }}>RETRY_NODE</Text>
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12 }}>RETRY</Text>
                 </TouchableOpacity>
             </View>
         );
@@ -80,7 +80,7 @@ export default function UserProfileScreen() {
                     {user?.id === effectiveId && (
                         <TouchableOpacity
                             onPress={() => router.push('/referrals' as any)}
-                            style={{ 
+                            style={{
                                 marginHorizontal: 20, marginBottom: 24, padding: 20,
                                 backgroundColor: '#FF5733', borderRadius: 0, borderWidth: 1, borderColor: '#000',
                                 flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'
@@ -92,7 +92,7 @@ export default function UserProfileScreen() {
                                 </View>
                                 <View>
                                     <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 18, textTransform: 'uppercase' }}>INVITE_NETWORK</Text>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 10 }}>EARN_REPUTATION_NODES</Text>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 10 }}>EARN_REPUTATIONS</Text>
                                 </View>
                             </View>
                             <Zap size={20} color="#000" />
@@ -106,7 +106,7 @@ export default function UserProfileScreen() {
                             backgroundColor: '#fff', borderWidth: 1, borderColor: '#000',
                             alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: 16,
                         }}>
-                             <Image
+                            <Image
                                 source={{ uri: avatar }}
                                 style={{ width: 92, height: 92, borderRadius: 0 }}
                                 contentFit="cover"

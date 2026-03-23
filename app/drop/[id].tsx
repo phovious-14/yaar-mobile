@@ -1,10 +1,9 @@
 import { Image } from 'expo-image';
-import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, CheckCircle, Clock, CreditCard, Edit3, MapPin, Share2, Star, User, X } from 'lucide-react-native';
+import { ArrowLeft, CheckCircle, Clock, CreditCard, Edit3, MapPin, Share2, Star, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, Modal, Platform, Linking as RNLinking, ScrollView, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Modal, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreateDrop } from '../../components/features/CreateDrop';
 import { ReportModal } from '../../components/features/ReportModal';
@@ -18,9 +17,7 @@ import { useConfirmExchangeStats, useDrop, useUpdateDropPaid, useUpdateDropStatu
 import { useIncrementReputation, useProfile } from '../../hooks/use-profile';
 import { useDropRatings, useHasRated, useSubmitRating } from '../../hooks/use-ratings';
 import { formatScheduled } from '../../lib/date-utils';
-import Theme from '../../constants/Theme';
 import { Application } from '../../types';
-import { supabase } from '../../lib/supabase';
 
 const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string; label: string }> = {
     Work: { accent: '#000', bg: '#fff', border: '#000', label: 'WORK' },
@@ -212,7 +209,7 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
                         }}
                     >
                         <Star size={14} color="#000" fill="#000" />
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11 }}>RATE_NODE</Text>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11 }}>RATE</Text>
                     </TouchableOpacity>
                 )}
             </View>
@@ -383,7 +380,7 @@ export default function DropDetailScreen() {
     const handleOpenMap = () => {
         if (!drop || drop.location_lat == null || drop.location_lng == null) return;
         const url = `https://www.google.com/maps/dir/?api=1&destination=${drop.location_lat},${drop.location_lng}`;
-        RNLinking.openURL(url).catch(() => {});
+        RNLinking.openURL(url).catch(() => { });
     };
 
     const handleShare = async () => {
@@ -392,7 +389,7 @@ export default function DropDetailScreen() {
             const webUrl = `https://yaar.buzz/drop/${drop.id}`;
             const shareTitle = `⚡ ₹${drop.bounty?.toLocaleString('en-IN')} ${drop.type}: ${drop.title}`;
             await Share.share({ message: `${shareTitle}\n\nView Drop: ${webUrl}`, url: webUrl, title: shareTitle });
-        } catch {}
+        } catch { }
     };
 
     if (loading) return <SkeletonDropDetail />;
@@ -505,7 +502,7 @@ export default function DropDetailScreen() {
                         <View style={{ paddingVertical: 20, borderTopWidth: 1, borderColor: '#000', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
                             <Image source={{ uri: hostAvatar }} style={{ width: 48, height: 48, borderRadius: 0, borderWidth: 1, borderColor: '#000' }} />
                             <View>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, textTransform: 'uppercase' }}>// HOSTED_BY_NODE</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, textTransform: 'uppercase' }}>// HOSTED_BY</Text>
                                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 18, textTransform: 'uppercase' }}>{hostName}</Text>
                             </View>
                         </View>

@@ -75,7 +75,7 @@ export default function SupportScreen() {
                             <View style={{ backgroundColor: '#000', padding: 8 }}>
                                 <Mail size={18} color="#FF5733" />
                             </View>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 14, textTransform: 'uppercase', letterSpacing: 1 }}>EMAIL_DIRECT_NODE</Text>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 14, textTransform: 'uppercase', letterSpacing: 1 }}>EMAIL_DIRECT</Text>
                         </View>
                         <ChevronRight size={20} color="#000" />
                     </TouchableOpacity>

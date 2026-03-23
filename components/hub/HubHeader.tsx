@@ -19,15 +19,14 @@ export function HubHeader() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, marginRight: 12 }}>
                     <Image
                         source={{ uri: user.user_metadata?.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${user.email || user.id}` }}
-                        style={{ width: 52, height: 52, borderRadius: 0, borderWidth: 1, borderColor: '#000' }}
+                        style={{ width: 52, height: 52, borderRadius: 0, borderWidth: 0, borderColor: '#000' }}
                     />
                     <View style={{ flex: 1 }}>
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 20, textTransform: 'uppercase', fontStyle: 'italic' }} numberOfLines={1}>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 14, textTransform: 'uppercase', fontStyle: 'italic' }} numberOfLines={1}>
                             {user.user_metadata?.name || 'ANON_USER'}
                         </Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 10, letterSpacing: 1 }}>{profile?.reputation || 0} REP</Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 10, letterSpacing: 1 }}>/ LVL 1</Text>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 12, letterSpacing: 1 }}>{profile?.reputation || 0} REP</Text>
                         </View>
                     </View>
                 </View>
@@ -35,7 +34,7 @@ export function HubHeader() {
                     <TouchableOpacity 
                         onPress={() => router.push('/profile/edit')} 
                         style={{ 
-                            padding: 10, backgroundColor: '#fff', borderRadius: 0, borderWidth: 1, borderColor: '#000'
+                            padding: 10, backgroundColor: '#fff', borderRadius: 0, borderWidth: 0, borderColor: '#000'
                         }}
                     >
                         <Edit3 size={18} color="#000" />
@@ -43,7 +42,7 @@ export function HubHeader() {
                     <TouchableOpacity
                         onPress={() => router.push('/support')}
                         style={{
-                            padding: 10, backgroundColor: '#fff', borderRadius: 0, borderWidth: 1, borderColor: '#000'
+                            padding: 10, backgroundColor: '#fff', borderRadius: 0, borderWidth: 0, borderColor: '#000'
                         }}
                     >
                         <HelpCircle size={18} color="#000" />
@@ -51,12 +50,10 @@ export function HubHeader() {
                     <TouchableOpacity
                         onPress={() => signOut()}
                         style={{
-                            paddingHorizontal: 16, paddingVertical: 10, borderRadius: 0,
-                            backgroundColor: '#FF5733',
-                            borderWidth: 1, borderColor: '#000',
+                            paddingHorizontal: 12, paddingVertical: 8, borderRadius: 0,
                         }}
                     >
-                        <LogOut size={18} color="#fff" />
+                        <LogOut size={18} color="#000" />
                     </TouchableOpacity>
                 </View>
             </View>

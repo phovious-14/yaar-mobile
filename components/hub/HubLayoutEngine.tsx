@@ -40,7 +40,6 @@ function MiniDropItem({ drop, onPress, isLast }: { drop: Drop; onPress: () => vo
             </View>
             <View style={{ alignItems: 'flex-end' }}>
                 <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 16 }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
-                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#aaa', fontSize: 7, textTransform: 'uppercase', marginTop: 2 }}>BOUNTY</Text>
             </View>
             <ChevronRight size={14} color="#000" />
         </TouchableOpacity>

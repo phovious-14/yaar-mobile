@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertCircle, ArrowLeft, Camera, Check, Plus, Search, User, X } from 'lucide-react-native';
+import { ArrowLeft, Camera, Check, Plus, Search, X } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import {
     ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView,
@@ -10,7 +10,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { useProfile, useUpdateProfile } from '../../hooks/use-profile';
-import Theme from '../../constants/Theme';
 
 const ALL_SKILLS = [
     'Plumbing', 'Electric', 'Cleaning', 'Carpentry', 'AC Repair', 'Painting', 'Moving', 'Driver', 'Cook', 'Maid',
@@ -120,7 +119,7 @@ export default function EditProfileScreen() {
             <StatusBar style="dark" />
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
                 <View style={{ height: 4, backgroundColor: '#000' }} />
-                
+
                 <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#000' }}>
                     <TouchableOpacity onPress={() => router.back()} style={{ padding: 4 }}>
                         <ArrowLeft size={24} color="#000" />
@@ -130,7 +129,7 @@ export default function EditProfileScreen() {
 
                 <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
                     <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 100 }} showsVerticalScrollIndicator={false}>
-                        
+
                         {/* Avatar */}
                         <View style={{ alignItems: 'center', marginBottom: 30 }}>
                             <View style={{ width: 100, height: 100, borderRadius: 0, overflow: 'hidden', borderWidth: 1, borderColor: '#000', backgroundColor: '#fff' }}>
@@ -179,7 +178,7 @@ export default function EditProfileScreen() {
                             </View>
 
                             <View>
-                                <Text style={labelStyle}>GENDER_NODE</Text>
+                                <Text style={labelStyle}>GENDER</Text>
                                 <View style={{ flexDirection: 'row', gap: 10 }}>
                                     {['Male', 'Female', 'Other'].map(g => {
                                         const selected = gender === g;

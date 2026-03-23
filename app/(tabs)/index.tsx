@@ -22,7 +22,7 @@ const FILTER_CHIPS: { id: FilterId; label: string; color: string; activeText: st
   { id: 'all', label: 'All', color: '#000', activeText: '#fff' },
   { id: 'Work', label: 'Work', color: '#FF5733', activeText: '#000' },
   { id: 'Instant', label: 'Instant', color: '#000', activeText: '#fff' },
-  { id: 'Hire', label: 'Jobs', color: '#000', activeText: '#fff' },
+  // { id: 'Hire', label: 'Jobs', color: '#000', activeText: '#fff' },
 ];
 
 export default function HomeScreen() {
@@ -131,10 +131,6 @@ export default function HomeScreen() {
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <RainbowProButton
-            isPro={false}
-            onPress={() => router.push('/pro/subscribe' as any)}
-          />
           <TouchableOpacity
             onPress={() => setShowSearch(!showSearch)}
             style={{ 
@@ -147,6 +143,10 @@ export default function HomeScreen() {
           >
             <Search size={18} color={showSearch ? '#fff' : '#000'} />
           </TouchableOpacity>
+          <RainbowProButton
+            isPro={false}
+            onPress={() => router.push('/pro/subscribe' as any)}
+          />
 
           <TouchableOpacity
             onPress={() => router.push('/(tabs)/hub')}
@@ -192,7 +192,7 @@ export default function HomeScreen() {
       )}
 
       {/* Filter Chips: Flattened (No Shadow) */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 32, gap: 10, paddingBottom: 10 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 32, gap: 10, paddingBottom: 10, }}>
         {FILTER_CHIPS.map((chip) => {
           const isActive = activeFilter === chip.id;
           return (
@@ -201,7 +201,7 @@ export default function HomeScreen() {
               onPress={() => setActiveFilter(chip.id)}
               style={{
                 flexDirection: 'row', alignItems: 'center',
-                paddingHorizontal: 18, paddingVertical: 10, borderRadius: 0,
+                paddingHorizontal: 10, paddingVertical: 6, borderRadius: 0,
                 borderWidth: 1,
                 backgroundColor: isActive ? '#000' : '#fff',
                 borderColor: '#000',

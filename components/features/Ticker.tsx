@@ -67,6 +67,7 @@ export const Ticker = () => {
       borderBottomColor: '#000',
       borderTopWidth: 1,
       borderTopColor: '#000',
+      marginBottom: 10
     }}>
       <Animated.View style={{ flexDirection: 'row', transform: [{ translateX: scrollX }] }}>
         {renderContent()}

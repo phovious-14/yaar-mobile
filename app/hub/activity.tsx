@@ -64,10 +64,8 @@ export default function HubActivityScreen() {
                                 router.back();
                             }}
                             style={{
-                                width: 40, height: 40, borderRadius: 0,
-                                backgroundColor: '#fff',
+                                width: 40, height: 40, 
                                 alignItems: 'center', justifyContent: 'center',
-                                borderWidth: 2, borderColor: '#000',
                             }}
                         >
                             <ArrowLeft size={20} color="#000" />

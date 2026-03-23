@@ -1,4 +1,4 @@
-import { Star, User } from 'lucide-react-native';
+import { Star } from 'lucide-react-native';
 import React from 'react';
 import { Text, View } from 'react-native';
 
@@ -21,12 +21,12 @@ export function RatingSpotlight() {
                 </View>
             </View>
 
-            <View style={{ paddingTop: 16, borderTopWidth:1, borderTopColor: 'rgba(0,0,0,0.1)' }}>
+            <View style={{ paddingTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.1)' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                     <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1 }}>// LATEST_FEEDBACK</Text>
                 </View>
                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 13, lineHeight: 18, fontStyle: 'italic' }}>
-                    "EXCELLENT_SERVICE_NODE. HIGHLY_RECOMMENDED_FOR_INSTANT_DROPS."
+                    "EXCELLENT_SERVICE. HIGHLY_RECOMMENDED_FOR_INSTANT_DROPS."
                 </Text>
             </View>
         </View>

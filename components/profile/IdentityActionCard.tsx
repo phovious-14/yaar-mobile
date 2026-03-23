@@ -1,4 +1,4 @@
-import { CheckCircle2, ShieldCheck, UserCheck } from 'lucide-react-native';
+import { CheckCircle2, ShieldCheck } from 'lucide-react-native';
 import React from 'react';
 import { Text, View } from 'react-native';
 
@@ -15,12 +15,12 @@ export function IdentityActionCard() {
                 </View>
                 <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 20, textTransform: 'uppercase', fontStyle: 'italic' }}>IDENTITY_SECURE</Text>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 10, letterSpacing: 1 }}>VERIFICATION_NODES_ACTIVE</Text>
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 10, letterSpacing: 1 }}>VERIFICATIONS_ACTIVE</Text>
                 </View>
             </View>
-            
+
             <View style={{ height: 2, backgroundColor: '#222', marginBottom: 16 }} />
-            
+
             <View style={{ gap: 12 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                     <CheckCircle2 size={16} color="#C1FF72" />

@@ -37,7 +37,7 @@ export function RainbowProButton({ isPro, onPress }: RainbowProButtonProps) {
                 style={{
                     paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#fff', 
                     borderRadius: 0, 
-                    borderWidth: 2, borderColor: '#FF5733', 
+                    borderWidth: .5, borderColor: '#FF5733', 
                     alignItems: 'center', justifyContent: 'center',
                     shadowColor: '#FF5733',
                     shadowOffset: { width: 2, height: 2 },

@@ -1,4 +1,4 @@
-import { CreditCard, ExternalLink, Plus } from 'lucide-react-native';
+import { ExternalLink, Plus } from 'lucide-react-native';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
@@ -10,7 +10,7 @@ export function PaymentMethodsCard() {
             shadowColor: '#000', shadowOffset: { width: 4, height: 4 }, shadowOpacity: 1, shadowRadius: 0
         }}>
             <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 20, textTransform: 'uppercase', fontStyle: 'italic', marginBottom: 20 }}>PAYMENT_CHANNELS</Text>
-            
+
             <View style={{ gap: 12 }}>
                 <View style={{
                     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -30,7 +30,7 @@ export function PaymentMethodsCard() {
                     padding: 16, borderWidth: 2, borderColor: '#000', borderStyle: 'dotted'
                 }}>
                     <Plus size={16} color="#000" />
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase' }}>LINK_NEW_NODE</Text>
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase' }}>LINK_NEW</Text>
                 </TouchableOpacity>
             </View>
         </View>

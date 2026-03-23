@@ -143,8 +143,6 @@ export default function ReferralDashboard() {
                     <TouchableOpacity
                         onPress={() => setShowHowItWorks(true)}
                         style={{ 
-                            width: 44, height: 44, borderRadius: 0, 
-                            backgroundColor: '#fff', borderWidth: 1, borderColor: '#000',
                             alignItems: 'center', justifyContent: 'center' 
                         }}
                     >
@@ -175,8 +173,8 @@ export default function ReferralDashboard() {
                                     <TextInput
                                         style={{
                                             flex: 1, height: 56, backgroundColor: '#fff',
-                                            borderRadius: 0, paddingHorizontal: 16, color: '#000',
-                                            fontFamily: 'SpaceGrotesk-Bold', fontSize: 18,
+                                            borderRadius: 0, paddingHorizontal: 12, color: '#000',
+                                            fontFamily: 'SpaceGrotesk-Bold', fontSize: 14,
                                             borderWidth: 1, borderColor: '#000'
                                         }}
                                         placeholder="ENTER_REFERRAL_INTEL"
@@ -217,23 +215,23 @@ export default function ReferralDashboard() {
                             }}
                         >
                             <View style={{ flex: 1 }}>
-                                <Text selectable style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 32, letterSpacing: 2 }}>{profile?.referral_code || '---'}</Text>
+                                <Text selectable style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 20, letterSpacing: 2 }}>{profile?.referral_code || '---'}</Text>
                                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: copied ? '#FF5733' : '#888', fontSize: 11, marginTop: 8, textTransform: 'uppercase' }}>
-                                    {copied ? 'INTEL_COPIED' : 'TAP_TO_COPY_AND_BROADCAST'}
+                                    {copied ? 'COPIED' : null}
                                 </Text>
                             </View>
                             <View style={{ flexDirection: 'row', gap: 12 }}>
-                                <View style={{ width: 50, height: 50, borderRadius: 0, backgroundColor: '#fff', borderWidth: 1, borderColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
-                                    {copied ? <CheckCircle2 size={24} color="#FF5733" /> : <Copy size={24} color="#000" />}
+                                <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+                                    {copied ? <CheckCircle2 size={24} color="#FF5733" /> : <Copy size={20} color="#000" />}
                                 </View>
                                 <TouchableOpacity
                                     onPress={(e) => {
                                         e.stopPropagation();
                                         handleShare();
                                     }}
-                                    style={{ width: 50, height: 50, borderRadius: 0, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}
+                                    style={{ alignItems: 'center', justifyContent: 'center' }}
                                 >
-                                    <Share2 size={24} color="#fff" />
+                                    <Share2 size={24} color="#000" />
                                 </TouchableOpacity>
                             </View>
                         </TouchableOpacity>
@@ -336,14 +334,13 @@ export default function ReferralDashboard() {
                             <Info size={24} color="#fff" />
                         </View>
 
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 26, marginBottom: 8, textTransform: 'uppercase', fontStyle: 'italic' }}>NETWORK_PROTOCOLS</Text>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 22, marginBottom: 8, textTransform: 'uppercase', fontStyle: 'italic' }}>NETWORK_PROTOCOLS</Text>
                         <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 11, marginBottom: 32, textTransform: 'uppercase' }}>Expand your reach, grow the grid.</Text>
 
                         <View style={{ gap: 24 }}>
                             {[
                                 { step: '01', title: 'INVITE_PEERS', desc: 'Distribute your unique invite intel across peer-to-peer networks.' },
-                                { step: '02', title: 'GRID_ENROLLMENT', desc: 'Peers must authenticate and link using your specific identifier.' },
-                                { step: '03', title: 'REWARD_VERIFICATION', desc: 'Secure rewards when linked peers complete their initial grid tasks.' }
+                                { step: '02', title: 'GRID_ENROLLMENT', desc: 'Peers must authenticate and link using your specific identifier.' }
                             ].map((item) => (
                                 <View key={item.step} style={{ flexDirection: 'row', gap: 16 }}>
                                     <View style={{ width: 36, height: 36, borderRadius: 0, backgroundColor: '#f5f5f5', borderWidth: 1, borderColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
