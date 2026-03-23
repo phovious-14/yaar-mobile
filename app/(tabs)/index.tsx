@@ -173,7 +173,7 @@ export default function HomeScreen() {
             <Search size={18} color="#000" />
             <TextInput
               ref={searchRef}
-              placeholder="SEARCH_THE_GRID_UID"
+              placeholder="SEARCH_DROP"
               placeholderTextColor="#888"
               style={{ flex: 1, marginLeft: 12, color: '#000', fontFamily: 'SpaceGrotesk-Bold', fontSize: 14, height: '100%', textTransform: 'uppercase' }}
               value={searchInput}
