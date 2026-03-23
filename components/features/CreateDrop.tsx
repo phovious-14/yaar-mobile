@@ -278,7 +278,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                     {isEditing ? 'EDIT_DROP' : 'NEW_DROP'}
                 </Text>
                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 11, textTransform: 'uppercase', marginBottom: 32, letterSpacing: 1 }}>
-                    {isEditing ? 'UPDATE_GRID_ID' : 'POST_TO_THE_GRID'}
+                    {isEditing ? 'UPDATE_GRID' : 'POST_TO_THE_GRID'}
                 </Text>
 
                 {/* Type Selection */}
