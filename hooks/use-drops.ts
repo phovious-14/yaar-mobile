@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { confirmExchangeStats, createDrop, CreateDropParams, fetchDropById, fetchDrops, FetchDropsParams, fetchMyDrops, updateDrop, updateDropPaid, updateDropStatus } from '../lib/api';
 import { Drop } from '../types';
 
-export function useDrops(params: Omit<FetchDropsParams, 'page' | 'limit'> = {}) {
+export function useDrops(params: Omit<FetchDropsParams, 'page' | 'limit'> = {}, enabled: boolean = true) {
     return useInfiniteQuery({
         queryKey: ['drops', params],
         queryFn: async ({ pageParam = 0 }) => {
@@ -13,9 +13,9 @@ export function useDrops(params: Omit<FetchDropsParams, 'page' | 'limit'> = {}) 
         getNextPageParam: (lastPage, allPages) => {
             const nextIndex = allPages.length;
             const pageData = lastPage.data ?? [];
-            // If last page has fewer items than limit (10), we are done
             return pageData.length < 10 ? undefined : nextIndex;
         },
+        enabled: enabled,
     });
 }
 

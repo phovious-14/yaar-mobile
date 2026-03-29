@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, CheckCircle, Clock, CreditCard, Edit3, MapPin, Share2, Star, X } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, CheckCircle, Clock, CreditCard, Edit3, MapPin, Share2, Star, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, Modal, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Modal, Linking as RNLinking, ScrollView, Share, Text, TouchableOpacity, View, Animated, Easing } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreateDrop } from '../../components/features/CreateDrop';
 import { ReportModal } from '../../components/features/ReportModal';
@@ -20,7 +20,7 @@ import { formatScheduled } from '../../lib/date-utils';
 import { Application } from '../../types';
 
 const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string; label: string }> = {
-    Work: { accent: '#000', bg: '#fff', border: '#000', label: 'WORK' },
+    Work: { accent: '#000', bg: '#fff', border: '#000', label: 'MISSION' },
     Instant: { accent: '#FF5733', bg: '#fff', border: '#000', label: 'URGENT' },
     Hire: { accent: '#000', bg: '#000', border: '#000', label: 'JOB' },
 };
@@ -57,7 +57,7 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
             await statusMutation.mutateAsync({ id: drop.id, status: newStatus as any });
             showModal({
                 title: 'SUCCESS',
-                message: `DROP_STATUS_SET_TO_${newStatus.toUpperCase()}`,
+                message: `STATUS_UPDATED_TO_${newStatus.toUpperCase()}`,
                 type: 'success',
                 confirmLabel: 'OK',
                 onConfirm: () => {
@@ -71,243 +71,269 @@ function HostControls({ drop, onRefresh, showModal, closeModal, setModalLoading,
     };
 
     return (
-        <View style={{ backgroundColor: '#fff', borderRadius: 0, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#000', paddingVertical: 24 }}>
-            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, textTransform: 'uppercase', letterSpacing: 2, marginBottom: 12 }}>// HOST_CONTROL_TERMINAL</Text>
-
-            {/* Status Actions */}
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
-                {drop.status === 'open' && (
-                    <TouchableOpacity
-                        onPress={() => {
-                            showModal({
-                                title: 'TERMINATE_DROP',
-                                message: `CONFIRM_CANCELLATION_OF_MISSION`,
-                                type: 'question',
-                                confirmLabel: 'TERMINATE',
-                                onConfirm: () => handleStatusChange('cancelled')
-                            });
-                        }}
-                        disabled={statusMutation.isPending}
-                        style={{
-                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                            paddingVertical: 12, borderRadius: 0,
-                            backgroundColor: '#fff', borderWidth: 1, borderColor: '#000',
-                        }}
-                    >
-                        {statusMutation.isPending && statusMutation.variables?.status === 'cancelled' ? (
-                            <ActivityIndicator size="small" color="#000" />
-                        ) : (
-                            <>
-                                <X size={14} color="#000" />
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11 }}>CANCEL</Text>
-                            </>
-                        )}
-                    </TouchableOpacity>
-                )}
-
-                {drop.status === 'active' && (
-                    <TouchableOpacity
-                        onPress={() => {
-                            showModal({
-                                title: 'COMPLETE_MISSION',
-                                message: `MARK_AS_SUCCESSFULLY_COMPLETED?`,
-                                type: 'question',
-                                confirmLabel: 'COMPLETE',
-                                onConfirm: async () => {
-                                    try {
-                                        await handleStatusChange('completed');
-                                        incrementReputationMutation.mutate({ userId: drop.host_id, amount: 1 });
-                                        if (drop.worker_id) {
-                                            incrementReputationMutation.mutate({ userId: drop.worker_id, amount: 1 });
-                                        }
-                                    } catch (e) { console.error(e); }
-                                }
-                            });
-                        }}
-                        disabled={statusMutation.isPending}
-                        style={{
-                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                            paddingVertical: 12, borderRadius: 0,
-                            backgroundColor: '#FF5733', borderWidth: 1, borderColor: '#000',
-                        }}
-                    >
-                        {statusMutation.isPending && statusMutation.variables?.status === 'completed' ? (
-                            <ActivityIndicator size="small" color="#000" />
-                        ) : (
-                            <>
-                                <CheckCircle size={14} color="#000" />
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11 }}>FINISH</Text>
-                            </>
-                        )}
-                    </TouchableOpacity>
-                )}
-
-                {drop.status === 'completed' && !drop.paid && (() => {
-                    const seekerName = acceptedSeeker?.name || 'Seeker';
-
-                    const handlePay = async () => {
-                        if (!acceptedApplicant) return;
-                        setModalLoading(true);
-                        try {
-                            await payMutation.mutateAsync({ id: drop.id, paid: true });
-                            await statsMutation.mutateAsync({
-                                hostId: drop.host_id,
-                                workerId: acceptedApplicant.seeker_id,
-                                bounty: drop.bounty || 0
-                            });
-                            closeModal();
-                            if (onShowRating && acceptedSeeker) {
-                                onShowRating(acceptedApplicant.seeker_id, acceptedSeeker.name || 'Seeker');
-                            }
-                        } catch (e: any) {
-                            setModalLoading(false);
-                            showModal({ title: 'ERROR', message: e.message, type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
-                        }
-                    };
-
-                    return (
-                        <TouchableOpacity
-                            onPress={() => {
-                                showModal({
-                                    title: 'CONFIRM_PAYMENT',
-                                    message: `RELEASE_BOUNTY_OF_₹${drop.bounty?.toLocaleString('en-IN')}_TO_${seekerName.toUpperCase()}?`,
-                                    type: 'question',
-                                    confirmLabel: 'RELEASE',
-                                    onConfirm: handlePay
-                                });
-                            }}
-                            disabled={payMutation.isPending || statsMutation.isPending}
-                            style={{
-                                flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                                paddingVertical: 12, borderRadius: 0,
-                                backgroundColor: '#fff', borderWidth: 1, borderColor: '#FF5733',
-                            }}
-                        >
-                            {payMutation.isPending || statsMutation.isPending ? (
-                                <ActivityIndicator size="small" color="#000" />
-                            ) : (
-                                <>
-                                    <CreditCard size={14} color="#000" />
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11 }}>PAY_BOUNTY</Text>
-                                </>
-                            )}
-                        </TouchableOpacity>
-                    );
-                })()}
-
-                {drop.status === 'completed' && drop.paid && !alreadyRated && (
-                    <TouchableOpacity
-                        onPress={() => {
-                            if (onShowRating && acceptedSeeker) {
-                                onShowRating(acceptedApplicant!.seeker_id, acceptedSeeker.name || 'Seeker');
-                            }
-                        }}
-                        style={{
-                            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                            paddingVertical: 12, borderRadius: 0,
-                            backgroundColor: '#fff', borderWidth: 1, borderColor: '#000',
-                        }}
-                    >
-                        <Star size={14} color="#000" fill="#000" />
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11 }}>RATE</Text>
-                    </TouchableOpacity>
-                )}
+        <View style={{ marginBottom: 24 }}>
+            {/* Header / Mission Control Label */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF5733' }} />
+                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 16, letterSpacing: 0.5 }}>Mission Control</Text>
             </View>
 
-            {/* Application List */}
-            {drop.status === 'open' ? (
-                <>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 14, marginBottom: 10, textTransform: 'uppercase' }}>
-                        APPLICANTS ({applicants.length})
+            {/* Management Card */}
+            <View style={{ 
+                backgroundColor: '#fff', borderRadius: 24, padding: 20,
+                shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.03, shadowRadius: 10, elevation: 2,
+                marginBottom: 24
+            }}>
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 12 }}>MISSION_STATUS</Text>
+                
+                {/* Status Badge + Description */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
+                    <View style={{ backgroundColor: '#F3F4F6', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12 }}>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 12, textTransform: 'uppercase' }}>{drop.status}</Text>
+                    </View>
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: '#6B7280', fontSize: 13, flex: 1 }}>
+                        {drop.status === 'open' ? 'Mission is currently recruiting. Review applications below.' : 
+                         drop.status === 'active' ? 'Mission is in progress. Coordinate with worker directly.' : 
+                         'Mission concluded. Manage payment and feedback.'}
                     </Text>
-                    {fetchingApps && <ActivityIndicator size="small" color="#000" />}
-                    {!fetchingApps && applicants.length === 0 && (
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 11, fontStyle: 'italic', textTransform: 'uppercase' }}>
-                            NO_APPLICANTS_IN_QUEUE
-                        </Text>
+                </View>
+
+                {/* Status Actions */}
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                    {drop.status === 'open' && (
+                        <View style={{ flex: 1, borderRadius: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}>
+                            <TouchableOpacity
+                                onPress={() => {
+                                    showModal({
+                                        title: 'TERMINATE_MISSION',
+                                        message: `THIS_ACTION_WILL_PERMANENTLY_CANCEL_THE_MISSION`,
+                                        type: 'question',
+                                        confirmLabel: 'TERMINATE',
+                                        onConfirm: () => handleStatusChange('cancelled')
+                                    });
+                                }}
+                                disabled={statusMutation.isPending}
+                                style={{
+                                    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+                                    paddingVertical: 14, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F3F4F6'
+                                }}
+                            >
+                                {statusMutation.isPending && statusMutation.variables?.status === 'cancelled' ? (
+                                    <ActivityIndicator size="small" color="#ef4444" />
+                                ) : (
+                                    <>
+                                        <X size={16} color="#ef4444" />
+                                        <Text style={{ fontFamily: 'Syne-Bold', color: '#ef4444', fontSize: 13, letterSpacing: 0.5 }}>CANCEL</Text>
+                                    </>
+                                )}
+                            </TouchableOpacity>
+                        </View>
                     )}
 
-                    {applicants.map((a: Application) => {
-                        const seeker: any = a.seeker || { name: 'Unknown', mobile: '', avatar_url: undefined };
-                        const avatar = seeker.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${seeker.name}`;
+                    {drop.status === 'active' && (
+                        <View style={{ flex: 1, borderRadius: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}>
+                            <TouchableOpacity
+                                onPress={() => {
+                                    showModal({
+                                        title: 'COMPLETE_MISSION',
+                                        message: `MARK_AS_SUCCESSFULLY_COMPLETED?`,
+                                        type: 'question',
+                                        confirmLabel: 'COMPLETE',
+                                        onConfirm: async () => {
+                                            try {
+                                                await handleStatusChange('completed');
+                                                incrementReputationMutation.mutate({ userId: drop.host_id, amount: 1 });
+                                                if (drop.worker_id) {
+                                                    incrementReputationMutation.mutate({ userId: drop.worker_id, amount: 1 });
+                                                }
+                                            } catch (e) { console.error(e); }
+                                        }
+                                    });
+                                }}
+                                disabled={statusMutation.isPending}
+                                style={{
+                                    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+                                    paddingVertical: 14, borderRadius: 16, backgroundColor: '#111'
+                                }}
+                            >
+                                {statusMutation.isPending && statusMutation.variables?.status === 'completed' ? (
+                                    <ActivityIndicator size="small" color="#fff" />
+                                ) : (
+                                    <>
+                                        <CheckCircle size={16} color="#4ade80" />
+                                        <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 13, letterSpacing: 0.5 }}>FINISH MISSION</Text>
+                                    </>
+                                )}
+                            </TouchableOpacity>
+                        </View>
+                    )}
 
-                        const seekerSkills = seeker.available_for || [];
-                        const dropTags = drop.tags || [];
-                        const matchingTags = dropTags.filter((tag: string) => seekerSkills.includes(tag));
-                        const isMatch = matchingTags.length > 0;
+                    {drop.status === 'completed' && !drop.paid && (() => {
+                        const seekerName = acceptedSeeker?.name || 'Seeker';
+                        const handlePay = async () => {
+                            if (!acceptedApplicant) return;
+                            setModalLoading(true);
+                            try {
+                                await payMutation.mutateAsync({ id: drop.id, paid: true });
+                                await statsMutation.mutateAsync({
+                                    hostId: drop.host_id,
+                                    workerId: acceptedApplicant.seeker_id,
+                                    bounty: drop.bounty || 0
+                                });
+                                closeModal();
+                                if (onShowRating && acceptedSeeker) {
+                                    onShowRating(acceptedApplicant.seeker_id, acceptedSeeker.name || 'Seeker');
+                                }
+                            } catch (e: any) {
+                                setModalLoading(false);
+                                showModal({ title: 'ERROR', message: e.message, type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
+                            }
+                        };
 
                         return (
-                            <View key={a.id} style={{
-                                flexDirection: 'row', alignItems: 'center', paddingVertical: 12,
-                                borderTopWidth: 1, borderTopColor: '#eee'
-                            }}>
-                                <TouchableOpacity onPress={() => router.push(`/profile/user-profile?id=${a.seeker_id}` as any)}>
-                                    <Image
-                                        source={{ uri: avatar }}
-                                        style={{ width: 40, height: 40, borderRadius: 0, borderWidth: 1, borderColor: '#000', marginRight: 12 }}
-                                        contentFit="cover"
-                                        transition={300}
-                                    />
-                                </TouchableOpacity>
-                                <View style={{ flex: 1 }}>
-                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 13, textTransform: 'uppercase' }}>{seeker.name}</Text>
-                                        {isMatch && (
-                                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 9 }}>// MATCH_FOUND</Text>
-                                        )}
-                                    </View>
-                                    {isMatch && (
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 8, textTransform: 'uppercase', marginTop: 2 }} numberOfLines={1}>
-                                            STACK: {matchingTags.join(', ')}
-                                        </Text>
-                                    )}
-                                </View>
+                            <View style={{ flex: 1, borderRadius: 16, shadowColor: '#FF5733', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 4 }}>
                                 <TouchableOpacity
                                     onPress={() => {
                                         showModal({
-                                            title: 'ACCEPT_UID',
-                                            message: `GRANT_MISSION_TO_${seeker.name.toUpperCase()}?`,
+                                            title: 'RELEASE_PAY',
+                                            message: `VERIFY_DEBIT_OF_₹${drop.bounty?.toLocaleString('en-IN')}_TO_${seekerName.toUpperCase()}?`,
                                             type: 'question',
-                                            confirmLabel: 'GRANT',
-                                            onConfirm: () => acceptMutation.mutate({ dropId: drop.id, seekerId: a.seeker_id })
+                                            confirmLabel: 'RELEASE',
+                                            onConfirm: handlePay
                                         });
                                     }}
-                                    disabled={acceptMutation.isPending}
+                                    disabled={payMutation.isPending || statsMutation.isPending}
                                     style={{
-                                        paddingHorizontal: 16, height: 36, borderRadius: 0,
-                                        backgroundColor: '#000', alignItems: 'center', justifyContent: 'center',
-                                        borderWidth: 1, borderColor: '#000'
+                                        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+                                        paddingVertical: 14, borderRadius: 16, backgroundColor: '#FF5733'
                                     }}
                                 >
-                                    {acceptMutation.isPending ? <ActivityIndicator size="small" color="#fff" /> : (
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 10 }}>ACCEPT</Text>
+                                    {payMutation.isPending || statsMutation.isPending ? (
+                                        <ActivityIndicator size="small" color="#fff" />
+                                    ) : (
+                                        <>
+                                            <CreditCard size={16} color="#fff" />
+                                            <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 13, letterSpacing: 0.5 }}>RELEASE FUNDS</Text>
+                                        </>
                                     )}
                                 </TouchableOpacity>
                             </View>
                         );
-                    })}
-                </>
+                    })()}
+
+                    {drop.status === 'completed' && drop.paid && !alreadyRated && (
+                        <View style={{ flex: 1, borderRadius: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}>
+                            <TouchableOpacity
+                                onPress={() => {
+                                    if (onShowRating && acceptedSeeker) {
+                                        onShowRating(acceptedApplicant!.seeker_id, acceptedSeeker.name || 'Seeker');
+                                    }
+                                }}
+                                style={{
+                                    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+                                    paddingVertical: 14, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F3F4F6'
+                                }}
+                            >
+                                <Star size={16} color="#fbbf24" fill="#fbbf24" />
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 13, letterSpacing: 0.5 }}>RATE WORKER</Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
+                </View>
+            </View>
+
+            {/* Application Section */}
+            {drop.status === 'open' ? (
+                <View style={{ paddingHorizontal: 4 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18 }}>Applicants ({applicants.length})</Text>
+                        {fetchingApps && <ActivityIndicator size="small" color="#FF5733" />}
+                    </View>
+
+                    {applicants.length === 0 && !fetchingApps && (
+                        <View style={{ backgroundColor: '#F9FAFB', borderRadius: 20, padding: 24, alignItems: 'center', borderStyle: 'dashed', borderWidth: 2, borderColor: '#E5E7EB' }}>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.5 }}>No Active Applications</Text>
+                        </View>
+                    )}
+
+                    <View style={{ gap: 12 }}>
+                        {applicants.map((a: Application) => {
+                            const seeker: any = a.seeker || { name: 'Unknown', mobile: '', avatar_url: undefined };
+                            const avatar = seeker.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${seeker.name}`;
+                            const seekerSkills = seeker.available_for || [];
+                            const matchingTags = (drop.tags || []).filter((t: string) => seekerSkills.includes(t));
+                            const isMatch = matchingTags.length > 0;
+
+                            return (
+                                <View key={a.id} style={{ 
+                                    backgroundColor: '#fff', borderRadius: 20, padding: 14,
+                                    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.03, shadowRadius: 6, elevation: 1,
+                                    flexDirection: 'row', alignItems: 'center', gap: 12
+                                }}>
+                                    <TouchableOpacity onPress={() => router.push(`/profile/user-profile?id=${a.seeker_id}` as any)}>
+                                        <Image source={{ uri: avatar }} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#F3F4F6' }} />
+                                    </TouchableOpacity>
+                                    
+                                    <View style={{ flex: 1 }}>
+                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 15 }} numberOfLines={1}>{seeker.name}</Text>
+                                            {isMatch && (
+                                                <View style={{ backgroundColor: '#ecfdf5', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
+                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#10b981', fontSize: 9 }}>MATCHED</Text>
+                                                </View>
+                                            )}
+                                        </View>
+                                        <Text style={{ fontFamily: 'SpaceGrotesk-Medium', color: '#6B7280', fontSize: 12 }}>
+                                            {isMatch ? `${matchingTags.length} Matched Skills` : 'Vendor Profile'}
+                                        </Text>
+                                    </View>
+
+                                    <TouchableOpacity
+                                        onPress={() => {
+                                            showModal({
+                                                title: 'ACCEPT OFFER',
+                                                message: `CONFIRM_ASSIGNMENT_TO_${seeker.name.toUpperCase()}?`,
+                                                type: 'question',
+                                                confirmLabel: 'GRANT',
+                                                onConfirm: () => acceptMutation.mutate({ dropId: drop.id, seekerId: a.seeker_id })
+                                            });
+                                        }}
+                                        disabled={acceptMutation.isPending}
+                                        style={{
+                                            backgroundColor: '#111', borderRadius: 14, paddingHorizontal: 16, paddingVertical: 8,
+                                        }}
+                                    >
+                                        {acceptMutation.isPending ? <ActivityIndicator size="small" color="#fff" /> : (
+                                            <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 12 }}>ACCEPT</Text>
+                                        )}
+                                    </TouchableOpacity>
+                                </View>
+                            );
+                        })}
+                    </View>
+                </View>
             ) : (
                 acceptedSeeker && (
-                    <View style={{ marginTop: 10 }}>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 14, marginBottom: 10, textTransform: 'uppercase' }}>
-                            ASSIGNED_TO
-                        </Text>
-                        <View style={{
-                            flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 0,
-                            backgroundColor: '#fff', borderWidth: 1, borderColor: '#000'
+                    <View>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 12 }}>Assigned Worker</Text>
+                        <View style={{ 
+                            backgroundColor: '#fff', borderRadius: 24, padding: 16,
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3,
+                            flexDirection: 'row', alignItems: 'center', gap: 16
                         }}>
                             <TouchableOpacity onPress={() => router.push(`/profile/user-profile?id=${acceptedSeeker.id}` as any)}>
-                                <Image
-                                    source={{ uri: acceptedSeeker.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${acceptedSeeker.name}` }}
-                                    style={{ width: 40, height: 40, borderRadius: 0, borderWidth: 1, borderColor: '#000', marginRight: 12 }}
-                                    contentFit="cover"
-                                    transition={300}
-                                />
+                                <Image source={{ uri: acceptedSeeker.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${acceptedSeeker.name}` }} style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#F3F4F6' }} />
                             </TouchableOpacity>
                             <View style={{ flex: 1 }}>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 13, textTransform: 'uppercase' }}>{acceptedSeeker.name}</Text>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18 }}>{acceptedSeeker.name}</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Medium', color: '#4ade80', fontSize: 12 }}>MISSION_ACTIVE</Text>
                             </View>
+                            <TouchableOpacity 
+                                onPress={() => router.push(`/profile/user-profile?id=${acceptedSeeker.id}` as any)}
+                                style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}
+                            >
+                                <ArrowRight size={20} color="#111" />
+                            </TouchableOpacity>
                         </View>
                     </View>
                 )
@@ -392,13 +418,24 @@ export default function DropDetailScreen() {
         } catch { }
     };
 
+    // Animations
+    const fadeAnim = React.useRef(new Animated.Value(0)).current;
+    const translateY = React.useRef(new Animated.Value(20)).current;
+
+    React.useEffect(() => {
+        Animated.parallel([
+            Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: true }),
+            Animated.timing(translateY, { toValue: 0, duration: 400, easing: Easing.out(Easing.ease), useNativeDriver: true })
+        ]).start();
+    }, []);
+
     if (loading) return <SkeletonDropDetail />;
 
     if (!drop) {
         return (
-            <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center' }}>
                 <StatusBar style="dark" />
-                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 16, textTransform: 'uppercase' }}>NODE_NOT_FOUND</Text>
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 16 }}>Mission Node Not Found</Text>
             </View>
         );
     }
@@ -408,132 +445,150 @@ export default function DropDetailScreen() {
     const hostAvatar = drop.host?.avatar_url || `https://api.dicebear.com/7.x/avataaars/png?seed=${hostName}`;
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#fff' }}>
-            <StatusBar style="dark" />
-            <View style={{ height: 4, backgroundColor: '#000' }} />
+        <View style={{ flex: 1, backgroundColor: '#F9FAFB' }}>
+            <StatusBar style="light" />
 
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-                <ScrollView contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false}>
-                    {/* Header */}
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 14 }}>
-                        <TouchableOpacity onPress={() => router.back()} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                            <ArrowLeft size={20} color="#000" />
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 13, textTransform: 'uppercase' }}>BACK</Text>
-                        </TouchableOpacity>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                            {isHost && drop.status === 'open' && (
-                                <TouchableOpacity onPress={() => setIsEditModalOpen(true)} style={{ padding: 8, borderWidth: 1, borderColor: '#000' }}>
-                                    <Edit3 size={18} color="#000" />
-                                </TouchableOpacity>
-                            )}
-                            <TouchableOpacity onPress={handleShare} style={{ padding: 8, borderWidth: 1, borderColor: '#000' }}>
-                                <Share2 size={18} color="#000" />
+                <Animated.ScrollView contentContainerStyle={{ paddingBottom: 80 }} showsVerticalScrollIndicator={false} style={{ opacity: fadeAnim, transform: [{ translateY }] }}>
+                    
+                    {/* Header Image Cover */}
+                    <View style={{ height: drop.image_url ? 340 : 160, backgroundColor: '#111' }}>
+                        {drop.image_url && (
+                             <Image source={{ uri: drop.image_url }} style={{ width: '100%', height: '100%', opacity: 0.85 }} contentFit="cover" transition={500} />
+                        )}
+                        <View style={{ position: 'absolute', top: 48, left: 20, right: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <TouchableOpacity 
+                                onPress={() => router.back()} 
+                                style={{ backgroundColor: 'rgba(255,255,255,0.25)', padding: 10, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }}
+                            >
+                                <ArrowLeft size={18} color="#fff" />
                             </TouchableOpacity>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                                {isHost && drop.status === 'open' && (
+                                    <TouchableOpacity 
+                                        onPress={() => setIsEditModalOpen(true)} 
+                                        style={{ backgroundColor: 'rgba(255,255,255,0.25)', padding: 10, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }}
+                                    >
+                                        <Edit3 size={16} color="#fff" />
+                                    </TouchableOpacity>
+                                )}
+                                <TouchableOpacity 
+                                    onPress={handleShare} 
+                                    style={{ backgroundColor: 'rgba(255,255,255,0.25)', padding: 10, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }}
+                                >
+                                    <Share2 size={16} color="#fff" />
+                                </TouchableOpacity>
+                            </View>
                         </View>
                     </View>
 
-                    {/* Image */}
-                    {drop.image_url && (
-                        <View style={{ borderBottomWidth: 1, borderTopWidth: 1, borderColor: '#000', height: 250, backgroundColor: '#000' }}>
-                            <Image source={{ uri: drop.image_url }} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={500} />
-                        </View>
-                    )}
-
-                    {/* Content Section */}
-                    <View style={{ padding: 24 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                            <View style={{ backgroundColor: '#000', paddingHorizontal: 10, paddingVertical: 4 }}>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 10 }}>{drop.type.toUpperCase()}</Text>
+                    {/* Content Component Layer (Overlapping) */}
+                    <View style={{ 
+                        backgroundColor: '#F9FAFB', 
+                        borderTopLeftRadius: 36, borderTopRightRadius: 36, 
+                        marginTop: -32, paddingTop: 32, paddingHorizontal: 24, 
+                        shadowColor: '#000', shadowOffset: { width: 0, height: -8 }, shadowOpacity: 0.05, shadowRadius: 16, elevation: 8 
+                    }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                            <View style={{ backgroundColor: `${typeColor.accent}15`, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 }}>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: typeColor.accent, fontSize: 9, textTransform: 'uppercase', letterSpacing: 0.5 }}>{typeColor.label}</Text>
                             </View>
-                            <View style={{ backgroundColor: '#fff', paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: '#000' }}>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 10 }}>{drop.status.toUpperCase()}</Text>
+                            <View style={{ backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 2, elevation: 1 }}>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#6B7280', fontSize: 9, textTransform: 'capitalize' }}>{drop.status}</Text>
                             </View>
                         </View>
 
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 32, lineHeight: 36, textTransform: 'uppercase', fontStyle: 'italic', marginBottom: 16 }}>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 26, lineHeight: 32, marginBottom: 16 }}>
                             {drop.title}
                         </Text>
 
                         {/* Stats Row */}
-                        <View style={{ flexDirection: 'row', gap: 20, marginBottom: 30 }}>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
                             {drop.location_name && (
-                                <TouchableOpacity onPress={handleOpenMap} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                    <MapPin size={14} color="#FF5733" />
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase' }}>{drop.location_name}</Text>
+                                <TouchableOpacity onPress={handleOpenMap} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 2, elevation: 1 }}>
+                                    <MapPin size={10} color="#FF5733" />
+                                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 11 }}>{drop.location_name}</Text>
                                 </TouchableOpacity>
                             )}
                             {drop.scheduled_at && (
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                    <Clock size={14} color="#888" />
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 12 }}>{formatScheduled(drop.scheduled_at).toUpperCase()}</Text>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 2, elevation: 1 }}>
+                                    <Clock size={10} color="#FF5733" />
+                                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 11 }}>{formatScheduled(drop.scheduled_at)}</Text>
                                 </View>
                             )}
                         </View>
 
-                        {/* Bounty: Flattened (No box-in-box) */}
-                        <View style={{ marginBottom: 40 }}>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 4 }}>
-                                {BOUNTY_LABELS[drop.type]?.toUpperCase() || 'BOUNTY'}
+                        {/* Bounty: Hero Card */}
+                        <View style={{ 
+                            marginBottom: 24, padding: 20, backgroundColor: '#fff', borderRadius: 20, alignItems: 'center',
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.03, shadowRadius: 8, elevation: 2
+                        }}>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#9CA3AF', fontSize: 9, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 4 }}>
+                                {BOUNTY_LABELS[drop.type] || 'MISSION_BOUNTY'}
                             </Text>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 56, marginBottom: 10 }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 40, includeFontPadding: false }}>₹{drop.bounty?.toLocaleString('en-IN')}</Text>
                         </View>
 
                         {/* Description */}
-                        <Text style={sectionTitleStyle}>MISSION_BRIEF</Text>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#444', fontSize: 15, lineHeight: 24, textTransform: 'uppercase', marginBottom: 30 }}>
-                            {drop.description || 'NO_DESCRIPTION_PROVIDED'}
+                        <Text style={sectionTitleStyle}>Mission Brief</Text>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Medium', color: '#4B5563', fontSize: 15, lineHeight: 22, marginBottom: 24 }}>
+                            {drop.description || 'No detailed instructions provided.'}
                         </Text>
 
                         {/* Tags */}
                         {drop.tags && drop.tags.length > 0 && (
-                            <View style={{ marginBottom: 30 }}>
-                                <Text style={sectionTitleStyle}>TECH_STACK</Text>
-                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                            <View style={{ marginBottom: 24 }}>
+                                <Text style={sectionTitleStyle}>Required Skills</Text>
+                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                                     {drop.tags.map(tag => (
-                                        <View key={tag} style={{ backgroundColor: '#000', paddingHorizontal: 12, paddingVertical: 6 }}>
-                                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 10, textTransform: 'uppercase' }}>{tag}</Text>
+                                        <View key={tag} style={{ backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.02, shadowRadius: 2, elevation: 1 }}>
+                                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 11, textTransform: 'capitalize' }}>{tag}</Text>
                                         </View>
                                     ))}
                                 </View>
                             </View>
                         )}
 
-                        {/* Host Bio: Flattened */}
-                        <View style={{ paddingVertical: 20, borderTopWidth: 1, borderColor: '#000', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                            <Image source={{ uri: hostAvatar }} style={{ width: 48, height: 48, borderRadius: 0, borderWidth: 1, borderColor: '#000' }} />
-                            <View>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, textTransform: 'uppercase' }}>// HOSTED_BY</Text>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 18, textTransform: 'uppercase' }}>{hostName}</Text>
+                        {/* Host Bio: Clean Profile Panel */}
+                        <View style={{ paddingVertical: 16, borderTopWidth: 1, borderColor: '#F3F4F6', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                            <Image source={{ uri: hostAvatar }} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#F3F4F6' }} />
+                            <View style={{ flex: 1 }}>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#9CA3AF', fontSize: 9, letterSpacing: 0.5 }}>COLLECTIVE_HOST</Text>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 16 }}>{hostName}</Text>
                             </View>
+                            <TouchableOpacity style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
+                                <ArrowRight size={16} color="#111" />
+                            </TouchableOpacity>
                         </View>
-                    </View>
 
-                    {/* Host Controls Section */}
-                    {isHost && (
-                        <View style={{ paddingHorizontal: 24, marginBottom: 40 }}>
-                            <HostControls drop={drop} onRefresh={refetch} showModal={showModal} closeModal={closeModal} setModalLoading={setModalLoading} onShowRating={(rateeId, name) => setRatingTarget({ rateeId, name })} alreadyRated={alreadyRated} incrementReputationMutation={incrementReputationMutation} />
-                        </View>
-                    )}
-                </ScrollView>
+                        {/* Host Control Center (Conditional) */}
+                        {isHost && (
+                            <View style={{ marginTop: 24 }}>
+                                <HostControls drop={drop} onRefresh={refetch} showModal={showModal} closeModal={closeModal} setModalLoading={setModalLoading} onShowRating={(rateeId, name) => setRatingTarget({ rateeId, name })} alreadyRated={alreadyRated} incrementReputationMutation={incrementReputationMutation} />
+                            </View>
+                        )}
+                    </View>
+                </Animated.ScrollView>
             </SafeAreaView>
 
-            {/* Bottom Button */}
+            {/* Bottom Button (Floating Premium Pill) */}
             {!isHost && drop.status === 'open' && (
-                <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 20, borderTopWidth: 2, borderTopColor: '#000', backgroundColor: '#fff' }}>
-                    <TouchableOpacity
-                        onPress={handleApply}
-                        disabled={hasApplied || applyMutation.isPending}
-                        style={{
-                            height: 60, backgroundColor: hasApplied ? '#eee' : '#FF5733', alignItems: 'center', justifyContent: 'center',
-                            borderWidth: 1, borderColor: '#000'
-                        }}
-                    >
-                        {applyMutation.isPending ? <ActivityIndicator color="#000" /> : (
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 18, textTransform: 'uppercase' }}>
-                                {hasApplied ? 'ALREADY_APPLIED' : 'TRANSMIT_APPLICATION'}
-                            </Text>
-                        )}
-                    </TouchableOpacity>
+                <View style={{ position: 'absolute', bottom: 32, left: 24, right: 24 }}>
+                    <View style={{ borderRadius: 32, backgroundColor: hasApplied ? '#E5E7EB' : '#111' }}>
+                        <TouchableOpacity
+                            onPress={handleApply}
+                            disabled={hasApplied || applyMutation.isPending}
+                            style={{
+                                height: 60, alignItems: 'center', justifyContent: 'center', borderRadius: 32
+                            }}
+                        >
+                            {applyMutation.isPending ? <ActivityIndicator color="#fff" /> : (
+                                <Text style={{ fontFamily: 'Syne-Bold', color: hasApplied ? '#9CA3AF' : '#fff', fontSize: 16, letterSpacing: 1 }}>
+                                    {hasApplied ? 'ALREADY APPLIED' : 'APPLY FOR MISSION'}
+                                </Text>
+                            )}
+                        </TouchableOpacity>
+                    </View>
                 </View>
             )}
 
@@ -542,7 +597,7 @@ export default function DropDetailScreen() {
                 try {
                     await ratingMutation.mutateAsync({ dropId: id, rateeId: ratingTarget.rateeId, rating, comment });
                     setRatingTarget(null);
-                    showToast({ message: 'RATING_SUBMITTED_SYNC_COMPLETE', type: 'success' });
+                    showToast({ message: 'RATING_TRANSMITTED_SUCCESSFULLY', type: 'success' });
                 } catch (e: any) {
                     showToast({ message: 'FAILED_TO_SUBMIT_RATING', type: 'error' });
                 }
@@ -551,9 +606,9 @@ export default function DropDetailScreen() {
             <ReportModal isVisible={isReportModalVisible} onClose={() => setIsReportModalVisible(false)} reportedId={drop.id} type="drop" />
             <ConfirmationModal isVisible={modalConfig.visible} onClose={closeModal} onConfirm={modalConfig.onConfirm} title={modalConfig.title} message={modalConfig.message} confirmLabel={modalConfig.confirmLabel} type={modalConfig.type} loading={modalConfig.loading} />
             <Modal visible={isEditModalOpen} animationType="slide" presentationStyle="pageSheet">
-                <View style={{ flex: 1, backgroundColor: '#fff', padding: 20 }}>
-                    <TouchableOpacity onPress={() => setIsEditModalOpen(false)} style={{ alignSelf: 'flex-end', padding: 10 }}>
-                        <X size={24} color="#000" />
+                <View style={{ flex: 1, backgroundColor: '#F9FAFB', padding: 20 }}>
+                    <TouchableOpacity onPress={() => setIsEditModalOpen(false)} style={{ alignSelf: 'flex-end', padding: 12, backgroundColor: '#fff', borderRadius: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}>
+                        <X size={20} color="#000" />
                     </TouchableOpacity>
                     <CreateDrop onClose={() => setIsEditModalOpen(false)} initialDrop={drop} />
                 </View>
@@ -562,4 +617,4 @@ export default function DropDetailScreen() {
     );
 }
 
-const sectionTitleStyle = { fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, textTransform: 'uppercase' as const, letterSpacing: 2, marginBottom: 12 };
+const sectionTitleStyle = { fontFamily: 'Syne-Bold', color: '#111', fontSize: 11, textTransform: 'uppercase' as const, letterSpacing: 1.5, marginBottom: 10 };

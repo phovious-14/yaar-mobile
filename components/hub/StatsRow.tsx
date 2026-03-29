@@ -17,46 +17,54 @@ export function StatsRow({ hubRole, hostStats, seekerStats }: StatsRowProps) {
     const { data: profile } = useProfile(user?.id);
 
     return (
-        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
+        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
             {/* Left Box */}
-            <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={() => router.push({
-                    pathname: '/finance/dashboard',
-                    params: { type: hubRole === 'host' ? 'spent' : 'earned' }
-                } as any)}
-                style={{ 
-                    flex: 1, backgroundColor: '#fff', borderRadius: 0, padding: 16, 
-                    borderWidth: 1, borderColor: '#000', justifyContent: 'center',
-                    borderBottomWidth: 4, borderBottomColor: '#FF5733'
-                }}
-            >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                    {hubRole === 'host' ? <CreditCard size={12} color="#FF5733" /> : <TrendingUp size={12} color="#FF5733" />}
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1 }}>
-                        {hubRole === 'host' ? 'TOTAL_SPENT' : 'TOTAL_EARNED'}
-                    </Text>
-                </View>
-                <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 24 }}>
-                    ₹{(hubRole === 'host' ? (profile?.total_spent || 0) : (profile?.total_earned || 0)).toLocaleString('en-IN')}
-                </Text>
-            </TouchableOpacity>
-
-            {/* Right Box: Flattened */}
             <View style={{ 
-                flex: 1, backgroundColor: '#fff', borderRadius: 0, padding: 16, 
-                borderWidth: 1, borderColor: '#000', justifyContent: 'center',
-                borderBottomWidth: 4, borderBottomColor: '#FF5733'
+                flex: 1, backgroundColor: '#fff', borderRadius: 24,
+                shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3
             }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                    {hubRole === 'host' ? <ShieldCheck size={12} color="#000" /> : <TrendingDown size={12} color="#000" />}
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1 }}>
-                        {hubRole === 'host' ? 'IN_ESCROW' : 'IN_TRANSIT'}
+                <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => router.push({
+                        pathname: '/finance/dashboard',
+                        params: { type: hubRole === 'host' ? 'spent' : 'earned' }
+                    } as any)}
+                    style={{ 
+                        flex: 1, padding: 20, justifyContent: 'center',
+                    }}
+                >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#FFF3F0', alignItems: 'center', justifyContent: 'center' }}>
+                            {hubRole === 'host' ? <CreditCard size={12} color="#FF5733" /> : <TrendingUp size={12} color="#FF5733" />}
+                        </View>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.2 }}>
+                            {hubRole === 'host' ? 'Spent' : 'Earned'}
+                        </Text>
+                    </View>
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24 }}>
+                        ₹{(hubRole === 'host' ? (profile?.total_spent || 0) : (profile?.total_earned || 0)).toLocaleString('en-IN')}
+                    </Text>
+                </TouchableOpacity>
+            </View>
+
+            {/* Right Box */}
+            <View style={{ 
+                flex: 1, backgroundColor: '#111', borderRadius: 24, 
+                shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.1, shadowRadius: 20, elevation: 5
+            }}>
+                <View style={{ flex: 1, padding: 20, justifyContent: 'center' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' }}>
+                            {hubRole === 'host' ? <ShieldCheck size={12} color="#fff" /> : <TrendingDown size={12} color="#fff" />}
+                        </View>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: 'rgba(255,255,255,0.5)', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.2 }}>
+                            {hubRole === 'host' ? 'Escrow' : 'Transit'}
+                        </Text>
+                    </View>
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 24 }}>
+                        ₹{(hubRole === 'host' ? hostStats.escrow : seekerStats.pending || 0).toLocaleString('en-IN')}
                     </Text>
                 </View>
-                <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 24 }}>
-                    ₹{(hubRole === 'host' ? hostStats.escrow : seekerStats.pending || 0).toLocaleString('en-IN')}
-                </Text>
             </View>
         </View>
     );

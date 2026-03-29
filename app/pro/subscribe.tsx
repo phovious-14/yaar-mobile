@@ -3,27 +3,28 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, Bell, Crown, Flame, MapPin, Star, TrendingUp, Zap } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Dimensions, Image, ScrollView, Text, TouchableOpacity, View, Alert, ActivityIndicator } from 'react-native';
+import { Dimensions, Image, ScrollView, Text, TouchableOpacity, View, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as WebBrowser from 'expo-web-browser';
-import * as Linking from 'expo-linking';
-import { createDodoCheckoutSession } from '../../lib/api/dodo';
+import PurchasesUI from 'react-native-purchases-ui';
+import Purchases from 'react-native-purchases';
 import { useAuth } from '../../components/providers/AuthProvider';
+import { usePurchases } from '../../components/providers/PurchasesProvider';
 
 const { width } = Dimensions.get('window');
 
 export default function SubscribeScreen() {
     const router = useRouter();
     const { user } = useAuth();
+    const { isPro, isLoading } = usePurchases();
     const [role, setRole] = useState<'seeker' | 'host'>('seeker');
-    const [isProcessing, setIsProcessing] = useState<string | null>(null);
     const isSeeker = role === 'seeker';
 
     const plans = {
         seeker: [
             {
                 id: 'hustler',
-                productId: 'pdt_0NawvfWkJ6ZorXzMObyNf',
+                productId: 'prod192fd5d35d',
+                offeringId: 'ofrng5a8aab4449',
                 title: "HUSTLER",
                 subtitle: "Basic Seeker Pro",
                 color: '#a78bfa',
@@ -36,7 +37,8 @@ export default function SubscribeScreen() {
             },
             {
                 id: 'hustler_max',
-                productId: 'pdt_0NawxVucQFBvJoxMm9f6r',
+                productId: 'prod19b0e9c123',
+                offeringId: 'ofrngddbcbc5f6e',
                 title: "HUSTLER MAX",
                 subtitle: "Elite Seeker Pro",
                 color: '#8b5cf6',
@@ -52,7 +54,8 @@ export default function SubscribeScreen() {
         host: [
             {
                 id: 'mogul',
-                productId: 'pdt_0Nawxc7p7KKbOyW7vBhor',
+                productId: 'prod9b10a27c17',
+                offeringId: 'ofrngada5d2f1b2',
                 title: "MOGUL",
                 subtitle: "Basic Host Pro",
                 color: '#fbbf24',
@@ -65,7 +68,8 @@ export default function SubscribeScreen() {
             },
             {
                 id: 'mogul_max',
-                productId: 'pdt_0NawxfWBZh2SxVskMpuxM',
+                productId: 'prod8eacc5536d',
+                offeringId: 'ofrng5c706eb3f9',
                 title: "MOGUL MAX",
                 subtitle: "Elite Host Pro",
                 color: '#f59e0b',
@@ -83,43 +87,40 @@ export default function SubscribeScreen() {
     const activePlans = isSeeker ? plans.seeker : plans.host;
 
     const handleGetPlan = async (plan: typeof plans.seeker[0]) => {
-        if (!user) {
-            Alert.alert("Authentication Required", "Please log in to subscribe.");
+        if (Platform.OS === 'web') {
+            Alert.alert("Coming Soon", "Mobile subscriptions are only available in the native app.");
             return;
         }
-
-        setIsProcessing(plan.id);
         try {
-            // Get checkout URL from backend
-            const returnUrl = Linking.createURL('payment-status');
-            const response = await createDodoCheckoutSession(
-                plan.productId,
-                user.email || 'customer@example.com',
-                user.user_metadata?.name || 'Customer Name',
-                returnUrl
-            );
+            // Get all available offerings
+            const offerings = await Purchases.getOfferings();
+            console.log("Available offerings:", Object.keys(offerings.all));
+            
+            const selectedOffering = offerings.all[plan.offeringId];
 
-            // Open InAppBrowser for checkout
-            const result = await WebBrowser.openAuthSessionAsync(response.checkout_url || response.payment_link, returnUrl);
-
-            if (result.type === 'success' && result.url) {
-                const parsedUrl = Linking.parse(result.url);
-                const status = parsedUrl.queryParams?.status;
-
-                if (status === 'succeeded' || status === 'paid') {
-                    Alert.alert("Success", `You are now subscribed to ${plan.title}!`);
-                    // Optionally update local user profile/subscription status
-                } else if (status === 'failed' || status === 'cancelled') {
-                    Alert.alert("Payment Cancelled", "The payment was cancelled or failed.");
-                }
-            } else if (result.type === 'cancel' || result.type === 'dismiss') {
-                console.log('Payment checkout was dismissed');
+            if (selectedOffering) {
+                // Present the Paywall for the specific offering (Hustler, Mogul, etc.)
+                const result = await PurchasesUI.presentPaywall({
+                    offering: selectedOffering
+                });
+                console.log("Paywall result:", result);
+            } else {
+                console.warn(`Offering ${plan.offeringId} not found, falling back to current.`);
+                await PurchasesUI.presentPaywall();
             }
-        } catch (error: any) { console.log('Dodo checkout error:', error);
-            Alert.alert('Error', error.message + process.env.EXPO_PUBLIC_MODERATION_API_URL || 'Failed to open payment page');
-            console.error('Dodo checkout error:', error);
-        } finally {
-            setIsProcessing(null);
+        } catch (error: any) {
+            console.error("Paywall error:", error);
+            Alert.alert("Error", "Could not load subscription plans. Please try again later.");
+        }
+    };
+
+    const handleManageSubscription = async () => {
+        try {
+            // Present the RevenueCat Customer Center for subscription management
+            await PurchasesUI.presentCustomerCenter();
+        } catch (error) {
+            console.error("Customer Center error:", error);
+            Alert.alert("Error", "Could not open subscription management.");
         }
     };
 
@@ -182,7 +183,6 @@ export default function SubscribeScreen() {
             <View style={{ padding: 24, paddingTop: 8 }}>
                 <TouchableOpacity
                     onPress={() => handleGetPlan(plan)}
-                    disabled={isProcessing === plan.id}
                     activeOpacity={0.9}
                     style={{
                         backgroundColor: plan.color,
@@ -194,17 +194,12 @@ export default function SubscribeScreen() {
                         shadowOffset: { width: 0, height: 4 },
                         shadowOpacity: 0.2,
                         shadowRadius: 8,
-                        elevation: 6,
-                        opacity: isProcessing === plan.id ? 0.7 : 1
+                        elevation: 6
                     }}
                 >
-                    {isProcessing === plan.id ? (
-                        <ActivityIndicator color="#000" />
-                    ) : (
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 14, letterSpacing: 1 }}>
-                            GET {plan.title}
-                        </Text>
-                    )}
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 14, letterSpacing: 1 }}>
+                        GET {plan.title}
+                    </Text>
                 </TouchableOpacity>
             </View>
         </View>
@@ -273,8 +268,25 @@ export default function SubscribeScreen() {
                         </Text>
                     </View>
 
-                    {/* Cards */}
-                    {activePlans.map(renderPlanCard)}
+            {/* Cards (Custom UI fallback or additional info) */}
+            {activePlans.map(renderPlanCard)}
+
+            {/* Manage Subscription Button (Visible if Pro) */}
+            {isPro && (
+                <TouchableOpacity
+                    onPress={handleManageSubscription}
+                    style={{
+                        marginTop: 20,
+                        paddingVertical: 16,
+                        borderWidth: 1,
+                        borderColor: 'rgba(255,255,255,0.2)',
+                        borderRadius: 16,
+                        alignItems: 'center'
+                    }}
+                >
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 13 }}>MANAGE_SUBSCRIPTION</Text>
+                </TouchableOpacity>
+            )}
 
                 </ScrollView>
             </SafeAreaView>

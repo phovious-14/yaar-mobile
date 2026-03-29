@@ -70,17 +70,23 @@ export default function MapScreen() {
 
     if (permissionGranted === false) {
         return (
-            <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }}>
-                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 18, textAlign: 'center', marginBottom: 20, textTransform: 'uppercase' }}>GPS_ACCESS_REQUIRED</Text>
-                <Button variant="primary" size="lg" onPress={() => setLocationLoading(true)}>
-                    RETRY_PERMISSION
-                </Button>
+            <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }}>
+                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24, textAlign: 'center', marginBottom: 12 }}>GPS Access Required</Text>
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 14, textAlign: 'center', marginBottom: 32, lineHeight: 22 }}>
+                    We need your location to show missions happening in your immediate vicinity.
+                </Text>
+                <TouchableOpacity 
+                    onPress={() => setLocationLoading(true)}
+                    style={{ backgroundColor: '#111', paddingHorizontal: 32, paddingVertical: 16, borderRadius: 28 }}
+                >
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 15 }}>Retry Permission</Text>
+                </TouchableOpacity>
             </View>
         );
     }
 
     return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top']}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#F9FAFB' }} edges={['top']}>
             <StatusBar style="dark" />
 
             <View style={{ flex: 1, position: 'relative' }}>
@@ -90,98 +96,96 @@ export default function MapScreen() {
                     userLocation={userLocation}
                 />
 
-                {/* Overlay UI */}
-                <View style={{ position: 'absolute', top: 16, left: 16 }}>
-                    <View style={{ backgroundColor: '#fff', borderWidth: 2, borderColor: '#000', paddingHorizontal: 16, paddingVertical: 8, shadowColor: '#000', shadowOffset: { width: 3, height: 3 }, shadowOpacity: 1, shadowRadius: 0 }}>
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase', letterSpacing: 2 }}>YAAR_MAP</Text>
+                {/* Overlay UI: Minimalist Pill */}
+                <View style={{ position: 'absolute', top: 20, left: 20 }}>
+                    <View style={{ 
+                        backgroundColor: '#fff', borderRadius: 24, paddingHorizontal: 20, paddingVertical: 10, 
+                        shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 5 
+                    }}>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 14 }}>Yaar Map</Text>
                     </View>
                 </View>
 
-                {/* Bottom Drop Details */}
-                <View style={{ position: 'absolute', bottom: 100, left: 16, right: 16 }}>
+                {/* Bottom Drop Details: Floating Sheet */}
+                <View style={{ position: 'absolute', bottom: 110, left: 20, right: 20 }}>
                     {selectedDrop && (
                         <Animated.View
                             key={selectedDrop.id}
-                            entering={FadeInDown.springify().damping(12).stiffness(100)}
+                            entering={FadeInDown.springify().damping(15).stiffness(120)}
                             exiting={FadeOutDown.duration(200)}
                             layout={LinearTransition.springify()}
                             style={{
-                                borderRadius: 0,
+                                borderRadius: 28,
                                 backgroundColor: '#fff',
-                                borderWidth: 3,
-                                borderColor: '#000',
-                                padding: 20,
+                                padding: 24,
                                 shadowColor: '#000',
-                                shadowOffset: { width: 6, height: 6 }, shadowOpacity: 1, shadowRadius: 0
+                                shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.1, shadowRadius: 20, elevation: 10
                             }}
                         >
-                                {/* Type accent bar */}
-                                <View style={{
-                                    position: 'absolute', top: 0, left: 0, right: 0, height: 4,
-                                    backgroundColor: selectedDrop.type === 'Work' ? '#000' : selectedDrop.type === 'Instant' ? '#FF5733' : '#000',
-                                }} />
-
-                                {/* Close */}
+                                {/* Close Button */}
                                 <TouchableOpacity 
                                     onPress={() => setSelectedDrop(null)}
-                                    style={{ position: 'absolute', top: 12, right: 12, zIndex: 10, width: 28, height: 28, backgroundColor: '#fff', borderWidth: 2, borderColor: '#000', alignItems: 'center', justifyContent: 'center' }}
+                                    style={{ 
+                                        position: 'absolute', top: 16, right: 16, zIndex: 10, width: 32, height: 32, 
+                                        backgroundColor: '#F3F4F6', borderRadius: 16, alignItems: 'center', justifyContent: 'center' 
+                                    }}
                                 >
-                                    <Text style={{ color: '#000', fontSize: 14, fontFamily: 'SpaceGrotesk-Bold' }}>✕</Text>
+                                    <Text style={{ color: '#111', fontSize: 12, fontFamily: 'SpaceGrotesk-Bold' }}>✕</Text>
                                 </TouchableOpacity>
-
+ 
                                 {/* Header: Type + Host */}
-                                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
                                     <View style={{
-                                        backgroundColor: selectedDrop.type === 'Instant' ? '#FF5733' : '#000',
-                                        paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: '#000'
+                                        backgroundColor: selectedDrop.type === 'Instant' ? '#FFF3F0' : '#F3F4F6',
+                                        paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12
                                     }}>
                                         <Text style={{
                                             fontFamily: 'SpaceGrotesk-Bold',
-                                            color: '#fff',
-                                            fontSize: 9, textTransform: 'uppercase', letterSpacing: 1,
-                                        }}>{selectedDrop.type === 'Instant' ? 'URGENT' : selectedDrop.type}</Text>
+                                            color: selectedDrop.type === 'Instant' ? '#FF5733' : '#4B5563',
+                                            fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5,
+                                        }}>{selectedDrop.type === 'Instant' ? 'URGENT' : (selectedDrop.type === 'Work' ? 'MISSION' : selectedDrop.type)}</Text>
                                     </View>
                                     {selectedDrop.host?.name && (
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, marginLeft: 8, textTransform: 'uppercase' }}>
-                                             {selectedDrop.host.name}
+                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11, marginLeft: 10 }}>
+                                             by {selectedDrop.host.name}
                                         </Text>
                                     )}
                                 </View>
-
+ 
                                 {/* Title */}
-                                <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 20, marginBottom: 8, paddingRight: 30, textTransform: 'uppercase', fontStyle: 'italic' }}>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 22, marginBottom: 10, paddingRight: 40 }}>
                                     {selectedDrop.title}
                                 </Text>
-
+ 
                                 {/* Description */}
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#444', fontSize: 13, lineHeight: 18, marginBottom: 18, textTransform: 'uppercase' }} numberOfLines={2}>
-                                    {selectedDrop.description || "NO_DESCRIPTION_PROVIDED"}
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 14, lineHeight: 22, marginBottom: 20 }} numberOfLines={2}>
+                                    {selectedDrop.description || "No description provided"}
                                 </Text>
-
+ 
                                 {/* Footer: Bounty + CTA */}
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                                     <View>
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 2 }}>
+                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 }}>
                                             BOUNTY
                                         </Text>
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 24 }}>
+                                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28 }}>
                                             ₹{selectedDrop.bounty}
                                         </Text>
                                     </View>
-
+ 
                                     <TouchableOpacity
                                         onPress={() => router.push(`/drop/${selectedDrop.id}` as any)}
                                         style={{
-                                            backgroundColor: '#FF5733',
-                                            paddingHorizontal: 24, paddingVertical: 12,
-                                            borderWidth: 3, borderColor: '#000',
-                                            shadowColor: '#000', shadowOffset: { width: 3, height: 3 }, shadowOpacity: 1, shadowRadius: 0
+                                            backgroundColor: '#111',
+                                            paddingHorizontal: 28, paddingVertical: 14,
+                                            borderRadius: 24,
+                                            shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 4
                                         }}
                                     >
                                         <Text
-                                            style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase' }}
+                                            style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 14 }}
                                         >
-                                            OPEN →
+                                            View Mission
                                         </Text>
                                     </TouchableOpacity>
                                 </View>

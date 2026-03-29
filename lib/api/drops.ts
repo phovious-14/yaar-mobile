@@ -168,12 +168,14 @@ export async function fetchDrops({ location, search, type, page = 0, limit = 10 
         .order('created_at', { ascending: false });
 
     if (type && type !== 'all') {
-        query = query.eq('type', type);
+        query = query.or(`type.eq.${type},dynamic_category.eq.${type}`);
     }
 
     if (search && search.trim()) {
         const searchTerm = `%${search.trim()}%`;
-        query = query.or(`title.ilike.${searchTerm},description.ilike.${searchTerm},location_name.ilike.${searchTerm}`);
+        // Search in title, description, location, AND dynamic_category
+        // Note: For tags (array), exact containment is easier via Supabase, but partial text fields are handled here.
+        query = query.or(`title.ilike.${searchTerm},description.ilike.${searchTerm},location_name.ilike.${searchTerm},dynamic_category.ilike.${searchTerm}`);
     }
 
     if (location) {

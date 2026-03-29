@@ -22,20 +22,26 @@ export default function UserProfileScreen() {
 
     if (isLoading) {
         return (
-            <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center' }}>
                 <StatusBar style="dark" />
-                <ActivityIndicator size="large" color="#000" />
+                <ActivityIndicator size="large" color="#111" />
             </View>
         );
     }
 
     if (!profile) {
         return (
-            <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
                 <StatusBar style="dark" />
-                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 16, textTransform: 'uppercase' }}>PROFILE_NOT_FOUND</Text>
-                <TouchableOpacity onPress={() => router.back()} style={{ marginTop: 24, padding: 12, borderWidth: 1, borderColor: '#000' }}>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12 }}>RETRY</Text>
+                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24, textAlign: 'center' }}>Profile Not Found</Text>
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 14, textAlign: 'center', marginTop: 12 }}>
+                    The user node you are looking for does not exist on the grid.
+                </Text>
+                <TouchableOpacity 
+                    onPress={() => router.back()} 
+                    style={{ marginTop: 32, paddingHorizontal: 32, paddingVertical: 16, backgroundColor: '#111', borderRadius: 28 }}
+                >
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 14 }}>Go Back</Text>
                 </TouchableOpacity>
             </View>
         );
@@ -59,81 +65,83 @@ export default function UserProfileScreen() {
     };
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#fff' }}>
+        <View style={{ flex: 1, backgroundColor: '#F9FAFB' }}>
             <StatusBar style="dark" />
-            <View style={{ height: 4, backgroundColor: '#000' }} />
 
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
                 <ScrollView contentContainerStyle={{ paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
                     {/* Header */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 }}>
-                        <TouchableOpacity onPress={() => router.back()} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                            <ArrowLeft size={20} color="#000" />
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 13, textTransform: 'uppercase' }}>BACK_UI</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16 }}>
+                        <TouchableOpacity onPress={() => router.back()} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 }}>
+                                <ArrowLeft size={20} color="#111" />
+                            </View>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 14 }}>Back</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={handleShare} style={{ padding: 8, backgroundColor: '#fff', borderWidth: 1, borderColor: '#000' }}>
-                            <Share2 size={18} color="#000" />
+                        <TouchableOpacity onPress={handleShare} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 }}>
+                            <Share2 size={18} color="#111" />
                         </TouchableOpacity>
                     </View>
 
-                    {/* Referral Card: Flattened */}
+                    {/* Referral Card: Lifted Premium */}
                     {user?.id === effectiveId && (
                         <TouchableOpacity
                             onPress={() => router.push('/referrals' as any)}
                             style={{
-                                marginHorizontal: 20, marginBottom: 24, padding: 20,
-                                backgroundColor: '#FF5733', borderRadius: 0, borderWidth: 1, borderColor: '#000',
-                                flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'
+                                marginHorizontal: 20, marginBottom: 32, padding: 24,
+                                backgroundColor: '#111', borderRadius: 28,
+                                flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                                shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.2, shadowRadius: 20, elevation: 10
                             }}
                         >
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                                <View style={{ width: 44, height: 44, borderRadius: 0, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
-                                    <Gift size={24} color="#fff" />
+                                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' }}>
+                                    <Gift size={24} color="#FF5733" />
                                 </View>
                                 <View>
-                                    <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 18, textTransform: 'uppercase' }}>INVITE_NETWORK</Text>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 10 }}>EARN_REPUTATIONS</Text>
+                                    <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18 }}>Invite Network</Text>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: 'rgba(255,255,255,0.6)', fontSize: 11 }}>EARN REPUTATIONS & REWARDS</Text>
                                 </View>
                             </View>
-                            <Zap size={20} color="#000" />
+                            <ArrowLeft size={20} color="#fff" style={{ transform: [{ scaleX: -1 }] }} />
                         </TouchableOpacity>
                     )}
 
                     {/* Profile Hero */}
                     <View style={{ alignItems: 'center', paddingBottom: 32 }}>
                         <View style={{
-                            width: 100, height: 100, borderRadius: 0,
-                            backgroundColor: '#fff', borderWidth: 1, borderColor: '#000',
-                            alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: 16,
+                            width: 120, height: 120, borderRadius: 60,
+                            backgroundColor: '#fff', padding: 4,
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.1, shadowRadius: 16, elevation: 5,
+                            marginBottom: 20,
                         }}>
                             <Image
                                 source={{ uri: avatar }}
-                                style={{ width: 92, height: 92, borderRadius: 0 }}
+                                style={{ width: '100%', height: '100%', borderRadius: 56 }}
                                 contentFit="cover"
                                 transition={500}
                             />
                         </View>
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 28, textAlign: 'center', textTransform: 'uppercase', fontStyle: 'italic' }}>{profile.name}</Text>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 32, textAlign: 'center' }}>{profile.name}</Text>
 
                         {/* Reputation Tag */}
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 }}>
-                            <View style={{ backgroundColor: '#000', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 0 }}>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 12 }}>{profile.reputation || 0} REP</Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
+                            <View style={{ backgroundColor: '#F3F4F6', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 }}>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#4B5563', fontSize: 12 }}>{profile.reputation || 0} Rep</Text>
                             </View>
                             {avgRating && avgRating.count > 0 && (
-                                <View style={{ backgroundColor: '#FF5733', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 0, borderWidth: 1, borderColor: '#000' }}>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12 }}>{avgRating.average} ★</Text>
+                                <View style={{ backgroundColor: '#FFF3F0', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 }}>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 12 }}>{avgRating.average} ★</Text>
                                 </View>
                             )}
                         </View>
 
                         {/* Bio */}
                         {profile.bio && (
-                            <View style={{ paddingHorizontal: 30, marginTop: 20 }}>
-                                <View style={{ height: 2, backgroundColor: '#eee', marginBottom: 12 }} />
+                            <View style={{ paddingHorizontal: 40, marginTop: 24 }}>
                                 <Text style={{
-                                    fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 13, textAlign: 'center',
-                                    lineHeight: 20, maxWidth: 300, textTransform: 'uppercase'
+                                    fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 14, textAlign: 'center',
+                                    lineHeight: 22, maxWidth: 300
                                 }}>
                                     {profile.bio}
                                 </Text>
@@ -141,50 +149,57 @@ export default function UserProfileScreen() {
                         )}
                     </View>
 
-                    {/* Drop Stats: Flattened Grid */}
-                    <View style={{ flexDirection: 'row', marginHorizontal: 20, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#000', marginBottom: 30 }}>
-                        <View style={{ flex: 1, paddingVertical: 20, alignItems: 'center', borderRightWidth: 1, borderColor: '#000' }}>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 26 }}>
+                    {/* Drop Stats: Soft Grid */}
+                    <View style={{ flexDirection: 'row', marginHorizontal: 20, backgroundColor: '#fff', borderRadius: 24, padding: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3, marginBottom: 32 }}>
+                        <View style={{ flex: 1, paddingVertical: 24, alignItems: 'center' }}>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28 }}>
                                 {dropStats?.totalPosted ?? '0'}
                             </Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1, marginTop: 4 }}>
-                                DROPS_POSTED
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginTop: 4 }}>
+                                Drops Posted
                             </Text>
                         </View>
-                        <View style={{ flex: 1, paddingVertical: 20, alignItems: 'center' }}>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 26 }}>
+                        <View style={{ width: 1, backgroundColor: '#F3F4F6', marginVertical: 20 }} />
+                        <View style={{ flex: 1, paddingVertical: 24, alignItems: 'center' }}>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28 }}>
                                 {dropStats?.totalCompleted ?? '0'}
                             </Text>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 9, textTransform: 'uppercase', letterSpacing: 1, marginTop: 4 }}>
-                                MISSIONS_DONE
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginTop: 4 }}>
+                                Missions Done
                             </Text>
                         </View>
                     </View>
 
                     {/* Information Stack */}
                     <View style={{ paddingHorizontal: 20, gap: 12 }}>
-                        {/* Expertise Block: Simplified */}
+                        {/* Expertise Block: Soft Pills */}
                         {profile.available_for && profile.available_for.length > 0 && (
-                            <View style={{ paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#eee', marginBottom: 12 }}>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, textTransform: 'uppercase', letterSpacing: 2, marginBottom: 8 }}>// EXPERTISE_STACK</Text>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 13, textTransform: 'uppercase' }}>
-                                    {profile.available_for.join(' / ')}
-                                </Text>
+                            <View style={{ marginBottom: 20 }}>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>Expertise Stack</Text>
+                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                                    {profile.available_for.map((skill: string) => (
+                                        <View key={skill} style={{ backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1 }}>
+                                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#4B5563', fontSize: 13 }}>{skill}</Text>
+                                        </View>
+                                    ))}
+                                </View>
                             </View>
                         )}
 
-                        <View style={{ flexDirection: 'row', gap: 12 }}>
+                        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 24 }}>
                             {/* Gender */}
                             {profile.gender && (
                                 <View style={{
                                     flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12,
-                                    backgroundColor: '#fff', borderRadius: 0, padding: 16,
-                                    borderWidth: 1, borderColor: '#000',
+                                    backgroundColor: '#fff', borderRadius: 24, padding: 20,
+                                    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3
                                 }}>
-                                    <Shield size={18} color="#000" />
+                                    <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
+                                        <Shield size={18} color="#111" />
+                                    </View>
                                     <View>
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 8, textTransform: 'uppercase' }}>NODE_GENDER</Text>
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, marginTop: 2, textTransform: 'uppercase' }}>{profile.gender}</Text>
+                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 9, textTransform: 'uppercase' }}>Node Gender</Text>
+                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 14 }}>{profile.gender}</Text>
                                     </View>
                                 </View>
                             )}
@@ -192,13 +207,15 @@ export default function UserProfileScreen() {
                             {/* Join Date */}
                             <View style={{
                                 flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12,
-                                backgroundColor: '#fff', borderRadius: 0, padding: 16,
-                                borderWidth: 1, borderColor: '#000',
+                                backgroundColor: '#fff', borderRadius: 24, padding: 20,
+                                shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3
                             }}>
-                                <Calendar size={18} color="#000" />
+                                <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
+                                    <Calendar size={18} color="#111" />
+                                </View>
                                 <View>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 8, textTransform: 'uppercase' }}>NODE_ACTIVE_SINCE</Text>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, marginTop: 2, textTransform: 'uppercase' }}>{joinDate}</Text>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 9, textTransform: 'uppercase' }}>Active Since</Text>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 14 }}>{joinDate}</Text>
                                 </View>
                             </View>
                         </View>
@@ -206,32 +223,31 @@ export default function UserProfileScreen() {
                         {/* Reviews Section */}
                         {ratings.length > 0 && (
                             <View style={{ marginTop: 24 }}>
-                                <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 20, marginBottom: 20, textTransform: 'uppercase', fontStyle: 'italic' }}>
-                                    RATING_TRANSACTIONS ({ratings.length})
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 22, marginBottom: 20 }}>
+                                    Rating Transactions ({ratings.length})
                                 </Text>
-                                <View>
-                                    {ratings.map((r: any) => (
-                                        <View key={r.id} style={{
-                                            paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#eee'
-                                        }}>
-                                            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                                                    <View>
-                                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 9 }}>{new Date(r.created_at).toLocaleDateString()}</Text>
+                                <View style={{ backgroundColor: '#fff', borderRadius: 24, padding: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5 }}>
+                                    {ratings.map((r: any, idx: number) => {
+                                        const isLast = idx === ratings.length - 1;
+                                        return (
+                                            <View key={r.id} style={{
+                                                padding: 20, borderBottomWidth: isLast ? 0 : 1, borderBottomColor: '#F3F4F6'
+                                            }}>
+                                                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11 }}>{new Date(r.created_at).toLocaleDateString()}</Text>
+                                                    <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: '#FFF3F0', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 13 }}>{r.rating}</Text>
+                                                        <Star size={12} color="#FF5733" fill="#FF5733" />
                                                     </View>
                                                 </View>
-                                                <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
-                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 12 }}>{r.rating}</Text>
-                                                    <Star size={12} color="#FF5733" fill="#FF5733" />
-                                                </View>
+                                                {r.comment && (
+                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 14, lineHeight: 20 }}>
+                                                        "{r.comment}"
+                                                    </Text>
+                                                )}
                                             </View>
-                                            {r.comment && (
-                                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#666', fontSize: 12, lineHeight: 18, textTransform: 'uppercase' }}>
-                                                    "{r.comment}"
-                                                </Text>
-                                            )}
-                                        </View>
-                                    ))}
+                                        );
+                                    })}
                                 </View>
                             </View>
                         )}

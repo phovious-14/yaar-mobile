@@ -73,31 +73,42 @@ export default function HubScreen() {
 
     if (!user) {
         return (
-            <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+            <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
                 <StatusBar style="dark" />
+                
+                {/* Icon Wrapper */}
                 <View style={{
-                    width: 72, height: 72, borderRadius: 0, backgroundColor: '#fff',
+                    width: 80, height: 80, borderRadius: 40, backgroundColor: '#F3F4F6',
                     alignItems: 'center', justifyContent: 'center', marginBottom: 24,
-                    borderWidth: 1, borderColor: '#000'
                 }}>
-                    <Wallet size={32} color="#000" />
+                    <Wallet size={36} color="#111" />
                 </View>
-                <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 24, textAlign: 'center', marginBottom: 12, textTransform: 'uppercase', fontStyle: 'italic' }}>My Hub</Text>
-                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 11, textAlign: 'center', marginBottom: 40, maxWidth: 280, textTransform: 'uppercase', lineHeight: 18, letterSpacing: 1 }}>
-                    Track your earnings, manage reputation, and view your mission history.
+
+                {/* Typography */}
+                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28, textAlign: 'center', marginBottom: 12 }}>Your Hub</Text>
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 14, textAlign: 'center', marginBottom: 40, maxWidth: 300, lineHeight: 22 }}>
+                    Track your earnings, manage your reputation, and view your mission history inside your command center.
                 </Text>
-                <TouchableOpacity
-                    onPress={() => signInWithGoogle()}
-                    style={{
-                        width: '100%', height: 56, borderRadius: 0,
-                        backgroundColor: '#fff', flexDirection: 'row',
-                        alignItems: 'center', justifyContent: 'center', gap: 12,
-                        borderWidth: 1, borderColor: '#000'
-                    }}
-                >
-                    <Image source={{ uri: "https://www.google.com/favicon.ico" }} style={{ width: 22, height: 22 }} contentFit="contain" />
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 14, textTransform: 'uppercase' }}>Sign in with Google</Text>
-                </TouchableOpacity>
+
+                {/* Action Button */}
+                <View style={{
+                    width: '100%',
+                    borderRadius: 28,
+                    backgroundColor: '#fff',
+                    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3
+                }}>
+                    <TouchableOpacity
+                        onPress={() => signInWithGoogle()}
+                        style={{
+                            width: '100%', height: 56, borderRadius: 28,
+                            flexDirection: 'row',
+                            alignItems: 'center', justifyContent: 'center', gap: 12,
+                        }}
+                    >
+                        <Image source={{ uri: "https://www.google.com/favicon.ico" }} style={{ width: 22, height: 22 }} contentFit="contain" />
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 15 }}>Sign in with Google</Text>
+                    </TouchableOpacity>
+                </View>
             </View>
         );
     }

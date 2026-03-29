@@ -23,7 +23,7 @@ export default {
             ]
         },
         "android": {
-            "versionCode": 5,
+            "versionCode": 9,
             "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
                 "backgroundColor": "#000000",

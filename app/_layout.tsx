@@ -20,6 +20,7 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 
 import { AuthProvider } from '@/components/providers/AuthProvider';
+import { PurchasesProvider } from '@/components/providers/PurchasesProvider';
 import { ToastProvider } from '@/components/providers/ToastProvider';
 import { useLocationTracking } from '@/hooks/use-location-tracking';
 import { usePushNotifications } from '@/hooks/use-push-notifications';
@@ -62,7 +63,8 @@ export default function Layout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <ToastProvider>
+          <PurchasesProvider>
+            <ToastProvider>
             <View style={{ flex: 1, backgroundColor: 'black' }}>
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'black' } }}>
                 <Stack.Screen name="(tabs)" />
@@ -75,6 +77,7 @@ export default function Layout() {
               <StatusBar style="light" />
             </View>
           </ToastProvider>
+          </PurchasesProvider>
         </AuthProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>

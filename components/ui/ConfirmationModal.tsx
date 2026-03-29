@@ -8,23 +8,23 @@ export type ModalType = 'question' | 'success' | 'error' | 'info';
 const TYPE_CONFIG = {
     question: {
         icon: CircleHelp,
-        color: '#000',
-        bg: '#fff',
+        color: '#111',
+        bg: '#F3F4FB',
     },
     success: {
         icon: CheckCircle2,
-        color: '#000',
-        bg: '#fff',
+        color: '#10b981',
+        bg: '#ecfdf5',
     },
     error: {
         icon: X,
-        color: '#FF5733',
-        bg: '#fff',
+        color: '#ef4444',
+        bg: '#fef2f2',
     },
     info: {
         icon: AlertCircle,
-        color: '#000',
-        bg: '#fff',
+        color: '#3b82f6',
+        bg: '#eff6ff',
     },
 };
 
@@ -62,7 +62,7 @@ export function ConfirmationModal({
             animationType="slide"
             onRequestClose={onClose}
         >
-            <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.85)' }}>
+            <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
                 <TouchableOpacity
                     style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
                     activeOpacity={1}
@@ -71,60 +71,47 @@ export function ConfirmationModal({
 
                 <View style={{
                     backgroundColor: '#FFFFFF',
-                    borderRadius: 0,
-                    borderTopWidth: 8,
-                    borderTopColor: '#000',
+                    borderTopLeftRadius: 32,
+                    borderTopRightRadius: 32,
                     paddingBottom: insets.bottom || 24,
                     maxHeight: '85%',
-                    borderLeftWidth: 1,
-                    borderRightWidth: 1,
-                    borderColor: '#000',
+                    shadowColor: '#000', shadowOffset: { width: 0, height: -10 }, shadowOpacity: 0.1, shadowRadius: 20, elevation: 15
                 }}>
                     <View style={{ padding: 32, alignItems: 'center' }}>
                         {/* Handle */}
-                        <View style={{ width: 60, height: 4, backgroundColor: '#000', borderRadius: 0, marginBottom: 32 }} />
+                        <View style={{ width: 40, height: 4, backgroundColor: '#F3F4F6', borderRadius: 2, marginBottom: 32 }} />
 
                         {/* Icon Block */}
                         <View style={{
-                            width: 72,
-                            height: 72,
-                            borderRadius: 0,
-                            backgroundColor: '#fff',
+                            width: 80,
+                            height: 80,
+                            borderRadius: 40,
+                            backgroundColor: config.bg,
                             alignItems: 'center',
                             justifyContent: 'center',
-                            marginBottom: 20,
-                            borderWidth: 3,
-                            borderColor: '#000',
-                            shadowColor: '#000',
-                            shadowOffset: { width: 4, height: 4 },
-                            shadowOpacity: 1,
-                            shadowRadius: 0,
+                            marginBottom: 24,
                         }}>
-                            <Icon size={36} color={config.color} />
+                            <Icon size={40} color={config.color} />
                         </View>
 
                         <Text style={{
                             fontFamily: 'Syne-Bold',
-                            fontSize: 24,
-                            color: '#000',
+                            fontSize: 28,
+                            color: '#111',
                             textAlign: 'center',
-                            marginBottom: 8,
-                            textTransform: 'uppercase',
-                            fontStyle: 'italic',
-                            tracking: -1,
+                            marginBottom: 12,
                         }}>
                             {title}
                         </Text>
 
                         <Text style={{
                             fontFamily: 'SpaceGrotesk-Bold',
-                            fontSize: 14,
-                            color: '#444',
+                            fontSize: 15,
+                            color: '#6B7280',
                             textAlign: 'center',
-                            lineHeight: 20,
+                            lineHeight: 22,
                             paddingHorizontal: 10,
                             marginBottom: 40,
-                            textTransform: 'uppercase',
                         }}>
                             {message}
                         </Text>
@@ -135,23 +122,18 @@ export function ConfirmationModal({
                                     onPress={onConfirm}
                                     disabled={loading}
                                     style={{
-                                        backgroundColor: '#FF5733',
-                                        paddingVertical: 18,
-                                        borderRadius: 0,
+                                        backgroundColor: '#111',
+                                        paddingVertical: 20,
+                                        borderRadius: 30,
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        borderWidth: 3,
-                                        borderColor: '#000',
-                                        shadowColor: '#000',
-                                        shadowOffset: { width: 4, height: 4 },
-                                        shadowOpacity: 1,
-                                        shadowRadius: 0,
+                                        shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 8,
                                         flexDirection: 'row',
                                         gap: 8,
                                     }}
                                 >
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 13, textTransform: 'uppercase', letterSpacing: 2 }}>
-                                        {loading ? 'PROCESSING...' : confirmLabel}
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 16 }}>
+                                        {loading ? 'Processing...' : confirmLabel}
                                     </Text>
                                 </TouchableOpacity>
                             )}
@@ -162,13 +144,11 @@ export function ConfirmationModal({
                                 style={{
                                     backgroundColor: '#fff',
                                     paddingVertical: 18,
-                                    borderRadius: 0,
+                                    borderRadius: 30,
                                     alignItems: 'center',
-                                    borderWidth: 2,
-                                    borderColor: '#000',
                                 }}
                             >
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1 }}>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 14 }}>
                                     {cancelLabel}
                                 </Text>
                             </TouchableOpacity>
