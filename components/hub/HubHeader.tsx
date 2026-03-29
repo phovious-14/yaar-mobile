@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Edit3, HelpCircle, LogOut } from 'lucide-react-native';
+import { Settings } from 'lucide-react-native';
 import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import Theme from '../../constants/Theme';
@@ -33,29 +33,13 @@ export function HubHeader() {
                     </View>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 10 }}>
-                    <TouchableOpacity 
-                        onPress={() => router.push('/profile/edit')} 
-                        style={{ 
-                            padding: 12, backgroundColor: '#F3F4F6', borderRadius: 14
-                        }}
-                    >
-                        <Edit3 size={18} color="#111" />
-                    </TouchableOpacity>
                     <TouchableOpacity
-                        onPress={() => router.push('/support')}
+                        onPress={() => router.push('/settings' as any)}
                         style={{
                             padding: 12, backgroundColor: '#F3F4F6', borderRadius: 14
                         }}
                     >
-                        <HelpCircle size={18} color="#111" />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                        onPress={() => signOut()}
-                        style={{
-                            padding: 12, backgroundColor: '#F3F4F6', borderRadius: 14
-                        }}
-                    >
-                        <LogOut size={18} color="#ef4444" />
+                        <Settings size={18} color="#111" />
                     </TouchableOpacity>
                 </View>
             </View>

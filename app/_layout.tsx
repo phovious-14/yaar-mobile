@@ -26,6 +26,7 @@ import { useLocationTracking } from '@/hooks/use-location-tracking';
 import { usePushNotifications } from '@/hooks/use-push-notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import '@/lib/tasks/location-task';
 
 const queryClient = new QueryClient({
   defaultOptions: {

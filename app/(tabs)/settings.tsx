@@ -1,0 +1,184 @@
+import { useQueryClient } from '@tanstack/react-query';
+import * as Location from 'expo-location';
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { ChevronRight, LogOut, MapPin, User, Shield, Info, Bell, Zap } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, DeviceEventEmitter, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../../components/providers/AuthProvider';
+import { useToast } from '../../components/providers/ToastProvider';
+import { seedDrops } from '../../lib/api';
+import Theme from '../../constants/Theme';
+
+export default function SettingsTab() {
+    const router = useRouter();
+    const queryClient = useQueryClient();
+    const { user, signOut } = useAuth();
+    const { showToast } = useToast();
+    
+    const [isTrackingEnabled, setIsTrackingEnabled] = useState(false);
+    const [isSeeding, setIsSeeding] = useState(false);
+
+    // ─── Tracking Preference Logic ─────────────────
+    useEffect(() => {
+        const checkTrackingStatus = async () => {
+            try {
+                const storage = await import('@react-native-async-storage/async-storage').then(m => m.default);
+                const storedEnabled = await storage.getItem('@yaar_tracking_enabled');
+                setIsTrackingEnabled(storedEnabled === 'true');
+            } catch (e) {
+                console.error('Error checking tracking status', e);
+            }
+        };
+        checkTrackingStatus();
+    }, []);
+
+    const toggleTracking = async (value: boolean) => {
+        try {
+            setIsTrackingEnabled(value);
+            const storage = await import('@react-native-async-storage/async-storage').then(m => m.default);
+            await storage.setItem('@yaar_tracking_enabled', value ? 'true' : 'false');
+            DeviceEventEmitter.emit('yaar_tracking_preference_changed');
+            showToast({ 
+                message: value ? 'Background monitoring enabled' : 'Background monitoring disabled', 
+                type: 'success' 
+            });
+        } catch (e) {
+            console.error('Error saving tracking status', e);
+        }
+    };
+
+    // ─── Developer Seed Logic ─────────────────
+    const handleSeed = async () => {
+        setIsSeeding(true);
+        try {
+            const { status } = await Location.requestForegroundPermissionsAsync();
+            if (status !== 'granted') {
+                showToast({ message: 'Location permission needed to seed drops', type: 'error' });
+                return;
+            }
+            const loc = await Location.getCurrentPositionAsync({});
+            await seedDrops(loc.coords.latitude, loc.coords.longitude);
+            await seedDrops(loc.coords.latitude, loc.coords.longitude);
+            showToast({ message: 'Dummy drops added to your current grid!', type: 'success' });
+        } catch (e) {
+            console.error(e);
+            showToast({ message: 'Failed to seed drops', type: 'error' });
+        } finally {
+            setIsSeeding(false);
+        }
+    };
+
+    const SettingRow = ({ icon: Icon, label, description, right, onPress, destructive }: any) => (
+        <TouchableOpacity 
+            activeOpacity={onPress ? 0.7 : 1}
+            onPress={onPress}
+            style={{
+                flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6'
+            }}
+        >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: destructive ? '#FEF2F2' : '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon size={20} color={destructive ? '#EF4444' : '#111'} />
+                </View>
+                <View style={{ flex: 1 }}>
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: destructive ? '#EF4444' : '#111', fontSize: 15 }}>{label}</Text>
+                    {description && <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11, marginTop: 2 }}>{description}</Text>}
+                </View>
+            </View>
+            {right ? right : (onPress ? <ChevronRight size={18} color="#D1D5DB" /> : null)}
+        </TouchableOpacity>
+    );
+
+    return (
+        <View style={{ flex: 1, backgroundColor: '#fff' }}>
+            <StatusBar style="dark" />
+            <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+                {/* Header (No Back Button in Tab) */}
+                <View style={{ paddingHorizontal: 20, paddingVertical: 16 }}>
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24 }}>Settings</Text>
+                </View>
+
+                <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingBottom: 100 }} showsVerticalScrollIndicator={false}>
+                    
+                    {/* Account Section */}
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16, marginTop: 8 }}>Account</Text>
+                    <View style={{ backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderWidth: 1, borderColor: '#F3F4F6' }}>
+                        <SettingRow 
+                            icon={User} 
+                            label="Edit Profile" 
+                            description="Change your avatar, name, and bio"
+                            onPress={() => router.push('/profile/edit')} 
+                        />
+                        <SettingRow 
+                            icon={Shield} 
+                            label="Privacy & Security" 
+                            description="Manage your data and visibility"
+                            onPress={() => {}} 
+                        />
+                        <SettingRow 
+                            icon={LogOut} 
+                            label="Sign Out" 
+                            destructive
+                            onPress={() => signOut()} 
+                        />
+                    </View>
+
+                    {/* Monitoring Section */}
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>Grid Monitoring</Text>
+                    <View style={{ backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderWidth: 1, borderColor: '#F3F4F6' }}>
+                        <SettingRow 
+                            icon={Bell} 
+                            label="Background Tracking" 
+                            description="Receive mission alerts when app is closed"
+                            right={
+                                <Switch
+                                    value={isTrackingEnabled}
+                                    onValueChange={toggleTracking}
+                                    trackColor={{ false: '#F3F4F6', true: '#111' }}
+                                    thumbColor="#fff"
+                                    ios_backgroundColor="#F3F4F6"
+                                />
+                            }
+                        />
+                    </View>
+
+                    {/* Support Section */}
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>Support</Text>
+                    <View style={{ backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderWidth: 1, borderColor: '#F3F4F6' }}>
+                        <SettingRow 
+                            icon={Info} 
+                            label="Help Center" 
+                            onPress={() => router.push('/support')} 
+                        />
+                        <SettingRow 
+                            icon={Shield} 
+                            label="Terms of Service" 
+                            onPress={() => {}} 
+                        />
+                    </View>
+
+                    {/* Developer Options - Only in non-production */}
+                    {process.env.EXPO_PUBLIC_ENVIRONMENT !== 'production' ? (
+                        <>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#6B7280', fontSize: 14, marginBottom: 16, textTransform: 'uppercase', letterSpacing: 1 }}>Developer Sandbox</Text>
+                            <View style={{ backgroundColor: '#FAFBFB', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderStyle: 'dashed', borderWidth: 1, borderColor: '#D1D5DB' }}>
+                                <SettingRow 
+                                    icon={Zap} 
+                                    label="Seed Dummy Drops" 
+                                    description="Add simulated missions to your current grid"
+                                    right={isSeeding ? <ActivityIndicator size="small" color="#FF5733" /> : null}
+                                    onPress={handleSeed} 
+                                />
+                            </View>
+                        </>
+                    ) : null}
+
+                    <Text style={{ textAlign: 'center', fontFamily: 'SpaceGrotesk-Bold', color: '#D1D5DB', fontSize: 12 }}>Version 1.0.4 (Beta)</Text>
+                </ScrollView>
+            </SafeAreaView>
+        </View>
+    );
+}

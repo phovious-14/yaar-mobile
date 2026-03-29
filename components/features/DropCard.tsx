@@ -77,28 +77,28 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
                 activeOpacity={0.8}
                 onPress={onPress}
                 style={{
-                    marginBottom: 16, 
+                    marginBottom: 12, 
                     borderRadius: 16, 
                     backgroundColor: '#fff',
                     shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 6 },
+                    shadowOffset: { width: 0, height: 4 },
                     shadowOpacity: 0.05,
-                    shadowRadius: 12,
-                    elevation: 3,
+                    shadowRadius: 10,
+                    elevation: 2,
                     overflow: 'hidden',
                 }}
             >
                 {/* Header: User Info & Bounty */}
                 <View style={{
                     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-                    paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12
+                    paddingHorizontal: 12, paddingTop: 12, paddingBottom: 8
                 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                     <Image 
                         source={{ uri: hostAvatar }} 
                         style={{ 
-                            width: 42, height: 42, 
-                            borderRadius: 21, 
+                            width: 32, height: 32, 
+                            borderRadius: 16, 
                             backgroundColor: '#F3F4F6'
                         }} 
                         contentFit="cover" 
@@ -126,7 +126,7 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
                     <Text style={{
                         fontFamily: 'SpaceGrotesk-Bold',
                         color: '#111',
-                        fontSize: 20,
+                        fontSize: 17,
                     }}>₹{(drop.bounty || 0).toLocaleString()}</Text>
                 </View>
             </View>
@@ -135,7 +135,7 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
             {drop.image_url && (
                 <View style={{
                     width: '100%',
-                    height: 200,
+                    height: 130,
                     backgroundColor: '#F9FAFB',
                 }}>
                     <Image
@@ -148,21 +148,21 @@ export function DropCard({ drop, userLocation, onPress }: DropCardProps) {
             )}
 
             {/* Content Section */}
-            <View style={{ paddingHorizontal: 16, paddingVertical: 16 }}>
+            <View style={{ paddingHorizontal: 12, paddingVertical: 10 }}>
                 <Text style={{
-                    fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, lineHeight: 24, marginBottom: 8,
+                    fontFamily: 'Syne-Bold', color: '#111', fontSize: 15, lineHeight: 20, marginBottom: 6,
                 }} numberOfLines={2}>{drop.title}</Text>
 
                 {drop.description ? (
                     <Text
-                        style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 13, lineHeight: 20, marginBottom: 16 }}
+                        style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 12, lineHeight: 18, marginBottom: 12 }}
                         numberOfLines={2}
                     >{drop.description}</Text>
-                ) : <View style={{ marginBottom: 16 }} />}
+                ) : <View style={{ marginBottom: 12 }} />}
 
                 {/* Skills/Tags: Styled as Soft Pills */}
                 {Array.isArray(drop.skills_required || drop.tags) && (drop.skills_required || drop.tags)!.length > 0 && (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
                         {(drop.skills_required || drop.tags)!.slice(0, 3).map((t, i) => (
                             <View key={i} style={{ backgroundColor: '#F3F4F6', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
                                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#4B5563', fontSize: 10, textTransform: 'capitalize' }}>

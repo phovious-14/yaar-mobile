@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { MapPin, Search, User, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Animated, AppState, FlatList, Image, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DropCard } from '../../components/features/DropCard';
 import { Ticker } from '../../components/features/Ticker';
@@ -15,9 +15,6 @@ import { SkeletonDropCard } from '../../components/ui/SkeletonDropCard';
 import { useDrops } from '../../hooks/use-drops';
 import { usePurchases } from '../../components/providers/PurchasesProvider';
 import Theme from '../../constants/Theme';
-
-
-
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -119,23 +116,32 @@ export default function HomeScreen() {
     });
   }, [data, searchInput]);
 
+  // ─── Filter Category persistence ─────────────────
+  const [knownCategories, setKnownCategories] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (drops.length > 0) {
+      setKnownCategories(prev => {
+        const currentSet = new Set(prev);
+        let changed = false;
+        drops.forEach(drop => {
+          if (drop.dynamic_category && !currentSet.has(drop.dynamic_category)) {
+            currentSet.add(drop.dynamic_category);
+            changed = true;
+          }
+        });
+        return changed ? Array.from(currentSet).sort() : prev;
+      });
+    }
+  }, [drops]);
+
   const FILTER_CHIPS = useMemo(() => {
     const filters = [{ id: 'all', label: 'All' }];
-    
-    // Extract unique dynamic categories from presently loaded drops
-    const uniqueCategories = new Set<string>();
-    drops.forEach(drop => {
-        if (drop.dynamic_category) {
-            uniqueCategories.add(drop.dynamic_category);
-        }
+    knownCategories.forEach(cat => {
+      filters.push({ id: cat, label: cat });
     });
-
-    Array.from(uniqueCategories).forEach((cat) => {
-        filters.push({ id: cat, label: cat });
-    });
-
     return filters;
-  }, [drops]);
+  }, [knownCategories]);
 
   const onRefresh = useCallback(() => {
     if (locationPermission === true) {
@@ -146,11 +152,40 @@ export default function HomeScreen() {
     }
   }, [locationPermission, refetch]);
 
+  // ─── Auto-Reload on App Focus ─────────────────
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (nextAppState === 'active') {
+        console.log('App focused - auto-reloading grid...');
+        onRefresh();
+      }
+    });
+
+    return () => subscription.remove();
+  }, [onRefresh]);
+
+  // ─── Search Animation ─────────────────
+  const searchPulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (refreshing && searchInput.trim().length > 0) {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(searchPulse, { toValue: 1.3, duration: 600, useNativeDriver: true }),
+          Animated.timing(searchPulse, { toValue: 1, duration: 600, useNativeDriver: true }),
+        ])
+      ).start();
+    } else {
+      searchPulse.stopAnimation();
+      Animated.spring(searchPulse, { toValue: 1, useNativeDriver: true }).start();
+    }
+  }, [refreshing, searchInput]);
+
   // ─── Header ─────────────────
   const header = useMemo(() => (
-    <View style={{ marginBottom: 10 }}>
+    <View style={{ marginBottom: 4 }}>
       {/* Top Bar: Modernized */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingHorizontal: 16, paddingTop: 16 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, paddingHorizontal: 16, paddingTop: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Image source={require('../../assets/images/logo-icon.png')} style={{ width: 40, height: 40, borderRadius: 12 }} />
           <View>
@@ -201,7 +236,9 @@ export default function HomeScreen() {
       {showSearch && (
         <View style={{ paddingHorizontal: 16, marginBottom: 16 }}>
           <View style={{ backgroundColor: '#F3F4F6', borderRadius: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, height: 52 }}>
-            <Search size={18} color="#9CA3AF" />
+            <Animated.View style={{ transform: [{ scale: searchPulse }], opacity: searchPulse.interpolate({ inputRange: [1, 1.3], outputRange: [1, 0.6] }) }}>
+              <Search size={18} color={refreshing ? "#FF5733" : "#9CA3AF"} />
+            </Animated.View>
             <TextInput
               ref={searchRef}
               placeholder="Search by title, tags, or skills..."
@@ -213,7 +250,9 @@ export default function HomeScreen() {
               autoCorrect={false}
               autoFocus={true}
             />
-            {searchInput.length > 0 && (
+            {refreshing && searchInput.length > 0 ? (
+                <ActivityIndicator size="small" color="#FF5733" style={{ marginRight: 8 }} />
+            ) : searchInput.length > 0 && (
               <TouchableOpacity onPress={() => setSearchInput('')} style={{ padding: 4 }}>
                 <X size={18} color="#9CA3AF" />
               </TouchableOpacity>
@@ -223,23 +262,29 @@ export default function HomeScreen() {
       )}
 
       {/* Filter Chips: Pill Design */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 32, gap: 10, paddingBottom: 16 }}>
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false} 
+        contentContainerStyle={{ paddingHorizontal: 24, paddingRight: 32, gap: 10, paddingBottom: 8, marginTop: 10 }}
+      >
         {FILTER_CHIPS.map((chip) => {
           const isActive = activeFilter === chip.id;
+          const isAll = chip.id === 'all';
           return (
             <TouchableOpacity
               key={chip.id}
               onPress={() => setActiveFilter(chip.id)}
               style={{
                 flexDirection: 'row', alignItems: 'center',
-                paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20,
+                paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
                 backgroundColor: isActive ? '#111' : '#F3F4F6',
+                borderWidth: 1, borderColor: isActive ? '#111' : (isAll ? '#E5E7EB' : 'transparent'),
                 gap: 6,
               }}
             >
               <Text style={{
                 fontFamily: 'SpaceGrotesk-Bold', fontSize: 13,
-                color: isActive ? '#fff' : '#6B7280',
+                color: isActive ? '#fff' : (isAll ? '#111' : '#6B7280'),
                 textTransform: 'capitalize'
               }}>{chip.label}</Text>
             </TouchableOpacity>
@@ -288,7 +333,7 @@ export default function HomeScreen() {
             data={drops}
             keyExtractor={item => item.id}
             renderItem={({ item }) => (
-              <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
+              <View style={{ paddingHorizontal: 16, paddingBottom: 4 }}>
                 <DropCard drop={item} userLocation={userLocation} onPress={() => router.push(`/drop/${item.id}` as any)} />
               </View>
             )}

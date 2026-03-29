@@ -125,6 +125,32 @@ export async function transcribeAudio(audioUri: string, token: string): Promise<
         console.error('Transcribe Audio API Error:', error);
         throw error;
     }
+}export interface SemanticSearchResult {
+    id: string;
+    title: string;
+    description: string;
+    similarity: number;
 }
 
+export async function semanticSearch(query: string, token: string): Promise<SemanticSearchResult[]> {
+    if (!checkRateLimit('semantic-search', 2000, true)) {
+        throw new Error('RATE_LIMIT_SILENT');
+    }
 
+    try {
+        const response = await fetch(`${API_URL}/semantic-search`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({ query }),
+        });
+
+        if (!response.ok) throw new Error(`Search failed: ${response.status}`);
+        return await response.json();
+    } catch (error) {
+        console.error('Semantic Search Error:', error);
+        return [];
+    }
+}
