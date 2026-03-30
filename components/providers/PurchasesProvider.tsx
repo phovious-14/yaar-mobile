@@ -27,6 +27,10 @@ export const PurchasesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     useEffect(() => {
         const setup = async () => {
+            // temporarily disable RevenueCat initial rendering
+            setIsLoading(false);
+            return;
+
             // Avoid logic on Web as RevenueCat Paywalls/SDK have limited support or different setup there
             if (Platform.OS === 'web') {
                 setIsLoading(false);
@@ -44,7 +48,7 @@ export const PurchasesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
                 // Identify user if logged in to sync across devices
                 if (user?.id) {
-                    const { customerInfo } = await Purchases.logIn(user.id);
+                    const { customerInfo } = await Purchases.logIn(user!.id);
                     updateInfo(customerInfo);
                 } else {
                     // Only log out if we are currently logged in with a different ID
