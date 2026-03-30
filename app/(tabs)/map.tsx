@@ -96,14 +96,49 @@ export default function MapScreen() {
                     userLocation={userLocation}
                 />
 
-                {/* Overlay UI: Minimalist Pill */}
-                <View style={{ position: 'absolute', top: 20, left: 20 }}>
+                {/* Overlay UI: Minimalist Pills */}
+                <View style={{ position: 'absolute', top: 20, left: 20, right: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <View style={{ 
                         backgroundColor: '#fff', borderRadius: 24, paddingHorizontal: 20, paddingVertical: 10, 
                         shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 5 
                     }}>
                         <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 14 }}>Yaar Map</Text>
                     </View>
+
+                    <TouchableOpacity 
+                        onPress={async () => {
+                            try {
+                                setLocationLoading(true);
+                                let location = await Location.getCurrentPositionAsync({
+                                    accuracy: Location.Accuracy.Balanced,
+                                }).catch(() => Location.getLastKnownPositionAsync({}));
+                                
+                                if (location) {
+                                    const userLoc = { lat: location.coords.latitude, lng: location.coords.longitude };
+                                    setUserLocation(userLoc);
+                                    // React Query will automatically refetch because queryKey depends on userLocation
+                                }
+                            } catch (e) {
+                                console.error(e);
+                            } finally {
+                                setLocationLoading(false);
+                            }
+                        }}
+                        style={{ 
+                            backgroundColor: '#fff', borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, 
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 5,
+                            flexDirection: 'row', alignItems: 'center', gap: 8
+                        }}
+                    >
+                        {locationLoading ? (
+                            <ActivityIndicator size="small" color="#FF5733" />
+                        ) : (
+                            <>
+                                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#22c55e' }} />
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 12, textTransform: 'uppercase' }}>Refresh Area</Text>
+                            </>
+                        )}
+                    </TouchableOpacity>
                 </View>
 
                 {/* Bottom Drop Details: Floating Sheet */}

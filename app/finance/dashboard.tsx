@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, CreditCard, DollarSign, Download, TrendingUp } from 'lucide-react-native';
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CreditCard, DollarSign, Download, TrendingUp } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -31,7 +31,7 @@ export default function FinanceDashboard() {
                             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 }}>
                                 <ArrowLeft size={20} color="#111" />
                             </View>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28 }}>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24, letterSpacing: -0.5 }}>
                                 {isEarned ? 'Earnings' : 'Expenses'}
                             </Text>
                         </TouchableOpacity>
@@ -42,53 +42,55 @@ export default function FinanceDashboard() {
                         </TouchableOpacity>
                     </View>
 
-                    {/* Summary Card: Premium Lifted */}
-                    <View style={{ paddingHorizontal: 20, marginBottom: 32 }}>
+                    {/* Summary Card: High-End Minimalist */}
+                    <View style={{ paddingHorizontal: 20, marginBottom: 24 }}>
                         <View style={{
-                            backgroundColor: isEarned ? '#fff' : '#111', borderRadius: 28, padding: 32,
-                            shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.1, shadowRadius: 20, elevation: 5,
+                            backgroundColor: isEarned ? '#fff' : '#111', borderRadius: 32, padding: 28,
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.08, shadowRadius: 24, elevation: 8,
                             marginBottom: 20
                         }}>
                             <Text style={{ 
-                                fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', 
-                                fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 8 
+                                fontFamily: 'SpaceGrotesk-Bold', color: '#94A3B8', 
+                                fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 12 
                             }}>
-                                {isEarned ? 'Total Revenue' : 'Total Expenditure'}
+                                {isEarned ? 'Current Revenue' : 'Total Spent'}
                             </Text>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: isEarned ? '#111' : '#fff', fontSize: 48, lineHeight: 52 }}>
-                                ₹{totalAmount.toLocaleString('en-IN')}
-                            </Text>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 24 }}>
-                                <View style={{ backgroundColor: 'rgba(16, 185, 129, 0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#10b981', fontSize: 11 }}>+12%</Text>
+                            <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: isEarned ? '#111' : '#fff', fontSize: 20, marginTop: 4, marginRight: 4 }}>₹</Text>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: isEarned ? '#111' : '#fff', fontSize: 44, letterSpacing: -1 }}>
+                                    {totalAmount.toLocaleString('en-IN')}
+                                </Text>
+                            </View>
+                            
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 28 }}>
+                                <View style={{ backgroundColor: 'rgba(16, 185, 129, 0.12)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12 }}>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#10b981', fontSize: 12 }}>+12.4%</Text>
                                 </View>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: isEarned ? '#9CA3AF' : '#6B7280', fontSize: 10 }}>VS PREVIOUS PERIOD</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: isEarned ? '#94A3B8' : '#64748B', fontSize: 11 }}>VS PREVIOUS PERIOD</Text>
                             </View>
                         </View>
 
-                        {/* Stats Flex: Soft Card */}
-                        <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderRadius: 24, padding: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3 }}>
-                            <View style={{ flex: 1, paddingVertical: 24, alignItems: 'center' }}>
-                                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24 }}>₹{Math.round(avgPerItem).toLocaleString('en-IN')}</Text>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10, marginTop: 4, textTransform: 'uppercase' }}>
-                                    {isEarned ? 'Avg/Mission' : 'Avg/Drop'}
+                        {/* Stats Row: Refined Divider */}
+                        <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderRadius: 24, padding: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.04, shadowRadius: 16, elevation: 3 }}>
+                            <View style={{ flex: 1, alignItems: 'center' }}>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 22 }}>₹{Math.round(avgPerItem).toLocaleString('en-IN')}</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#94A3B8', fontSize: 10, marginTop: 6, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                    {isEarned ? 'Avg/Drop' : 'Avg/Cost'}
                                 </Text>
                             </View>
-                            <View style={{ width: 1, backgroundColor: '#F3F4F6', marginVertical: 20 }} />
-                            <View style={{ flex: 1, paddingVertical: 24, alignItems: 'center' }}>
-                                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24 }}>{activeCount}</Text>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10, marginTop: 4, textTransform: 'uppercase' }}>
-                                    {isEarned ? 'Active Missions' : 'Active Drops'}
+                            <View style={{ width: 1, backgroundColor: '#F1F5F9', marginVertical: 8 }} />
+                            <View style={{ flex: 1, alignItems: 'center' }}>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 22 }}>{activeCount}</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#94A3B8', fontSize: 10, marginTop: 6, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                    {isEarned ? 'Live Drops' : 'Purchases'}
                                 </Text>
                             </View>
                         </View>
                     </View>
 
-                    {/* Chart Section */}
-                    <View style={{ paddingHorizontal: 20, marginBottom: 40 }}>
-                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 20 }}>Analytics Core</Text>
-                        </View>
+                    {/* Analytics Core Section */}
+                    <View style={{ paddingHorizontal: 20, marginBottom: 32 }}>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 20, marginBottom: 16, marginLeft: 4 }}>Analytics Core</Text>
                         {isLoading ? (
                             <View style={{ height: 220, alignItems: 'center', justifyContent: 'center' }}>
                                 <ActivityIndicator size="small" color="#000" />
@@ -98,41 +100,56 @@ export default function FinanceDashboard() {
                         )}
                     </View>
 
-                    {/* Recent Transactions */}
+                    {/* Transaction Ledger: Modern List */}
                     <View style={{ paddingHorizontal: 20 }}>
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 20, marginBottom: 24 }}>
-                            Transaction Ledger
-                        </Text>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, paddingHorizontal: 4 }}>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 20 }}>
+                                Transaction Ledger
+                            </Text>
+                            <TouchableOpacity>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 12 }}>VIEW ALL</Text>
+                            </TouchableOpacity>
+                        </View>
 
                         {transactions.length === 0 ? (
                             <View style={{ padding: 48, backgroundColor: '#fff', borderRadius: 24, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3 }}>
-                                <TrendingUp size={32} color="#D1D5DB" style={{ marginBottom: 16 }} />
-                                <Text style={{ color: '#9CA3AF', fontFamily: 'SpaceGrotesk-Bold', fontSize: 13 }}>No transaction data logged yet.</Text>
+                                <TrendingUp size={32} color="#CBD5E1" style={{ marginBottom: 16 }} />
+                                <Text style={{ color: '#94A3B8', fontFamily: 'SpaceGrotesk-Bold', fontSize: 14 }}>No transactions registered.</Text>
                             </View>
                         ) : (
-                            <View style={{ backgroundColor: '#fff', borderRadius: 24, padding: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5 }}>
+                            <View style={{ backgroundColor: '#fff', borderRadius: 28, padding: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.06, shadowRadius: 24, elevation: 6 }}>
                                 {transactions.map((t, idx) => {
                                     const isLast = idx === transactions.length - 1;
                                     return (
                                         <View key={t.id} style={{
                                             flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-                                            padding: 20, borderBottomWidth: isLast ? 0 : 1, borderBottomColor: '#F3F4F6'
+                                            padding: 16, borderBottomWidth: isLast ? 0 : 1, borderBottomColor: '#F1F5F9'
                                         }}>
-                                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                                                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: isEarned ? '#F0FDF4' : '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
-                                                    <DollarSign size={20} color={isEarned ? "#22c55e" : "#111"} />
+                                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                                                <View style={{ 
+                                                    width: 48, height: 48, borderRadius: 16, 
+                                                    backgroundColor: isEarned ? '#F0FDF4' : '#F8FAFC', 
+                                                    alignItems: 'center', justifyContent: 'center' 
+                                                }}>
+                                                    {isEarned ? (
+                                                        <ArrowUpRight size={20} color="#22c55e" strokeWidth={2.5} />
+                                                    ) : (
+                                                        <ArrowDownLeft size={20} color="#64748B" strokeWidth={2.5} />
+                                                    )}
                                                 </View>
                                                 <View>
-                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 15 }}>{t.title}</Text>
-                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10 }}>{t.date.toLocaleDateString()}</Text>
+                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#1E293B', fontSize: 15 }}>{t.title}</Text>
+                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#94A3B8', fontSize: 11, marginTop: 2 }}>
+                                                        {t.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                                    </Text>
                                                 </View>
                                             </View>
                                             <View style={{ alignItems: 'flex-end' }}>
-                                                <Text style={{ fontFamily: 'Syne-Bold', color: isEarned ? '#10b981' : '#ef4444', fontSize: 18 }}>
+                                                <Text style={{ fontFamily: 'Syne-Bold', color: isEarned ? '#059669' : '#E11D48', fontSize: 18 }}>
                                                     {isEarned ? '+' : '-'}₹{t.amount.toLocaleString()}
                                                 </Text>
-                                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 9, textTransform: 'uppercase' }}>
-                                                    {isEarned ? `${t.partyName}` : 'Status Paid'}
+                                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#94A3B8', fontSize: 10, textTransform: 'uppercase', marginTop: 2 }}>
+                                                    {isEarned ? `${t.partyName?.split(' ')[0]}` : 'PAID'}
                                                 </Text>
                                             </View>
                                         </View>

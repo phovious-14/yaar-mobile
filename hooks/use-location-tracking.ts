@@ -37,25 +37,40 @@ export function useLocationTracking() {
                 const initialLoc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
                 if (isMounted) setLocation(initialLoc);
 
-                // 2. Start Foreground Watcher
+                // 2. Start Foreground Watcher (with API Throttling)
+                let lastSyncTime = 0;
+                let lastSyncCoords = { lat: 0, lng: 0 };
+
                 subscriber = await Location.watchPositionAsync(
                     {
                         accuracy: Location.Accuracy.Balanced,
-                        distanceInterval: 150, // Update every 150m
+                        distanceInterval: 150, // Request HW updates every 150m
                         timeInterval: 60000,    // Or every 1 minute
                     },
                     (newLoc) => {
                         if (isMounted) setLocation(newLoc);
-                        
-                        // Sync with Supabase in foreground
-                        const syncLoc = async () => {
-                            const { error: rpcError } = await supabase.rpc('update_user_location', {
-                                lat: newLoc.coords.latitude,
-                                lng: newLoc.coords.longitude
-                            });
-                            if (rpcError) console.error('Foreground RPC sync failed:', rpcError);
-                        };
-                        syncLoc();
+
+                        const now = Date.now();
+                        const distMoved = lastSyncCoords.lat === 0 ? 999 :
+                            Math.sqrt(
+                                Math.pow(newLoc.coords.latitude - lastSyncCoords.lat, 2) +
+                                Math.pow(newLoc.coords.longitude - lastSyncCoords.lng, 2)
+                            ) * 111000; // Rough meters calculation
+
+                        // Only sync if moved > 150m OR > 15 min (900,000ms) since last sync
+                        if (distMoved > 150 || (now - lastSyncTime) > 900000) {
+                            lastSyncTime = now;
+                            lastSyncCoords = { lat: newLoc.coords.latitude, lng: newLoc.coords.longitude };
+
+                            const syncLoc = async () => {
+                                const { error: rpcError } = await supabase.rpc('update_user_location', {
+                                    lat: newLoc.coords.latitude,
+                                    lng: newLoc.coords.longitude
+                                });
+                                if (rpcError) console.error('Foreground RPC sync failed:', rpcError);
+                            };
+                            syncLoc();
+                        }
                     }
                 );
 

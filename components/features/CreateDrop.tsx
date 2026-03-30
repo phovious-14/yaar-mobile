@@ -390,7 +390,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
         >
             <ScrollView
                 style={{ flex: 1 }}
-                contentContainerStyle={{ paddingBottom: 150, flexGrow: 1 }}
+                contentContainerStyle={{ paddingBottom: 150, paddingHorizontal: 2, flexGrow: 1 }}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
             >
@@ -576,34 +576,36 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 </View>
 
                 {/* Submit Button */}
-                <TouchableOpacity
-                    onPress={handleSubmit}
-                    disabled={isLoading}
-                    style={{
-                        backgroundColor: '#111',
-                        height: 60,
-                        borderRadius: 30,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexDirection: 'row',
-                        gap: 12,
-                        marginTop: 8,
-                        shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 8
-                    }}
-                >
-                    {isLoading ? (
-                        <ActivityIndicator color="#fff" />
-                    ) : (
-                        <>
-                            <Text style={{
-                                fontFamily: 'Syne-Bold',
-                                color: '#fff',
-                                fontSize: 18,
-                            }}>{isEditing ? 'Update Drop' : 'Publish Mission'}</Text>
-                            <Zap size={20} color="#FF5733" fill="#FF5733" />
-                        </>
-                    )}
-                </TouchableOpacity>
+                <View style={{ paddingBottom: 20 }}>
+                    <TouchableOpacity
+                        onPress={handleSubmit}
+                        disabled={isLoading}
+                        style={{
+                            backgroundColor: '#111',
+                            height: 60,
+                            borderRadius: 30,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexDirection: 'row',
+                            gap: 12,
+                            marginTop: 8,
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 8
+                        }}
+                    >
+                        {isLoading ? (
+                            <ActivityIndicator color="#fff" />
+                        ) : (
+                            <>
+                                <Text style={{
+                                    fontFamily: 'Syne-Bold',
+                                    color: '#fff',
+                                    fontSize: 18,
+                                }}>{isEditing ? 'Update Drop' : 'Publish Mission'}</Text>
+                                <Zap size={20} color="#FF5733" fill="#FF5733" />
+                            </>
+                        )}
+                    </TouchableOpacity>
+                </View>
 
                 {showPicker && (
                     <DateTimePicker
