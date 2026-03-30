@@ -260,3 +260,59 @@ export async function confirmExchangeStats(hostId: string, workerId: string, bou
 
     if (error) throw error;
 }
+
+export interface FetchShopLeadsParams {
+    catalog: string[];
+    location?: { lat: number; lng: number; radiusKm?: number };
+    page?: number;
+    limit?: number;
+}
+
+export async function fetchShopLeads({ catalog, location, page = 0, limit = 10 }: FetchShopLeadsParams) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || catalog.length === 0) return { data: [], count: 0 };
+
+    // Shop Leads are open drops that match ANY of the shop's catalog tags
+    const now = new Date(Date.now() - 3600000).toISOString();
+
+    let query = supabase
+        .from('drops')
+        .select(`*, host:profiles!drops_host_id_fkey(*)`, { count: 'exact' })
+        .eq('status', 'open')
+        .or(`scheduled_at.is.null,scheduled_at.gte.${now}`)
+        .order('created_at', { ascending: false });
+
+    // AI Synergy Match: We check if the Shop's catalog overlaps with either:
+    // 1. Manual user tags
+    // 2. AI-extracted skills_required
+    // 3. AI-extracted dynamic_category
+    const formattedCatalogArray = '{' + catalog.map(c => `"${c}"`).join(',') + '}';
+    const formattedCatalogList = '(' + catalog.map(c => `"${c}"`).join(',') + ')';
+    
+    query = query.or(`tags.ov.${formattedCatalogArray},skills_required.ov.${formattedCatalogArray},dynamic_category.in.${formattedCatalogList}`);
+
+    if (location) {
+        const { lat, lng, radiusKm = 5 } = location;
+        const latDelta = radiusKm / 111;
+        const lngDelta = radiusKm / (111 * Math.cos(lat * (Math.PI / 180)));
+
+        const minLat = lat - latDelta;
+        const maxLat = lat + latDelta;
+        const minLng = lng - lngDelta;
+        const maxLng = lng + lngDelta;
+
+        query = query
+            .gte('location_lat', minLat)
+            .lte('location_lat', maxLat)
+            .gte('location_lng', minLng)
+            .lte('location_lng', maxLng);
+    }
+
+    const from = page * limit;
+    const to = from + limit - 1;
+
+    const { data, error, count } = await query.range(from, to);
+
+    if (error) throw error;
+    return { data: data as any as Drop[], count };
+}

@@ -11,7 +11,8 @@ import { HubLayoutEngine } from '../../components/hub/HubLayoutEngine';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useToast } from '../../components/providers/ToastProvider';
 import { useMyApplications } from '../../hooks/use-applications';
-import { useMyDrops } from '../../hooks/use-drops';
+import { useMyDrops, useShopLeads } from '../../hooks/use-drops';
+import { useProfile } from '../../hooks/use-profile';
 import { seedDrops } from '../../lib/api';
 import Theme from '../../constants/Theme';
 
@@ -20,7 +21,10 @@ export default function HubScreen() {
     const queryClient = useQueryClient();
     const { user, signInWithGoogle, signOut } = useAuth();
     const { showToast } = useToast();
-    const [hubRole, setHubRole] = useState<'host' | 'seeker'>('host');
+    const { data: profile } = useProfile(user?.id);
+    const isBusiness = profile?.account_type === 'business';
+
+    const [hubRole, setHubRole] = useState<'host' | 'seeker' | 'shop'>('host');
 
     // ─── Dynamic Stats State ─────────────────
     const [hostStats, setHostStats] = useState({ posted: 0, earned: 0, escrow: 0 });
@@ -29,13 +33,25 @@ export default function HubScreen() {
     // ─── Fetch data for preview ─────────────────
     const { data: myDrops = [], isLoading: dropsLoading } = useMyDrops(user?.id);
     const { data: myApplications = [], isLoading: appsLoading } = useMyApplications(user?.id);
+    // Shop leads for business users - use their configured business coordinates if they have them
+    // Otherwise fallback if they haven't explicitly set it.
+    const hasBusinessConfig = isBusiness && profile?.business_lat && profile?.business_lng;
+    
+    const { data: shopLeadsData, isLoading: leadsLoading } = useShopLeads({
+        catalog: profile?.catalog || profile?.available_for || [],
+        location: hasBusinessConfig 
+            ? { lat: profile!.business_lat!, lng: profile!.business_lng!, radiusKm: profile!.service_radius_km || 5 }
+            : undefined // In a full implementation, you would fallback to current GPS
+    }, isBusiness);
+
+    const shopLeads = shopLeadsData?.pages.flatMap(p => p.data) || [];
 
     const onRefresh = useCallback(() => {
         queryClient.invalidateQueries({ queryKey: ['profile'] });
-        queryClient.invalidateQueries({ queryKey: [hubRole === 'host' ? 'my-drops' : 'my-applications'] });
+        queryClient.invalidateQueries({ queryKey: [hubRole === 'host' ? 'my-drops' : hubRole === 'shop' ? 'shop-leads' : 'my-applications'] });
     }, [hubRole, queryClient]);
 
-    const handleRoleSwitch = (role: 'host' | 'seeker') => {
+    const handleRoleSwitch = (role: 'host' | 'seeker' | 'shop') => {
         setHubRole(role);
     };
 
@@ -126,10 +142,12 @@ export default function HubScreen() {
                     onRoleChange={handleRoleSwitch}
                     hostStats={hostStats}
                     seekerStats={seekerStats}
+                    isBusiness={isBusiness}
                     onViewActivity={handleViewActivity}
                     drops={myDrops}
                     applications={myApplications}
-                    isLoading={hubRole === 'host' ? dropsLoading : appsLoading}
+                    shopLeads={shopLeads}
+                    isLoading={hubRole === 'host' ? dropsLoading : hubRole === 'shop' ? leadsLoading : appsLoading}
                 />
             </SafeAreaView>
         </View>

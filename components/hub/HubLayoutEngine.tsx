@@ -82,25 +82,29 @@ function MiniAppItem({ application, onPress, isLast }: { application: Applicatio
 
 // ─── Props ─────────────────
 interface HubLayoutEngineProps {
-    hubRole: 'host' | 'seeker';
-    onRoleChange: (role: 'host' | 'seeker') => void;
+    hubRole: 'host' | 'seeker' | 'shop';
+    onRoleChange: (role: 'host' | 'seeker' | 'shop') => void;
     hostStats: any;
     seekerStats: any;
+    shopStats?: any;
+    isBusiness?: boolean;
     onViewActivity: () => void;
     // Data for preview
     drops: Drop[];
     applications: Application[];
+    shopLeads?: Drop[];
     isLoading: boolean;
 }
 
 export function HubLayoutEngine({
-    hubRole, onRoleChange, hostStats, seekerStats,
-    onViewActivity, drops, applications, isLoading,
+    hubRole, onRoleChange, hostStats, seekerStats, shopStats, isBusiness,
+    onViewActivity, drops, applications, shopLeads = [], isLoading,
 }: HubLayoutEngineProps) {
     const router = useRouter();
     // Show up to 3 recent items
     const recentDrops = drops.slice(0, 3);
     const recentApps = applications.slice(0, 3);
+    const recentShopLeads = shopLeads.slice(0, 3);
 
     return (
         <View style={{ flex: 1 }}>
@@ -111,17 +115,19 @@ export function HubLayoutEngine({
             >
                 <HubHeader />
                 <View style={{ marginBottom: 16 }}>
-                    <RoleSelector hubRole={hubRole} onRoleChange={onRoleChange} />
+                    <RoleSelector hubRole={hubRole} onRoleChange={onRoleChange} isBusiness={isBusiness} />
                 </View>
-                <View style={{ marginBottom: 24 }}>
-                    <StatsRow hubRole={hubRole} hostStats={hostStats} seekerStats={seekerStats} />
-                </View>
+                {hubRole !== 'shop' && (
+                    <View style={{ marginBottom: 24 }}>
+                        <StatsRow hubRole={hubRole} hostStats={hostStats} seekerStats={seekerStats} />
+                    </View>
+                )}
 
                 {/* Recent Items Preview */}
                 <View style={{ marginBottom: 24 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                         <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18 }}>
-                            {hubRole === 'host' ? 'Recent Missions' : 'Recent Applications'}
+                            {hubRole === 'host' ? 'Recent Missions' : hubRole === 'shop' ? 'Inbound Local Leads' : 'Recent Applications'}
                         </Text>
                         <TouchableOpacity
                             onPress={() => {
@@ -146,6 +152,21 @@ export function HubLayoutEngine({
                                     <ActivityIndicator size="small" color="#FF5733" />
                                     <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#aaa', fontSize: 8, marginTop: 12, textTransform: 'uppercase' }}>SYNCING_MISSION_LOG</Text>
                                 </View>
+                            ) : hubRole === 'shop' ? (
+                                recentShopLeads.length > 0 ? (
+                                    recentShopLeads.map((drop, idx) => (
+                                        <MiniDropItem
+                                            key={drop.id}
+                                            drop={drop}
+                                            onPress={() => router.push(`/drop/${drop.id}` as any)}
+                                            isLast={idx === recentShopLeads.length - 1}
+                                        />
+                                    ))
+                                ) : (
+                                    <View style={{ paddingVertical: 48, alignItems: 'center' }}>
+                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#aaa', fontSize: 10, textTransform: 'uppercase' }}>NO_LOCAL_LEADS_MATCHING_CATALOG</Text>
+                                    </View>
+                                )
                             ) : hubRole === 'host' ? (
                                 recentDrops.length > 0 ? (
                                     recentDrops.map((drop, idx) => (

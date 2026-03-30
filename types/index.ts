@@ -21,6 +21,16 @@ export interface Profile {
     has_license?: boolean;
     reliability_score?: number;
     behavioral_embedding?: number[];
+    
+    // Reverse Bounty / Shop Fields
+    account_type?: 'personal' | 'business';
+    business_name?: string;
+    service_radius_km?: number;
+    catalog?: string[];
+    is_verified_shop?: boolean;
+    business_address?: string;
+    business_lat?: number;
+    business_lng?: number;
 }
 
 export interface Application {

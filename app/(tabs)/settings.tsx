@@ -2,12 +2,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ChevronRight, LogOut, MapPin, User, Shield, Info, Bell, Zap } from 'lucide-react-native';
+import { ChevronRight, LogOut, MapPin, User, Shield, Info, Bell, Zap, Briefcase, Store } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, DeviceEventEmitter, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useToast } from '../../components/providers/ToastProvider';
+import { useProfile, useUpdateProfile } from '../../hooks/use-profile';
 import { seedDrops } from '../../lib/api';
 import Theme from '../../constants/Theme';
 
@@ -17,6 +18,9 @@ export default function SettingsTab() {
     const { user, signOut } = useAuth();
     const { showToast } = useToast();
     
+    const { data: profile } = useProfile(user?.id);
+    const updateProfile = useUpdateProfile();
+
     const [isTrackingEnabled, setIsTrackingEnabled] = useState(false);
     const [isSeeding, setIsSeeding] = useState(false);
 
@@ -68,6 +72,26 @@ export default function SettingsTab() {
         } finally {
             setIsSeeding(false);
         }
+    };
+
+    // ─── Business Account Logic ─────────────────
+    const isBusiness = profile?.account_type === 'business';
+
+    const toggleBusinessAccount = (value: boolean) => {
+        if (!user) return;
+        updateProfile.mutate({
+            id: user.id,
+            updates: { account_type: value ? 'business' : 'personal' }
+        }, {
+            onSuccess: () => {
+                showToast({ message: value ? 'Upgraded to Business Account' : 'Reverted to Personal Account', type: 'success' });
+                // If they just upgraded, we could route them to edit their catalog
+                // if (value) router.push('/profile/edit-business');
+            },
+            onError: () => {
+                showToast({ message: 'Failed to update account type', type: 'error' });
+            }
+        });
     };
 
     const SettingRow = ({ icon: Icon, label, description, right, onPress, destructive }: any) => (
@@ -124,6 +148,34 @@ export default function SettingsTab() {
                             destructive
                             onPress={() => signOut()} 
                         />
+                    </View>
+
+                    {/* Business Section */}
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>Business & Shops</Text>
+                    <View style={{ backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderWidth: 1, borderColor: '#F3F4F6' }}>
+                        <SettingRow 
+                            icon={Briefcase} 
+                            label="Shop / Business Account" 
+                            description="Receive direct inbound leads for Drops"
+                            right={
+                                <Switch
+                                    value={isBusiness}
+                                    onValueChange={toggleBusinessAccount}
+                                    trackColor={{ false: '#F3F4F6', true: '#111' }}
+                                    thumbColor="#fff"
+                                    ios_backgroundColor="#F3F4F6"
+                                    disabled={updateProfile.isPending}
+                                />
+                            }
+                        />
+                        {isBusiness && (
+                            <SettingRow 
+                                icon={Store} 
+                                label="Manage Catalog & Radius" 
+                                description="Update what you sell and how far you go"
+                                onPress={() => router.push('/profile/edit-business' as any)} 
+                            />
+                        )}
                     </View>
 
                     {/* Monitoring Section */}
