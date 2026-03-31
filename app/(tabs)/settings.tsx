@@ -94,6 +94,16 @@ export default function SettingsTab() {
         });
     };
 
+    const handleSignOut = async () => {
+        try {
+            await signOut();
+            showToast({ message: 'Signed out successfully.', type: 'info' });
+            router.replace('/');
+        } catch (e) {
+            showToast({ message: 'Error signing out', type: 'error' });
+        }
+    };
+
     const SettingRow = ({ icon: Icon, label, description, right, onPress, destructive }: any) => (
         <TouchableOpacity 
             activeOpacity={onPress ? 0.7 : 1}
@@ -146,7 +156,7 @@ export default function SettingsTab() {
                             icon={LogOut} 
                             label="Sign Out" 
                             destructive
-                            onPress={() => signOut()} 
+                            onPress={handleSignOut} 
                         />
                     </View>
 

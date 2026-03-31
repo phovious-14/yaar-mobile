@@ -16,13 +16,32 @@ The platform handles a wide spectrum of geo-specific interactions, including:
 
 Yaar is built for performance, precision, and a premium user experience. Our latest architecture includes:
 
-- **🤖 AI-Powered Mission Control**: Integrated AI estimation tools (`CreateDrop.tsx`) that analyze task complexity and local market data to suggest optimal bounty amounts for missions.
-- **📡 Hybrid Realtime Sync**: A high-efficiency location tracking system that utilizes **Supabase Realtime (WebSockets)** for live "on-map" movement while using throttled **Postgres RPCs** (150m/15min) for background persistence, maximizing battery life without sacrificing UI fluidity.
-- **🛡️ Background Reliability**: Implementation of persistent Android Foreground Services and Expo TaskManager to ensure proximity alerts work even when the app is minimized or the screen is locked.
+- **🤖 AI-Powered Mission Control**: Integrated AI tools that classify raw user intent strictly against a 60-item platform taxonomy, preparing leads for local businesses.
+- **🔄 The "Reverse Bounty" Engine**: Re-engineered traditional local marketplaces by pushing active Drops *to* businesses instead of waiting for searches. When users ask for help, the AI extracts the intent, mathematically checks it against nearby shops' custom catalogs, and fires instant Push Notifications directly to relevant businesses within a 5km locked radius.
+- **📡 Hybrid Realtime Sync**: A high-efficiency location tracking system utilizing **Supabase Realtime (WebSockets)** alongside throttled **Postgres RPCs**.
+- **🛡️ Background Reliability**: Persistent Foreground Services and `expo-location` caching to ensure proximity alerts and business locations (Reverse Geocoded) work autonomously.
 
 ## Core Mechanics
 
-- **The "Drop" Protocol**: The fundamental unit of work. Every Drop encapsulates precise geolocation data, an AI-validated bounty, and specific time constraints.
+- **The "Drop" Protocol**: The fundamental unit of work. Every Drop encapsulates precise geolocation, AI-validated intent, and a custom bounty.
+- **The "Shop Hub" UI**: An exclusive 3rd role built into the central hub where Business Accounts can monitor and claim algorithmically verified inbound leads.
+
+## Recent Architectural Milestones (The "Business Pivot")
+
+1. **Schema Expansion**: Upgraded `Profile` structure and Supabase SQL logic to accommodate dual account types (`account_type: 'business'`), `business_address`, and fixed GPS caching.
+2. **AI Taxonomy Matching**: Fixed a major edge case by forcing the Gemini 2.0 (`pipeline.py`) LLM pipeline to restrict its `dynamic_category` generation exclusively to our app's predefined catalog.
+3. **Signal-to-Noise Push Notifications**: Upgraded `notifications.py` to enforce a case-insensitive intersection lock, guaranteeing that businesses are *only* pinged when the AI accurately maps a Drop to a category they sell.
+
+## Elevator Pitches & Narratives
+
+**One-Liners (Different Perspectives):**
+- *The "Action/Consumer" Angle:* "A reverse-bounty marketplace that automatically pushes your exact needs to the nearby people and shops ready to solve them instantly."
+- *The "AI/Tech" Angle:* "An AI-powered local grid that instantly bridges unstructured real-world demands with hyper-localized, vetted supply."
+- *The "Short & Punchy" Angle:* "The reverse-bounty marketplace for instant local action."
+- *The "B2B / Zero-Waste" Angle:* "A zero-friction dispatch radar that routes high-intent local jobs directly to the service businesses and gig-workers best equipped to handle them."
+
+**Technical Pitch ("What is the coolest technical thing you've built?"):**
+Built Yaar's "Reverse Bounty" Geospatial Dispatch Engine. It’s a React Native + Supabase (PostGIS) mobility platform that inverts the traditional marketplace model. At its core is our Python-based asynchronous webhook dispatcher powered by Gemini 2.0 Flash. When a user creates a raw, unstructured "Drop" on the map (e.g., *"my sink is overflowing!"*), the prompt passes through a custom 3-layer AI pipeline (Deterministic Blocklist → Semantic Vector Cache → LLM extraction). The LLM maps the unstructured intent strictly onto our predefined 60-item taxonomy graph, instantly extracting programmatic fields like `dynamic_category: Plumbing` and specific `skills_required`. A spatial Postgres query then calculates a live 5km radius, mathematically intersects the AI's generated intent array with the indexed service catalogs of nearby local businesses, and fires highly targeted Expo Push Notifications. The result is a zero-waste, high-intent local marketplace where the AI acts as an autonomous, hyper-local dispatcher.
 
 ## Tech Stack (Mobile)
 
@@ -45,21 +64,3 @@ We will use the funds to manufacture local liquidity and accelerate growth in ou
 To avoid long-term confusion regarding Google Cloud services:
 - **Firebase FCM**: Belongs to the `yaar` project in Google Cloud.
 - **Google Maps API Key (Production)** & **AI-Verification-Backend**: Belong to the `gemini api` project in Google Cloud.
-
-## Local Development Setup
-
-1. Install dependencies
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
