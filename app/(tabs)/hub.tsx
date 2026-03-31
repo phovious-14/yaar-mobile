@@ -44,29 +44,11 @@ export default function HubScreen() {
             : undefined // In a full implementation, you would fallback to current GPS
     }, isBusiness);
 
-    const shopLeads = shopLeadsData?.pages.flatMap(p => p.data) || [];
-
-    const onRefresh = useCallback(() => {
-        queryClient.invalidateQueries({ queryKey: ['profile'] });
-        queryClient.invalidateQueries({ queryKey: [hubRole === 'host' ? 'my-drops' : hubRole === 'shop' ? 'shop-leads' : 'my-applications'] });
-    }, [hubRole, queryClient]);
+    const shopLeads = (shopLeadsData?.pages.flatMap(p => p.data) || [])
+        .filter(drop => drop.host_id !== user?.id);
 
     const handleRoleSwitch = (role: 'host' | 'seeker' | 'shop') => {
         setHubRole(role);
-    };
-
-    const handleSeed = async () => {
-        try {
-            const { status } = await Location.requestForegroundPermissionsAsync();
-            if (status !== 'granted') return;
-            const loc = await Location.getCurrentPositionAsync({});
-            await seedDrops(loc.coords.latitude, loc.coords.longitude);
-            await seedDrops(loc.coords.latitude, loc.coords.longitude);
-            showToast({ message: 'Dummy drops added nearby!', type: 'success' });
-        } catch (e) {
-            console.error(e);
-            showToast({ message: 'Failed to seed drops', type: 'error' });
-        }
     };
 
     // ─── Pro Popup Logic ─────────────────

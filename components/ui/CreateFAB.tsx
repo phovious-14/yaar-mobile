@@ -3,12 +3,21 @@ import { Plus } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useAuth } from '../providers/AuthProvider';
+import { useToast } from '../providers/ToastProvider';
 
 export function CreateFAB() {
     const router = useRouter();
 
+    const { user } = useAuth();
+    const { showToast } = useToast();
+
     const handlePress = () => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        if (!user) {
+            showToast({ message: 'Authentication required to post missions.', type: 'info' });
+            return;
+        }
         router.push('/create' as any);
     };
 

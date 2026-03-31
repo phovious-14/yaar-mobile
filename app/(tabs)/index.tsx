@@ -262,37 +262,39 @@ export default function HomeScreen() {
       )}
 
       {/* Filter Chips: Pill Design */}
-      <ScrollView 
-        horizontal 
-        showsHorizontalScrollIndicator={false} 
-        contentContainerStyle={{ paddingHorizontal: 24, paddingRight: 32, gap: 10, paddingBottom: 8, marginTop: 10 }}
-      >
-        {FILTER_CHIPS.map((chip) => {
-          const isActive = activeFilter === chip.id;
-          const isAll = chip.id === 'all';
-          return (
-            <TouchableOpacity
-              key={chip.id}
-              onPress={() => setActiveFilter(chip.id)}
-              style={{
-                flexDirection: 'row', alignItems: 'center',
-                paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
-                backgroundColor: isActive ? '#111' : '#F3F4F6',
-                borderWidth: 1, borderColor: isActive ? '#111' : (isAll ? '#E5E7EB' : 'transparent'),
-                gap: 6,
-              }}
-            >
-              <Text style={{
-                fontFamily: 'SpaceGrotesk-Bold', fontSize: 13,
-                color: isActive ? '#fff' : (isAll ? '#111' : '#6B7280'),
-                textTransform: 'capitalize'
-              }}>{chip.label}</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+      {drops.length > 0 && (
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false} 
+          contentContainerStyle={{ paddingHorizontal: 24, paddingRight: 32, gap: 10, paddingBottom: 8, marginTop: 10 }}
+        >
+          {FILTER_CHIPS.map((chip) => {
+            const isActive = activeFilter === chip.id;
+            const isAll = chip.id === 'all';
+            return (
+              <TouchableOpacity
+                key={chip.id}
+                onPress={() => setActiveFilter(chip.id)}
+                style={{
+                  flexDirection: 'row', alignItems: 'center',
+                  paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
+                  backgroundColor: isActive ? '#111' : '#F3F4F6',
+                  borderWidth: 1, borderColor: isActive ? '#111' : (isAll ? '#E5E7EB' : 'transparent'),
+                  gap: 6,
+                }}
+              >
+                <Text style={{
+                  fontFamily: 'SpaceGrotesk-Bold', fontSize: 13,
+                  color: isActive ? '#fff' : (isAll ? '#111' : '#6B7280'),
+                  textTransform: 'capitalize'
+                }}>{chip.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
     </View>
-  ), [isActiveMode, activeFilter, searchInput, user, locationName, showSearch, FILTER_CHIPS]);
+  ), [isActiveMode, activeFilter, searchInput, user, locationName, showSearch, FILTER_CHIPS, drops]);
 
   if (locationPermission === false) return (
     <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }}>

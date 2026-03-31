@@ -279,6 +279,7 @@ export async function fetchShopLeads({ catalog, location, page = 0, limit = 10 }
         .from('drops')
         .select(`*, host:profiles!drops_host_id_fkey(*)`, { count: 'exact' })
         .eq('status', 'open')
+        .neq('host_id', user.id)
         .or(`scheduled_at.is.null,scheduled_at.gte.${now}`)
         .order('created_at', { ascending: false });
 

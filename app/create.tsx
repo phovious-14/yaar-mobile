@@ -49,7 +49,7 @@ export default function CreateScreen() {
                                 source={{ uri: "https://www.google.com/favicon.ico" }}
                                 className="w-6 h-6"
                             />
-                            <StyledText className="text-black font-black text-xs uppercase tracking-[0.2em]">Continue with Google</StyledText>
+                            <StyledText className="text-black font-black text-xs uppercase tracking-widest">Continue with Google</StyledText>
                         </>
                     )}
                 </StyledTouchableOpacity>
