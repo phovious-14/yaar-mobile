@@ -38,8 +38,8 @@ export const PurchasesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     useEffect(() => {
         const setup = async () => {
             // temporarily disable RevenueCat initial rendering
-            // setIsLoading(false);
-            // return;
+            setIsLoading(false);
+            return;
 
             // Avoid logic on Web as RevenueCat Paywalls/SDK have limited support or different setup there
             if (Platform.OS === 'web') {

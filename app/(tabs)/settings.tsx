@@ -235,7 +235,8 @@ export default function SettingsTab() {
                                 />
                             </View>
 
-                            {/* Yaar Pro Section */}
+                            {/* Premium Section (Yaar Pro & Manage) */}
+                            {/* 
                             <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>Premium</Text>
                             <TouchableOpacity 
                                 activeOpacity={0.9}
@@ -277,6 +278,7 @@ export default function SettingsTab() {
                                     </>
                                 )}
                             </TouchableOpacity>
+                            */}
 
                             {/* Business Section */}
                             <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>Business & Shops</Text>
