@@ -2,15 +2,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ChevronRight, LogOut, MapPin, User, Shield, Info, Bell, Zap, Briefcase, Store } from 'lucide-react-native';
+import { ChevronRight, LogOut, MapPin, User, Shield, Info, Bell, Zap, Briefcase, Store, Crown } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, DeviceEventEmitter, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../components/providers/AuthProvider';
+import { usePurchases } from '../../components/providers/PurchasesProvider';
 import { useToast } from '../../components/providers/ToastProvider';
 import { useProfile, useUpdateProfile } from '../../hooks/use-profile';
 import { seedDrops } from '../../lib/api';
 import Theme from '../../constants/Theme';
+import PurchasesUI from 'react-native-purchases-ui';
+import { Alert } from 'react-native';
 
 export default function SettingsTab() {
     const router = useRouter();
@@ -114,25 +117,40 @@ export default function SettingsTab() {
         }
     };
 
-    const SettingRow = ({ icon: Icon, label, description, right, onPress, destructive }: any) => (
+    const { isPro } = usePurchases();
+ 
+    const handleManageSubscription = async () => {
+        try {
+            await PurchasesUI.presentCustomerCenter();
+        } catch (error) {
+            console.error("Customer Center error:", error);
+            Alert.alert("Error", "Could not open subscription management.");
+        }
+    };
+ 
+    const SettingRow = ({ icon: Icon, label, description, right, onPress, destructive, iconBg, iconColor, labelStyle, descStyle }: any) => (
         <TouchableOpacity 
             activeOpacity={onPress ? 0.7 : 1}
             onPress={onPress}
             style={{
                 flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-                paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6'
+                paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: description ? 'transparent' : '#F3F4F6'
             }}
         >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
-                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: destructive ? '#FEF2F2' : '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon size={20} color={destructive ? '#EF4444' : '#111'} />
+                <View style={{ 
+                    width: 40, height: 40, borderRadius: 12, 
+                    backgroundColor: iconBg || (destructive ? '#FEF2F2' : '#F3F4F6'), 
+                    alignItems: 'center', justifyContent: 'center' 
+                }}>
+                    <Icon size={20} color={iconColor || (destructive ? '#EF4444' : '#111')} />
                 </View>
                 <View style={{ flex: 1 }}>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: destructive ? '#EF4444' : '#111', fontSize: 15 }}>{label}</Text>
-                    {description && <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11, marginTop: 2 }}>{description}</Text>}
+                    <Text style={[{ fontFamily: 'SpaceGrotesk-Bold', color: destructive ? '#EF4444' : '#111', fontSize: 15 }, labelStyle]}>{label}</Text>
+                    {description && <Text style={[{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11, marginTop: 2 }, descStyle]}>{description}</Text>}
                 </View>
             </View>
-            {right ? right : (onPress ? <ChevronRight size={18} color="#D1D5DB" /> : null)}
+            {right ? right : (onPress ? <ChevronRight size={18} color={labelStyle?.color || "#D1D5DB"} /> : null)}
         </TouchableOpacity>
     );
 
@@ -216,6 +234,49 @@ export default function SettingsTab() {
                                     onPress={handleSignOut} 
                                 />
                             </View>
+
+                            {/* Yaar Pro Section */}
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>Premium</Text>
+                            <TouchableOpacity 
+                                activeOpacity={0.9}
+                                onPress={() => router.push('/pro/subscribe' as any)}
+                                style={{ 
+                                    backgroundColor: '#111', 
+                                    borderRadius: 24, 
+                                    paddingVertical: 8,
+                                    paddingHorizontal: 16, 
+                                    marginBottom: 32, 
+                                    borderWidth: 1, 
+                                    borderColor: '#111',
+                                    shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 5
+                                }}
+                            >
+                                <SettingRow 
+                                    icon={Crown} 
+                                    label="Yaar Pro" 
+                                    description="Unlock radar boost, priority bidding & more"
+                                    onPress={() => router.push('/pro/subscribe' as any)}
+                                    labelStyle={{ color: '#fff' }}
+                                    descStyle={{ color: 'rgba(255,255,255,0.6)' }}
+                                    iconBg="rgba(255,255,255,0.1)"
+                                    iconColor="#FFD700"
+                                />
+                                {isPro && (
+                                    <>
+                                        <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginLeft: 52 }} />
+                                        <SettingRow 
+                                            icon={Shield} 
+                                            label="Manage Subscription" 
+                                            description="Cancel or upgrade your current plan"
+                                            onPress={handleManageSubscription}
+                                            labelStyle={{ color: '#fff' }}
+                                            descStyle={{ color: 'rgba(255,255,255,0.6)' }}
+                                            iconBg="rgba(255,255,255,0.1)"
+                                            iconColor="#fff"
+                                        />
+                                    </>
+                                )}
+                            </TouchableOpacity>
 
                             {/* Business Section */}
                             <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>Business & Shops</Text>

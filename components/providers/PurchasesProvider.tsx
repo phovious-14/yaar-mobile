@@ -7,6 +7,7 @@ interface PurchasesContextType {
     isPro: boolean;
     customerInfo: CustomerInfo | null;
     isLoading: boolean;
+    activeProductId: string | null;
     purchasePackage: (pack: any) => Promise<void>;
     restorePurchases: () => Promise<void>;
 }
@@ -17,19 +18,28 @@ export const PurchasesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const { user } = useAuth();
     const [customerInfo, setCustomerInfo] = useState<CustomerInfo | null>(null);
     const [isPro, setIsPro] = useState(false);
+    const [activeProductId, setActiveProductId] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
     const updateInfo = (info: CustomerInfo) => {
         setCustomerInfo(info);
-        // "Yaar Pro" is the entitlement identifier specified by the user
-        setIsPro(!!info.entitlements.active['Yaar Pro']);
+        
+        const activeEntitlement = info.entitlements.active['Yaar Pro'];
+        if (activeEntitlement) {
+            setIsPro(true);
+            setActiveProductId(activeEntitlement.productIdentifier);
+            console.log("Subscription Active. Plan:", activeEntitlement.productIdentifier);
+        } else {
+            setIsPro(false);
+            setActiveProductId(null);
+        }
     };
 
     useEffect(() => {
         const setup = async () => {
             // temporarily disable RevenueCat initial rendering
-            setIsLoading(false);
-            return;
+            // setIsLoading(false);
+            // return;
 
             // Avoid logic on Web as RevenueCat Paywalls/SDK have limited support or different setup there
             if (Platform.OS === 'web') {
@@ -39,7 +49,7 @@ export const PurchasesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
             try {
                 Purchases.setLogLevel(LOG_LEVEL.DEBUG);
-                
+
                 const isConfigured = await Purchases.isConfigured();
                 if (!isConfigured) {
                     // test_wnRzxHkxRmZwjVInDBlRyhAMBmN is the test API key provided by the user
@@ -100,7 +110,7 @@ export const PurchasesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
 
     return (
-        <PurchasesContext.Provider value={{ isPro, customerInfo, isLoading, purchasePackage, restorePurchases }}>
+        <PurchasesContext.Provider value={{ isPro, customerInfo, isLoading, activeProductId, purchasePackage, restorePurchases }}>
             {children}
         </PurchasesContext.Provider>
     );

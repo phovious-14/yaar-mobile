@@ -24,7 +24,7 @@ export default function SubscribeScreen() {
             {
                 id: 'hustler',
                 productId: 'prod192fd5d35d',
-                offeringId: 'ofrng5a8aab4449',
+                offeringId: 'default',
                 title: "HUSTLER",
                 subtitle: "Basic Seeker Pro",
                 color: '#a78bfa',
@@ -38,7 +38,7 @@ export default function SubscribeScreen() {
             {
                 id: 'hustler_max',
                 productId: 'prod19b0e9c123',
-                offeringId: 'ofrngddbcbc5f6e',
+                offeringId: 'Hustler Max',
                 title: "HUSTLER MAX",
                 subtitle: "Elite Seeker Pro",
                 color: '#8b5cf6',
@@ -55,7 +55,7 @@ export default function SubscribeScreen() {
             {
                 id: 'mogul',
                 productId: 'prod9b10a27c17',
-                offeringId: 'ofrngada5d2f1b2',
+                offeringId: 'Mogul',
                 title: "MOGUL",
                 subtitle: "Basic Host Pro",
                 color: '#fbbf24',
@@ -69,7 +69,7 @@ export default function SubscribeScreen() {
             {
                 id: 'mogul_max',
                 productId: 'prod8eacc5536d',
-                offeringId: 'ofrng5c706eb3f9',
+                offeringId: 'Mogul Max',
                 title: "MOGUL MAX",
                 subtitle: "Elite Host Pro",
                 color: '#f59e0b',

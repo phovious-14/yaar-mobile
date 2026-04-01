@@ -210,10 +210,10 @@ export default function HomeScreen() {
           >
             <Search size={18} color={showSearch ? '#fff' : '#4B5563'} />
           </TouchableOpacity>
-          {/* <RainbowProButton
+          <RainbowProButton
             isPro={isPro}
             onPress={() => router.push('/pro/subscribe' as any)}
-          /> */}
+          />
 
           <TouchableOpacity
             onPress={() => router.push('/(tabs)/hub')}
