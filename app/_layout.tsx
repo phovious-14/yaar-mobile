@@ -68,6 +68,8 @@ export default function Layout() {
             <ToastProvider>
             <View style={{ flex: 1, backgroundColor: 'black' }}>
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'black' } }}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="drop/[id]" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="hub/activity" options={{ animation: 'slide_from_right' }} />
