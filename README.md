@@ -1,6 +1,27 @@
-# Yaar - Unified Distribution Platform
+# Yaar - AI-Powered Hyperlocal Marketplace
 
-Yaar is a hyper-local coordination platform designed to bridge the gap between digital demand and physical action. By creating a unified peer-to-peer network, Yaar allows "Hosts" to seek immediate assistance or distribute tasks, while "Seekers" can fulfill these needs in exchange for tangible rewards. Our overarching mission is to democratize "last-meter" logistics and local services, moving beyond the rigid silos of the traditional gig economy.
+Yaar is a zero-fee local grid that routes missions to neighbors and shops via Geospatial AI. By creating a unified peer-to-peer network within a locked **5KM radius**, Yaar eliminates traditional middleman costs and democratizes "last-meter" logistics and local services — moving beyond the rigid silos of the traditional gig economy.
+
+## Platform Roles
+
+### Host (The Poster)
+Hosts post tasks, needs, or giveaways on the map. The platform's Geospatial AI automatically categorizes and broadcasts each request to the right people and businesses nearby — no bidding, no ads.
+
+### Seeker (The Earner)
+Seekers browse available missions on the map and apply to fulfill them. The Seeker role transforms spare time into real earnings by handling local gigs, errands, deliveries, and on-demand tasks. Key Seeker benefits:
+- **Keep 100% of earnings** — direct P2P settlement with zero platform fees.
+- **Instant local discovery** — AI-dispatched missions appear based on proximity and relevance, not search.
+- **Flexible work** — pick up tasks on your own schedule, from quick errands to longer engagements.
+- **No middleman cuts** — full bounties transfer directly from Host to Seeker.
+
+### Shop (The Business)
+Businesses receive AI-matched inbound leads routed directly to their catalog — functioning as a zero-cost alternative to traditional advertising. 0% fees, 100% signal.
+
+## How It Works
+
+1. **The Drop** — A Host posts a neighborhood need, mapped locally with precise geolocation.
+2. **The Dispatch** — Yaar's AI engine extracts intent, matches high-intent requests to relevant Seekers and Shops within a 5KM radius. No bidding, no ads — pure signal-based routing.
+3. **The Exchange** — Direct settlement between parties. Zero platform fees.
 
 ## Project Scope and Design Philosophy
 
@@ -23,8 +44,9 @@ Yaar is built for performance, precision, and a premium user experience. Our lat
 
 ## Core Mechanics
 
-- **The "Drop" Protocol**: The fundamental unit of work. Every Drop encapsulates precise geolocation, AI-validated intent, and a custom bounty.
+- **The "Drop" Protocol**: The fundamental unit of work. Every Drop encapsulates precise geolocation, AI-validated intent, and a custom bounty. Hosts create Drops; Seekers fulfill them.
 - **The "Shop Hub" UI**: An exclusive 3rd role built into the central hub where Business Accounts can monitor and claim algorithmically verified inbound leads.
+- **Zero-Fee P2P Settlement**: Unlike traditional gig platforms (TaskRabbit, Urban Company), Yaar charges 0% platform fees — Seekers keep 100% of the bounty via direct settlement with Hosts.
 
 ## Recent Architectural Milestones (The "Business Pivot")
 
