@@ -29,7 +29,7 @@ export function SkeletonDropDetail() {
     return (
         <View style={styles.container}>
             {/* Top Bar Placeholder */}
-            <View style={{ height: 60, marginBottom: 10, borderBottomWidth: 4, borderBottomColor: '#000' }} />
+            <View style={{ height: 64, marginBottom: 20 }} />
 
             {/* Hero Image */}
             <Animated.View style={[styles.heroImage, animatedStyle]} />
@@ -60,60 +60,56 @@ export function SkeletonDropDetail() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: '#F9FAFB',
     },
     heroImage: {
-        height: 220,
+        height: 240,
+        borderRadius: 24,
+        backgroundColor: '#F3F4F6',
+        marginBottom: 32,
         marginHorizontal: 0,
-        borderRadius: 0,
-        backgroundColor: '#eee',
-        marginBottom: 24,
-        borderWidth: 2,
-        borderColor: '#000',
-        marginHorizontal: 20,
     },
     content: {
-        paddingHorizontal: 20,
+        paddingHorizontal: 0,
     },
     badge: {
         width: 80,
         height: 24,
-        borderRadius: 0,
-        backgroundColor: '#ddd',
+        borderRadius: 8,
+        backgroundColor: '#F3F4F6',
         marginBottom: 16,
-        borderWidth: 1,
-        borderColor: '#000',
     },
     title: {
         width: '100%',
-        height: 28,
-        borderRadius: 0,
-        backgroundColor: '#eee',
-        marginBottom: 8,
+        height: 32,
+        borderRadius: 8,
+        backgroundColor: '#F3F4F6',
+        marginBottom: 12,
     },
     textRow: {
         width: 150,
         height: 16,
-        borderRadius: 0,
-        backgroundColor: '#f5f5f5',
+        borderRadius: 4,
+        backgroundColor: '#F3F4F6',
         marginTop: 8,
-        marginBottom: 32,
-        borderLeftWidth: 3,
-        borderLeftColor: '#000',
+        marginBottom: 40,
     },
     bountyCard: {
-        height: 140,
-        borderRadius: 0,
+        height: 160,
+        borderRadius: 32,
         backgroundColor: '#fff',
-        marginBottom: 32,
-        borderWidth: 3,
-        borderColor: '#000',
+        marginBottom: 40,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.05,
+        shadowRadius: 20,
+        elevation: 5,
     },
     desc: {
         width: '100%',
         height: 14,
-        borderRadius: 0,
-        backgroundColor: '#f0f0f0',
+        borderRadius: 4,
+        backgroundColor: '#F3F4F6',
         marginBottom: 10,
     }
 });

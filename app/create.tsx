@@ -5,8 +5,8 @@ import { styled } from 'nativewind';
 import React from 'react';
 import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CreateDrop } from '../../components/features/CreateDrop';
-import { useAuth } from '../../components/providers/AuthProvider';
+import { CreateDrop } from '../components/features/CreateDrop';
+import { useAuth } from '../components/providers/AuthProvider';
 
 const StyledText = styled(Text);
 const StyledTouchableOpacity = styled(TouchableOpacity);
@@ -49,7 +49,7 @@ export default function CreateScreen() {
                                 source={{ uri: "https://www.google.com/favicon.ico" }}
                                 className="w-6 h-6"
                             />
-                            <StyledText className="text-black font-black text-xs uppercase tracking-[0.2em]">Continue with Google</StyledText>
+                            <StyledText className="text-black font-black text-xs uppercase tracking-widest">Continue with Google</StyledText>
                         </>
                     )}
                 </StyledTouchableOpacity>
@@ -58,11 +58,12 @@ export default function CreateScreen() {
     }
 
     return (
-        <View className="flex-1 bg-white">
+        <View style={{ flex: 1, backgroundColor: '#fff' }}>
             <StatusBar style="dark" />
-            <SafeAreaView className="flex-1">
+            <SafeAreaView style={{ flex: 1 }}>
                 <View style={{ flex: 1, padding: 20 }}>
-                    <CreateDrop onClose={() => router.push('/(tabs)')} />
+                    {/* CreateDrop flow with back navigation */}
+                    <CreateDrop onClose={() => router.back()} />
                 </View>
             </SafeAreaView>
         </View>

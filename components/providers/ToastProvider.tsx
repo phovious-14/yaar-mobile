@@ -64,10 +64,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     exiting={FadeOutUp}
                     style={[styles.container, { top: insets.top + 10 }]}
                 >
-                    <View style={styles.toast}>
+                        <View style={styles.toast}>
                         <View style={styles.content}>
                             <ToastIcon type={options.type || 'info'} />
-                            <Text style={styles.text}>{options.message.toUpperCase()}</Text>
+                            <Text style={styles.text}>{options.message}</Text>
                         </View>
                     </View>
                 </Animated.View>
@@ -77,10 +77,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 };
 
 const ToastIcon = ({ type }: { type: ToastType }) => {
-    const color = type === 'success' ? '#000' : type === 'error' ? '#FF5733' : '#000';
-    if (type === 'success') return <CheckCircle2 size={18} color={color} />;
-    if (type === 'error') return <XCircle size={18} color={color} />;
-    return <Info size={18} color={color} />;
+    const color = type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#3B82F6';
+    if (type === 'success') return <CheckCircle2 size={20} color={color} strokeWidth={2.5} />;
+    if (type === 'error') return <XCircle size={20} color={color} strokeWidth={2.5} />;
+    return <Info size={20} color={color} strokeWidth={2.5} />;
 };
 
 const styles = StyleSheet.create({
@@ -93,28 +93,31 @@ const styles = StyleSheet.create({
     },
     toast: {
         backgroundColor: '#fff',
-        borderRadius: 0,
-        width: '100%',
-        borderWidth: 3,
-        borderColor: '#000',
+        borderRadius: 24,
+        width: 'auto',
+        minWidth: 200,
+        maxWidth: '90%',
+        paddingHorizontal: 4,
         shadowColor: '#000',
-        shadowOffset: { width: 6, height: 6 },
-        shadowOpacity: 1,
-        shadowRadius: 0,
-        elevation: 5,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.1,
+        shadowRadius: 20,
+        elevation: 10,
+        borderWidth: 1,
+        borderColor: '#F3F4F6',
     },
     content: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 14,
+        paddingVertical: 12,
         paddingHorizontal: 16,
         gap: 12,
     },
     text: {
         fontFamily: 'SpaceGrotesk-Bold',
-        color: '#000',
-        fontSize: 12,
-        flex: 1,
-        letterSpacing: 1,
+        color: '#111',
+        fontSize: 13,
+        letterSpacing: 0.3,
     }
 });
+

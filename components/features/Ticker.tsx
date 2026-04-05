@@ -38,20 +38,23 @@ export const Ticker = () => {
       onLayout={isDuplicate ? undefined : (e) => setContentWidth(e.nativeEvent.layout.width)}
     >
       {TICKER_MESSAGES.map((msg, index) => (
-        <View key={isDuplicate ? `dup-${index}` : index} style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View key={isDuplicate ? `dup-${index}` : index} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Text 
             style={{ 
-              color: '#000', 
+              color: '#4B5563', 
               fontFamily: 'SpaceGrotesk-Bold', 
-              fontSize: 12, 
-              paddingHorizontal: 32,
+              fontSize: 10, 
+              paddingLeft: 24,
               textTransform: 'uppercase',
-              letterSpacing: 1
+              letterSpacing: 0.5
             }}
           >
-            {msg} ★ [LIVE_UPDATE]
+            {msg}
           </Text>
-          <View style={{ width: 8, height: 8, backgroundColor: '#FF5733', transform: [{ rotate: '45deg' }] }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#ECFDF5', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10, gap: 4 }}>
+             <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: '#10B981' }} />
+             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 8, color: '#047857' }}>LIVE</Text>
+          </View>
         </View>
       ))}
     </View>
@@ -59,15 +62,13 @@ export const Ticker = () => {
 
   return (
     <View style={{ 
-      height: 40, 
-      backgroundColor: '#fff', 
+      height: 32, 
+      backgroundColor: '#F9FAFB', 
       justifyContent: 'center', 
       overflow: 'hidden', 
       borderBottomWidth: 1, 
-      borderBottomColor: '#000',
-      borderTopWidth: 1,
-      borderTopColor: '#000',
-      marginBottom: 10
+      borderBottomColor: '#F3F4F6',
+      marginBottom: 0
     }}>
       <Animated.View style={{ flexDirection: 'row', transform: [{ translateX: scrollX }] }}>
         {renderContent()}

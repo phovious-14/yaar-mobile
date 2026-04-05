@@ -2,6 +2,7 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { updatePushToken } from '../lib/api/profile';
@@ -113,7 +114,13 @@ export function usePushNotifications() {
         });
 
         responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
-            console.log(response);
+            const data = response.notification.request.content.data;
+            const dropId = data?.dropId;
+            
+            if (dropId) {
+                console.log('Navigating to drop:', dropId);
+                router.push(`/drop/${dropId}` as any);
+            }
         });
 
         return () => {

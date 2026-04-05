@@ -23,7 +23,7 @@ export default {
             ]
         },
         "android": {
-            "versionCode": 5,
+            "versionCode": 9,
             "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
                 "backgroundColor": "#000000",
@@ -93,6 +93,13 @@ export default {
                 {
                     "icon": "./assets/images/logo-icon.png",
                     "color": "#ffffff"
+                }
+            ],
+            [
+                "expo-location",
+                {
+                    "locationAlwaysPermissionMsg": "Allow Yaar to use your location even when the app is in the background to show tasks near you.",
+                    "isAndroidBackgroundLocationEnabled": true
                 }
             ]
         ],

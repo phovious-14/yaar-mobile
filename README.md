@@ -1,6 +1,27 @@
-# Yaar - Unified Distribution Platform
+# Yaar - AI-Powered Hyperlocal Marketplace
 
-Yaar is a hyper-local coordination platform designed to bridge the gap between digital demand and physical action. By creating a unified peer-to-peer network, Yaar allows "Hosts" to seek immediate assistance or distribute tasks, while "Seekers" can fulfill these needs in exchange for tangible rewards. Our overarching mission is to democratize "last-meter" logistics and local services, moving beyond the rigid silos of the traditional gig economy.
+Yaar is a zero-fee local grid that routes missions to neighbors and shops via Geospatial AI. By creating a unified peer-to-peer network within a locked **5KM radius**, Yaar eliminates traditional middleman costs and democratizes "last-meter" logistics and local services — moving beyond the rigid silos of the traditional gig economy.
+
+## Platform Roles
+
+### Host (The Poster)
+Hosts post tasks, needs, or giveaways on the map. The platform's Geospatial AI automatically categorizes and broadcasts each request to the right people and businesses nearby — no bidding, no ads.
+
+### Seeker (The Earner)
+Seekers browse available missions on the map and apply to fulfill them. The Seeker role transforms spare time into real earnings by handling local gigs, errands, deliveries, and on-demand tasks. Key Seeker benefits:
+- **Keep 100% of earnings** — direct P2P settlement with zero platform fees.
+- **Instant local discovery** — AI-dispatched missions appear based on proximity and relevance, not search.
+- **Flexible work** — pick up tasks on your own schedule, from quick errands to longer engagements.
+- **No middleman cuts** — full bounties transfer directly from Host to Seeker.
+
+### Shop (The Business)
+Businesses receive AI-matched inbound leads routed directly to their catalog — functioning as a zero-cost alternative to traditional advertising. 0% fees, 100% signal.
+
+## How It Works
+
+1. **The Drop** — A Host posts a neighborhood need, mapped locally with precise geolocation.
+2. **The Dispatch** — Yaar's AI engine extracts intent, matches high-intent requests to relevant Seekers and Shops within a 5KM radius. No bidding, no ads — pure signal-based routing.
+3. **The Exchange** — Direct settlement between parties. Zero platform fees.
 
 ## Project Scope and Design Philosophy
 
@@ -12,36 +33,47 @@ The platform handles a wide spectrum of geo-specific interactions, including:
 
 **Design Philosophy ("Pure Obsidian")**: Deep obsidian dark mode with high-contrast neon accents, subtle glassmorphism for depth, and clean typography (Outfit, Syne, Space Grotesk) to ensure an uncluttered, premium user experience.
 
+## Key Features & Technical Highlights
+
+Yaar is built for performance, precision, and a premium user experience. Our latest architecture includes:
+
+- **🤖 AI-Powered Mission Control**: Integrated AI tools that classify raw user intent strictly against a 60-item platform taxonomy, preparing leads for local businesses.
+- **🔄 The "Reverse Bounty" Engine**: Re-engineered traditional local marketplaces by pushing active Drops *to* businesses instead of waiting for searches. When users ask for help, the AI extracts the intent, mathematically checks it against nearby shops' custom catalogs, and fires instant Push Notifications directly to relevant businesses within a 5km locked radius.
+- **📡 Hybrid Realtime Sync**: A high-efficiency location tracking system utilizing **Supabase Realtime (WebSockets)** alongside throttled **Postgres RPCs**.
+- **🛡️ Background Reliability**: Persistent Foreground Services and `expo-location` caching to ensure proximity alerts and business locations (Reverse Geocoded) work autonomously.
+
 ## Core Mechanics
 
-- **The "Drop" Protocol**: The fundamental unit of work. Every Drop encapsulates precise geolocation data, a financial incentive (a one-time bounty for gigs or a monthly salary for jobs), and specific time constraints.
-- **Trust & Reputation (Aura)**: A reputation capital system where Aura points are earned only through the successful completion of tasks. Higher Aura tiers are required for higher-stakes Drops, creating a verifiable layer of trust that prevents fraud.
-- **Real-Time Settlement**: The ecosystem facilitates instant agreements and settlements, utilizing a streamlined flow for task acceptance, verification, and seamless payout.
+- **The "Drop" Protocol**: The fundamental unit of work. Every Drop encapsulates precise geolocation, AI-validated intent, and a custom bounty. Hosts create Drops; Seekers fulfill them.
+- **The "Shop Hub" UI**: An exclusive 3rd role built into the central hub where Business Accounts can monitor and claim algorithmically verified inbound leads.
+- **Zero-Fee P2P Settlement**: Unlike traditional gig platforms (TaskRabbit, Urban Company), Yaar charges 0% platform fees — Seekers keep 100% of the bounty via direct settlement with Hosts.
 
-## Yaar Economy & Key Metrics
+## Recent Architectural Milestones (The "Business Pivot")
 
-The platform's economy is designed to incentivize quality interactions and build a robust reputation system. These key metrics are tracked at the database level and serve as the foundation for the ecosystem:
+1. **Schema Expansion**: Upgraded `Profile` structure and Supabase SQL logic to accommodate dual account types (`account_type: 'business'`), `business_address`, and fixed GPS caching.
+2. **AI Taxonomy Matching**: Fixed a major edge case by forcing the Gemini 2.0 (`pipeline.py`) LLM pipeline to restrict its `dynamic_category` generation exclusively to our app's predefined catalog.
+3. **Signal-to-Noise Push Notifications**: Upgraded `notifications.py` to enforce a case-insensitive intersection lock, guaranteeing that businesses are *only* pinged when the AI accurately maps a Drop to a category they sell.
 
-- **Signup Bonus**: Every new user automatically receives **100 Aura** upon profile creation.
-- **Platform Fee**: The platform takes a **20% commission** on completed Drops. When a Drop is completed, the Worker receives 80% of the `bounty`.
-- **Aura Earnings (Work)**: Workers earn Aura equal to **5% of the bounty value** upon completing a Drop (e.g., 5 Aura for a 100 INR bounty).
-- **Reputation System**: Both the Host and the Worker gain **+0.1 Reputation** for every successfully completed Drop.
-- **Referrals (Two-Step Milestone System)**:
-  - **1st Milestone (Signup)**: When a new user signs up with a referral code, the **Referrer gets +5 Aura** and the **New User gets +10 Aura** instantly.
-  - **2nd Milestone (First Task)**: When the new user completes their first Drop, the **Referrer gets another +15 Aura** (total +20) and the **New User gets another +30 Aura** (total +40 bonus).
-- **Pro Tiers**: Profiles are categorized into three tiers (`standard`, `hustler`, `mogul`), which can be used to manage visibility, fees, or access to premium Drops.
-- **Financial Tracking**: Each user's lifetime economic activity is tracked via `total_spent` and `total_earned` metrics.
+## Elevator Pitches & Narratives
 
-## Workflows
-- **Host (Demand)**: Hosts initiate Drops via a Create Modal (choosing between gig/mission or job modes). Once broadcasted to the global map, Hosts manage incoming interest and select the best applicant or schedule interviews.
-- **Seeker (Supply)**: Seekers discover nearby opportunities through the map or feed. They can either instantly claim low-stakes gigs or apply for high-stakes jobs, earning Aura points upon completion to build their local reputation.
+**One-Liners (Different Perspectives):**
+- *The "Action/Consumer" Angle:* "A reverse-bounty marketplace that automatically pushes your exact needs to the nearby people and shops ready to solve them instantly."
+- *The "AI/Tech" Angle:* "An AI-powered local grid that instantly bridges unstructured real-world demands with hyper-localized, vetted supply."
+- *The "Short & Punchy" Angle:* "The reverse-bounty marketplace for instant local action."
+- *The "B2B / Zero-Waste" Angle:* "A zero-friction dispatch radar that routes high-intent local jobs directly to the service businesses and gig-workers best equipped to handle them."
+
+**Technical Pitch ("What is the coolest technical thing you've built?"):**
+Built Yaar's "Reverse Bounty" Geospatial Dispatch Engine. It’s a React Native + Supabase (PostGIS) mobility platform that inverts the traditional marketplace model. At its core is our Python-based asynchronous webhook dispatcher powered by Gemini 2.0 Flash. When a user creates a raw, unstructured "Drop" on the map (e.g., *"my sink is overflowing!"*), the prompt passes through a custom 3-layer AI pipeline (Deterministic Blocklist → Semantic Vector Cache → LLM extraction). The LLM maps the unstructured intent strictly onto our predefined 60-item taxonomy graph, instantly extracting programmatic fields like `dynamic_category: Plumbing` and specific `skills_required`. A spatial Postgres query then calculates a live 5km radius, mathematically intersects the AI's generated intent array with the indexed service catalogs of nearby local businesses, and fires highly targeted Expo Push Notifications. The result is a zero-waste, high-intent local marketplace where the AI acts as an autonomous, hyper-local dispatcher.
 
 ## Tech Stack (Mobile)
-- **Framework**: React Native / Expo Router
-- **Styling**: TailwindCSS (via NativeWind) 
-- **Icons**: Lucide React
-- **Maps**: `react-native-maps` rendering Google Maps
-- **Backend Integration**: Supabase client (`@supabase/supabase-js`)
+
+- **Framework**: React Native / Expo (Router + SDK 51)
+- **Realtime**: Supabase Realtime (Broadcast & Presence)
+- **Database**: PostgreSQL via Supabase (RPC & Row-Level Security)
+- **Styling**: Vanilla CSS + NativeWind (Tailwind)
+- **Typography**: Syne (Headers), Space Grotesk (Data), Inter (Body)
+- **Maps**: Google Maps Platform (SDK) with custom silver-minimalist styling
+- **Animations**: React Native Reanimated (Spring-based fluid transitions)
 
 ## Q&A: Use of Funds
 
@@ -54,21 +86,3 @@ We will use the funds to manufacture local liquidity and accelerate growth in ou
 To avoid long-term confusion regarding Google Cloud services:
 - **Firebase FCM**: Belongs to the `yaar` project in Google Cloud.
 - **Google Maps API Key (Production)** & **AI-Verification-Backend**: Belong to the `gemini api` project in Google Cloud.
-
-## Local Development Setup
-
-1. Install dependencies
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo

@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { MapPin, Search, User, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Animated, AppState, FlatList, Image, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DropCard } from '../../components/features/DropCard';
 import { Ticker } from '../../components/features/Ticker';
@@ -13,23 +13,15 @@ import { Button } from '../../components/ui/Button';
 import { RainbowProButton } from '../../components/ui/RainbowProButton';
 import { SkeletonDropCard } from '../../components/ui/SkeletonDropCard';
 import { useDrops } from '../../hooks/use-drops';
+import { usePurchases } from '../../components/providers/PurchasesProvider';
 import Theme from '../../constants/Theme';
-
-// ─── Filter chip definitions (Hard Minimalist) ─────────────────
-type FilterId = 'all' | 'Work' | 'Instant' | 'Hire';
-
-const FILTER_CHIPS: { id: FilterId; label: string; color: string; activeText: string }[] = [
-  { id: 'all', label: 'All', color: '#000', activeText: '#fff' },
-  { id: 'Work', label: 'Work', color: '#FF5733', activeText: '#000' },
-  { id: 'Instant', label: 'Instant', color: '#000', activeText: '#fff' },
-  // { id: 'Hire', label: 'Jobs', color: '#000', activeText: '#fff' },
-];
 
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const { isPro } = usePurchases();
   const queryClient = useQueryClient();
-  const [activeFilter, setActiveFilter] = useState<FilterId>('all');
+  const [activeFilter, setActiveFilter] = useState<string>('all');
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isActiveMode, setIsActiveMode] = useState(false);
@@ -100,11 +92,56 @@ export default function HomeScreen() {
     location: userLocation ? { lat: userLocation.lat, lng: userLocation.lng, radiusKm: 5 } : undefined,
     type: activeFilter,
     search: debouncedSearch,
-  });
+  }, !!userLocation);
 
   const drops = useMemo(() => {
-    return data?.pages.flatMap(page => page.data ?? []) || [];
-  }, [data]);
+    const rawDrops = data?.pages.flatMap(page => page.data ?? []) || [];
+    
+    // Front-end instant filter for responsiveness + Tag/Skill searching
+    if (!searchInput.trim()) return rawDrops;
+    
+    const searchLow = searchInput.toLowerCase();
+    return rawDrops.filter(drop => {
+        const inTitle = drop.title.toLowerCase().includes(searchLow);
+        const inDesc = drop.description?.toLowerCase().includes(searchLow);
+        const inLoc = drop.location_name?.toLowerCase().includes(searchLow);
+        const inCat = drop.dynamic_category?.toLowerCase().includes(searchLow);
+        
+        const tags = Array.isArray(drop.tags) ? drop.tags : [];
+        const skills = Array.isArray(drop.skills_required) ? drop.skills_required : [];
+        const combinedLabels = [...tags, ...skills].map(t => t.toLowerCase());
+        const inLabels = combinedLabels.some(t => t.includes(searchLow));
+        
+        return inTitle || inDesc || inLoc || inCat || inLabels;
+    });
+  }, [data, searchInput]);
+
+  // ─── Filter Category persistence ─────────────────
+  const [knownCategories, setKnownCategories] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (drops.length > 0) {
+      setKnownCategories(prev => {
+        const currentSet = new Set(prev);
+        let changed = false;
+        drops.forEach(drop => {
+          if (drop.dynamic_category && !currentSet.has(drop.dynamic_category)) {
+            currentSet.add(drop.dynamic_category);
+            changed = true;
+          }
+        });
+        return changed ? Array.from(currentSet).sort() : prev;
+      });
+    }
+  }, [drops]);
+
+  const FILTER_CHIPS = useMemo(() => {
+    const filters = [{ id: 'all', label: 'All' }];
+    knownCategories.forEach(cat => {
+      filters.push({ id: cat, label: cat });
+    });
+    return filters;
+  }, [knownCategories]);
 
   const onRefresh = useCallback(() => {
     if (locationPermission === true) {
@@ -115,18 +152,50 @@ export default function HomeScreen() {
     }
   }, [locationPermission, refetch]);
 
+  // ─── Auto-Reload on App Focus ─────────────────
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (nextAppState === 'active') {
+        console.log('App focused - auto-reloading grid...');
+        onRefresh();
+      }
+    });
+
+    return () => subscription.remove();
+  }, [onRefresh]);
+
+  // ─── Search Animation ─────────────────
+  const searchPulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (refreshing && searchInput.trim().length > 0) {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(searchPulse, { toValue: 1.3, duration: 600, useNativeDriver: true }),
+          Animated.timing(searchPulse, { toValue: 1, duration: 600, useNativeDriver: true }),
+        ])
+      ).start();
+    } else {
+      searchPulse.stopAnimation();
+      Animated.spring(searchPulse, { toValue: 1, useNativeDriver: true }).start();
+    }
+  }, [refreshing, searchInput]);
+
   // ─── Header ─────────────────
   const header = useMemo(() => (
-    <View style={{ marginBottom: 10 }}>
-      {/* Top Bar: Simplified (No internal boxes) */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingHorizontal: 16, paddingTop: 12 }}>
+    <View style={{ marginBottom: 4 }}>
+      {/* Top Bar: Modernized */}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, paddingHorizontal: 16, paddingTop: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Image source={require('../../assets/images/logo-icon.png')} style={{ width: 32, height: 32, borderRadius: 0 }} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <MapPin size={14} color="#FF5733" />
-            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1 }}>
-              {locationName}
-            </Text>
+          <Image source={require('../../assets/images/logo-icon.png')} style={{ width: 40, height: 40, borderRadius: 12 }} />
+          <View>
+            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 16 }}>Yaar</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <MapPin size={10} color="#FF5733" />
+              <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11 }}>
+                {locationName}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -134,34 +203,31 @@ export default function HomeScreen() {
           <TouchableOpacity
             onPress={() => setShowSearch(!showSearch)}
             style={{ 
-                padding: 8, 
-                backgroundColor: showSearch ? '#000' : '#fff', 
-                borderRadius: 0, 
-                borderWidth: 1, 
-                borderColor: '#fff',
+                padding: 10, 
+                backgroundColor: showSearch ? '#111' : '#F3F4F6', 
+                borderRadius: 20, 
             }}
           >
-            <Search size={18} color={showSearch ? '#fff' : '#000'} />
+            <Search size={18} color={showSearch ? '#fff' : '#4B5563'} />
           </TouchableOpacity>
-          <RainbowProButton
-            isPro={false}
+          {/* <RainbowProButton
+            isPro={isPro}
             onPress={() => router.push('/pro/subscribe' as any)}
-          />
+          /> */}
 
           <TouchableOpacity
             onPress={() => router.push('/(tabs)/hub')}
             style={{ 
-                width: 38, height: 38, 
-                borderRadius: 0, 
-                backgroundColor: '#fff', 
-                borderWidth: 1, borderColor: '#fff', 
+                width: 40, height: 40, 
+                borderRadius: 20, 
+                backgroundColor: '#F3F4F6', 
                 alignItems: 'center', justifyContent: 'center', overflow: 'hidden' 
             }}
           >
             {user?.user_metadata?.avatar_url ? (
-              <Image source={{ uri: user.user_metadata.avatar_url }} style={{ width: 38, height: 38 }} />
+              <Image source={{ uri: user.user_metadata.avatar_url }} style={{ width: 40, height: 40 }} />
             ) : (
-              <User size={20} color="#000" />
+              <User size={20} color="#4B5563" />
             )}
           </TouchableOpacity>
         </View>
@@ -169,79 +235,91 @@ export default function HomeScreen() {
 
       {showSearch && (
         <View style={{ paddingHorizontal: 16, marginBottom: 16 }}>
-          <View style={{ backgroundColor: '#fff', borderBottomWidth: 1, borderColor: '#000', borderRadius: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4, height: 48 }}>
-            <Search size={18} color="#000" />
+          <View style={{ backgroundColor: '#F3F4F6', borderRadius: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, height: 52 }}>
+            <Animated.View style={{ transform: [{ scale: searchPulse }], opacity: searchPulse.interpolate({ inputRange: [1, 1.3], outputRange: [1, 0.6] }) }}>
+              <Search size={18} color={refreshing ? "#FF5733" : "#9CA3AF"} />
+            </Animated.View>
             <TextInput
               ref={searchRef}
-              placeholder="SEARCH_DROP"
-              placeholderTextColor="#888"
-              style={{ flex: 1, marginLeft: 12, color: '#000', fontFamily: 'SpaceGrotesk-Bold', fontSize: 14, height: '100%', textTransform: 'uppercase' }}
+              placeholder="Search by title, tags, or skills..."
+              placeholderTextColor="#9CA3AF"
+              style={{ flex: 1, marginLeft: 10, color: '#111', fontFamily: 'SpaceGrotesk-Bold', fontSize: 13, height: '100%' }}
               value={searchInput}
               onChangeText={setSearchInput}
               returnKeyType="search"
               autoCorrect={false}
               autoFocus={true}
             />
-            {searchInput.length > 0 && (
+            {refreshing && searchInput.length > 0 ? (
+                <ActivityIndicator size="small" color="#FF5733" style={{ marginRight: 8 }} />
+            ) : searchInput.length > 0 && (
               <TouchableOpacity onPress={() => setSearchInput('')} style={{ padding: 4 }}>
-                <X size={18} color="#000" />
+                <X size={18} color="#9CA3AF" />
               </TouchableOpacity>
             )}
           </View>
         </View>
       )}
 
-      {/* Filter Chips: Flattened (No Shadow) */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 32, gap: 10, paddingBottom: 10, }}>
-        {FILTER_CHIPS.map((chip) => {
-          const isActive = activeFilter === chip.id;
-          return (
-            <TouchableOpacity
-              key={chip.id}
-              onPress={() => setActiveFilter(chip.id)}
-              style={{
-                flexDirection: 'row', alignItems: 'center',
-                paddingHorizontal: 10, paddingVertical: 6, borderRadius: 0,
-                borderWidth: 1,
-                backgroundColor: isActive ? '#000' : '#fff',
-                borderColor: '#000',
-                gap: 6,
-              }}
-            >
-              <Text style={{
-                fontFamily: 'SpaceGrotesk-Bold', fontSize: 11,
-                color: isActive ? '#fff' : '#000',
-                textTransform: 'uppercase', letterSpacing: 1.5,
-              }}>{chip.label}</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+      {/* Filter Chips: Pill Design */}
+      {drops.length > 0 && (
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false} 
+          contentContainerStyle={{ paddingHorizontal: 24, paddingRight: 32, gap: 10, paddingBottom: 8, marginTop: 10 }}
+        >
+          {FILTER_CHIPS.map((chip) => {
+            const isActive = activeFilter === chip.id;
+            const isAll = chip.id === 'all';
+            return (
+              <TouchableOpacity
+                key={chip.id}
+                onPress={() => setActiveFilter(chip.id)}
+                style={{
+                  flexDirection: 'row', alignItems: 'center',
+                  paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
+                  backgroundColor: isActive ? '#111' : '#F3F4F6',
+                  borderWidth: 1, borderColor: isActive ? '#111' : (isAll ? '#E5E7EB' : 'transparent'),
+                  gap: 6,
+                }}
+              >
+                <Text style={{
+                  fontFamily: 'SpaceGrotesk-Bold', fontSize: 13,
+                  color: isActive ? '#fff' : (isAll ? '#111' : '#6B7280'),
+                  textTransform: 'capitalize'
+                }}>{chip.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
     </View>
-  ), [isActiveMode, activeFilter, searchInput, user, locationName, showSearch]);
+  ), [isActiveMode, activeFilter, searchInput, user, locationName, showSearch, FILTER_CHIPS, drops]);
 
   if (locationPermission === false) return (
-    <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }}>
+    <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }}>
       <StatusBar style="dark" />
-      <View style={{ backgroundColor: '#000', padding: 20, marginBottom: 24 }}>
-          <MapPin size={48} color="#FF5733" />
+      <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 32, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5 }}>
+          <MapPin size={32} color="#FF5733" />
       </View>
-      <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 24, marginBottom: 12, textAlign: 'center', textTransform: 'uppercase', fontStyle: 'italic' }}>GPS_LINK_REQUIRED</Text>
-      <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', textAlign: 'center', marginBottom: 40, textTransform: 'uppercase', fontSize: 11, letterSpacing: 1 }}>TO_SEE_DROPS_AROUND_YOU_WE_NEED_ACCESS_TO_YOUR_COORDINATES.</Text>
+      <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28, marginBottom: 12, textAlign: 'center' }}>Location Access</Text>
+      <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', textAlign: 'center', marginBottom: 40, lineHeight: 22 }}>To see drops around you, we need access to your coordinates.</Text>
       <TouchableOpacity 
         onPress={requestLocationPermission}
+        activeOpacity={0.8}
         style={{
-            backgroundColor: '#000', paddingVertical: 18, paddingHorizontal: 32,
-            borderWidth: 1, borderColor: '#000'
+            backgroundColor: '#111', paddingVertical: 18, paddingHorizontal: 32,
+            borderRadius: 32, width: '100%', alignItems: 'center',
+            shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 8
         }}
       >
-          <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 14, textTransform: 'uppercase' }}>ENABLE_LOCATION_UID</Text>
+          <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 16 }}>Allow Access</Text>
       </TouchableOpacity>
     </View>
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#fff' }}>
+    <View style={{ flex: 1, backgroundColor: '#F9FAFB' }}>
       <StatusBar style="dark" />
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <Ticker />
@@ -257,7 +335,7 @@ export default function HomeScreen() {
             data={drops}
             keyExtractor={item => item.id}
             renderItem={({ item }) => (
-              <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
+              <View style={{ paddingHorizontal: 16, paddingBottom: 4 }}>
                 <DropCard drop={item} userLocation={userLocation} onPress={() => router.push(`/drop/${item.id}` as any)} />
               </View>
             )}
@@ -271,9 +349,10 @@ export default function HomeScreen() {
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#000" colors={["#000"]} />
             }
             ListEmptyComponent={
-              <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 80 }}>
-                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 13, textTransform: 'uppercase', letterSpacing: 1 }}>
-                  {searchInput ? `NO_RESULTS_FOR_"${searchInput.toUpperCase()}"` : 'NO_DROPS_FOUND_ON_GRID'}
+              <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 80, paddingHorizontal: 40 }}>
+                <Search size={48} color="#D1D5DB" style={{ marginBottom: 16 }} />
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 15, textAlign: 'center', lineHeight: 22 }}>
+                  {searchInput ? `No drops found for "${searchInput}" in this sector.` : 'No drops found on the grid right now.'}
                 </Text>
               </View>
             }

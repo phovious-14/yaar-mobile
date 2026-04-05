@@ -48,66 +48,70 @@ export default function SupportScreen() {
     };
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#fff' }}>
+        <View style={{ flex: 1, backgroundColor: '#F9FAFB' }}>
             <StatusBar style="dark" />
             <SafeAreaView style={{ flex: 1 }}>
-                <View style={{ padding: 20, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: '#000' }}>
-                    <TouchableOpacity onPress={() => router.back()} style={{ width: 44, height: 44, backgroundColor: '#fff', borderWidth: 1, borderColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
-                        <ArrowLeft size={24} color="#000" />
+                <View style={{ paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                    <TouchableOpacity onPress={() => router.back()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 }}>
+                        <ArrowLeft size={20} color="#111" />
                     </TouchableOpacity>
-                    <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 24, textTransform: 'uppercase', fontStyle: 'italic' }}>HELP_SUPPORT</Text>
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28 }}>Support</Text>
                 </View>
 
                 <ScrollView contentContainerStyle={{ padding: 24 }} showsVerticalScrollIndicator={false}>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, marginBottom: 32, textTransform: 'uppercase', letterSpacing: 2, lineHeight: 18 }}>
-                        HAVE_A_QUESTION_OR_FOUND_A_BUG? TRANSMIT_DETAILS_BELOW.
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11, marginBottom: 32, textTransform: 'uppercase', letterSpacing: 1.5, lineHeight: 18 }}>
+                        Have a question or found a bug? Transmit details below.
                     </Text>
 
                     <TouchableOpacity
                         onPress={openEmail}
                         style={{
                             flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-                            backgroundColor: '#fff', paddingVertical: 24, borderRadius: 0, marginBottom: 40,
-                            borderBottomWidth: 1, borderColor: '#000'
+                            backgroundColor: '#fff', padding: 24, borderRadius: 24, marginBottom: 40,
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5
                         }}
                     >
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                            <View style={{ backgroundColor: '#000', padding: 8 }}>
-                                <Mail size={18} color="#FF5733" />
+                            <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: '#FFF3F0', alignItems: 'center', justifyContent: 'center' }}>
+                                <Mail size={20} color="#FF5733" />
                             </View>
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 14, textTransform: 'uppercase', letterSpacing: 1 }}>EMAIL_DIRECT</Text>
+                            <View>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 15 }}>Email Direct</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10 }}>support@yaar.buzz</Text>
+                            </View>
                         </View>
-                        <ChevronRight size={20} color="#000" />
+                        <ChevronRight size={20} color="#9CA3AF" />
                     </TouchableOpacity>
 
-                    <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 20, marginBottom: 20, textTransform: 'uppercase', fontStyle: 'italic' }}>SECURE_ENQUIRY</Text>
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 20, marginBottom: 20 }}>Secure Enquiry</Text>
                     <TextInput
                         value={message}
                         onChangeText={setMessage}
-                        placeholder="DESCRIBE_YOUR_ISSUE_UID"
-                        placeholderTextColor="#999"
+                        placeholder="Describe your issue..."
+                        placeholderTextColor="#9CA3AF"
                         multiline
                         style={{
-                            backgroundColor: '#fff', borderRadius: 0, padding: 20,
-                            color: '#000', fontFamily: 'SpaceGrotesk-Bold', minHeight: 180, marginBottom: 24,
-                            textAlignVertical: 'top', borderWidth: 1, borderColor: '#000',
-                            fontSize: 14, textTransform: 'uppercase'
+                            backgroundColor: '#F3F4F6', borderRadius: 20, padding: 20,
+                            color: '#111', fontFamily: 'SpaceGrotesk-Bold', minHeight: 180, marginBottom: 32,
+                            textAlignVertical: 'top',
+                            fontSize: 15,
                         }}
                     />
 
                     <TouchableOpacity
                         onPress={handleSend}
                         disabled={sending}
+                        activeOpacity={0.8}
                         style={{
-                            backgroundColor: '#FF5733', borderRadius: 0, height: 60,
+                            backgroundColor: '#111', borderRadius: 32, height: 60,
                             alignItems: 'center', justifyContent: 'center',
-                            borderWidth: 1, borderColor: '#000'
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 8
                         }}
                     >
                         {sending ? (
-                            <ActivityIndicator color="#000" />
+                            <ActivityIndicator color="#fff" />
                         ) : (
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 16, textTransform: 'uppercase' }}>SUBMIT_ENQUIRY</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 16 }}>Submit Enquiry</Text>
                         )}
                     </TouchableOpacity>
 

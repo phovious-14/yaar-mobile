@@ -94,91 +94,93 @@ export default function ReferralDashboard() {
 
     if (isLoading) {
         return (
-            <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center' }}>
                 <StatusBar style="dark" />
-                <ActivityIndicator size="large" color="#FF5733" />
-                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', marginTop: 16, textTransform: 'uppercase' }}>SYNCING_REWARDS</Text>
+                <ActivityIndicator size="large" color="#111" />
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', marginTop: 16 }}>SYNCING NETWORK...</Text>
             </View>
         );
     }
 
     if (isError || (!user && !authLoading)) {
         return (
-            <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', padding: 40 }}>
+            <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center', padding: 40 }}>
                 <StatusBar style="dark" />
-                <Gift size={48} color="#FF5733" style={{ opacity: 0.3, marginBottom: 20 }} />
-                <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 20, textAlign: 'center', textTransform: 'uppercase' }}>
-                    {isError ? 'COMM_LINK_ERROR' : 'AUTH_REQUIRED'}
+                <Gift size={48} color="#111" style={{ opacity: 0.1, marginBottom: 20 }} />
+                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24, textAlign: 'center' }}>
+                    {isError ? 'Connection Error' : 'Auth Required'}
                 </Text>
-                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 13, textAlign: 'center', marginTop: 12, textTransform: 'uppercase' }}>
-                    {isError ? 'Failed to synchronize referral metadata. Check connection.' : 'You must be authenticated to access the network.'}
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 14, textAlign: 'center', marginTop: 12, lineHeight: 20 }}>
+                    {isError ? 'Failed to synchronize your referral network. Please check your connection.' : 'Access restricted. Please sign in to view your rewards.'}
                 </Text>
                 <TouchableOpacity
                     onPress={isError ? handleRetry : () => router.push('/(tabs)/hub')}
                     style={{ 
-                        marginTop: 32, backgroundColor: '#000', 
-                        paddingHorizontal: 32, paddingVertical: 16, 
-                        borderRadius: 0, borderWidth: 1, borderColor: '#000' 
+                        marginTop: 32, backgroundColor: '#111', 
+                        paddingHorizontal: 40, paddingVertical: 16, 
+                        borderRadius: 28,
+                        shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 4
                     }}
                 >
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', textTransform: 'uppercase' }}>{isError ? 'RETRY_SYNC' : 'RETURN_TO_HUB'}</Text>
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff' }}>{isError ? 'Retry Sync' : 'Return to Hub'}</Text>
                 </TouchableOpacity>
             </View>
         );
     }
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#fff' }}>
+        <View style={{ flex: 1, backgroundColor: '#F9FAFB' }}>
             <StatusBar style="dark" />
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
                 {/* Header */}
                 <View style={{ 
                     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', 
-                    paddingHorizontal: 20, paddingVertical: 18,
-                    borderBottomWidth: 1, borderBottomColor: '#000'
+                    paddingHorizontal: 20, paddingVertical: 24,
                 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 28, textTransform: 'uppercase', fontStyle: 'italic' }}>REFERRALS</Text>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 32 }}>Referrals</Text>
                     </View>
                     <TouchableOpacity
                         onPress={() => setShowHowItWorks(true)}
                         style={{ 
-                            alignItems: 'center', justifyContent: 'center' 
+                            width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', 
+                            alignItems: 'center', justifyContent: 'center',
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2
                         }}
                     >
-                        <Info size={20} color="#000" />
+                        <Info size={20} color="#111" />
                     </TouchableOpacity>
                 </View>
 
                 <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
 
-                    {/* Activation Section (One-time) */}
+                    {/* Activation Section (One-time): Lifted Card */}
                     {!profile?.referral_activated && (
-                        <View style={{ marginBottom: 32, marginTop: 20 }}>
+                        <View style={{ marginBottom: 32, marginTop: 10 }}>
                             <View style={{
-                                padding: 24, borderRadius: 0, borderWidth: 1,
-                                borderColor: '#000', backgroundColor: '#fff',
+                                padding: 24, borderRadius: 24,
+                                backgroundColor: '#fff',
+                                shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5
                             }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-                                    <View style={{ width: 40, height: 40, borderRadius: 0, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
-                                        <Gift size={20} color="#fff" />
+                                    <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
+                                        <Gift size={20} color="#111" />
                                     </View>
                                     <View>
-                                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 16, textTransform: 'uppercase' }}>REDEEM_CODE</Text>
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, textTransform: 'uppercase' }}>Activate your network status</Text>
+                                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18 }}>Redeem Code</Text>
+                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11 }}>Activate your network status</Text>
                                     </View>
                                 </View>
 
-                                <View style={{ flexDirection: 'row', gap: 10 }}>
+                                <View style={{ flexDirection: 'row', gap: 12 }}>
                                     <TextInput
                                         style={{
-                                            flex: 1, height: 56, backgroundColor: '#fff',
-                                            borderRadius: 0, paddingHorizontal: 12, color: '#000',
+                                            flex: 1, height: 56, backgroundColor: '#F3F4F6',
+                                            borderRadius: 16, paddingHorizontal: 16, color: '#111',
                                             fontFamily: 'SpaceGrotesk-Bold', fontSize: 14,
-                                            borderWidth: 1, borderColor: '#000'
                                         }}
-                                        placeholder="ENTER_REFERRAL_INTEL"
-                                        placeholderTextColor="#ccc"
+                                        placeholder="Enter Referral Intel"
+                                        placeholderTextColor="#9CA3AF"
                                         value={referralCode}
                                         onChangeText={setReferralCode}
                                         autoCapitalize="characters"
@@ -187,14 +189,15 @@ export default function ReferralDashboard() {
                                         onPress={handleActivate}
                                         disabled={activateMutation.isPending}
                                         style={{
-                                            backgroundColor: '#000', paddingHorizontal: 24,
-                                            borderRadius: 0, alignItems: 'center', justifyContent: 'center'
+                                            backgroundColor: '#111', paddingHorizontal: 24,
+                                            borderRadius: 16, alignItems: 'center', justifyContent: 'center',
+                                            shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 2
                                         }}
                                     >
                                         {activateMutation.isPending ? (
                                             <ActivityIndicator size="small" color="#fff" />
                                         ) : (
-                                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 14, textTransform: 'uppercase' }}>CLAIM</Text>
+                                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 14 }}>Claim</Text>
                                         )}
                                     </TouchableOpacity>
                                 </View>
@@ -204,34 +207,36 @@ export default function ReferralDashboard() {
 
                     {/* My Referral Code Card */}
                     <View style={{ marginBottom: 32 }}>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 16 }}>YOUR_INVITE_INTEL</Text>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 12 }}>Invite Intelligence</Text>
                         <TouchableOpacity
                             activeOpacity={0.9}
                             onPress={handleCopy}
                             style={{
                                 flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-                                backgroundColor: '#fff', padding: 24, borderRadius: 0,
-                                borderWidth: 1, borderColor: copied ? '#FF5733' : '#000',
+                                backgroundColor: '#fff', padding: 24, borderRadius: 24,
+                                shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5
                             }}
                         >
                             <View style={{ flex: 1 }}>
-                                <Text selectable style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 20, letterSpacing: 2 }}>{profile?.referral_code || '---'}</Text>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: copied ? '#FF5733' : '#888', fontSize: 11, marginTop: 8, textTransform: 'uppercase' }}>
-                                    {copied ? 'COPIED' : null}
-                                </Text>
+                                <Text selectable style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24, letterSpacing: 1 }}>{profile?.referral_code || '---'}</Text>
+                                {copied && (
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#FF5733', fontSize: 11, marginTop: 4 }}>
+                                        COPIED
+                                    </Text>
+                                )}
                             </View>
-                            <View style={{ flexDirection: 'row', gap: 12 }}>
-                                <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-                                    {copied ? <CheckCircle2 size={24} color="#FF5733" /> : <Copy size={20} color="#000" />}
+                            <View style={{ flexDirection: 'row', gap: 16 }}>
+                                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
+                                    {copied ? <CheckCircle2 size={22} color="#FF5733" /> : <Copy size={20} color="#111" />}
                                 </View>
                                 <TouchableOpacity
                                     onPress={(e) => {
                                         e.stopPropagation();
                                         handleShare();
                                     }}
-                                    style={{ alignItems: 'center', justifyContent: 'center' }}
+                                    style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#111', alignItems: 'center', justifyContent: 'center' }}
                                 >
-                                    <Share2 size={24} color="#000" />
+                                    <Share2 size={20} color="#fff" />
                                 </TouchableOpacity>
                             </View>
                         </TouchableOpacity>
@@ -239,29 +244,35 @@ export default function ReferralDashboard() {
 
                     {/* Stats Grid */}
                     <View style={{ flexDirection: 'row', gap: 12, marginBottom: 32 }}>
-                        <View style={{ flex: 1, backgroundColor: '#fff', padding: 20, borderRadius: 0, borderWidth: 1, borderColor: '#000' }}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                                <Users size={16} color="#000" />
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10, textTransform: 'uppercase' }}>TOTAL_INVITES</Text>
+                        <View style={{ 
+                            flex: 1, backgroundColor: '#fff', padding: 24, borderRadius: 24,
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5
+                        }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                                <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
+                                    <Users size={14} color="#111" />
+                                </View>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1 }}>Total Invites</Text>
                             </View>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 32 }}>{stats?.totalInvites || 0}</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 36 }}>{stats?.totalInvites || 0}</Text>
                         </View>
                     </View>
 
                     {/* Referral List Consolidated */}
                     <View style={{ marginBottom: 32 }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 18, textTransform: 'uppercase', fontStyle: 'italic' }}>NETWORK_LOG</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18 }}>Network Log</Text>
                             {stats?.referrals && stats.referrals.length > 0 && (
-                                <View style={{ backgroundColor: '#000', paddingHorizontal: 8, paddingVertical: 2 }}>
-                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 10 }}>{stats.referrals.length} UNITS</Text>
+                                <View style={{ backgroundColor: '#111', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 10 }}>{stats.referrals.length} Units</Text>
                                 </View>
                             )}
                         </View>
 
                         <View style={{ 
-                            backgroundColor: '#fff', borderWidth: 1, borderColor: '#000', 
-                            borderRadius: 0, overflow: 'hidden' 
+                            backgroundColor: '#fff', 
+                            borderRadius: 24, overflow: 'hidden',
+                            shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5
                         }}>
                             {stats?.referrals && stats.referrals.length > 0 ? (
                                 stats.referrals.map((item: any, idx: number) => {
@@ -273,27 +284,27 @@ export default function ReferralDashboard() {
                                         <View key={item.id} style={{
                                             flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
                                             padding: 16, backgroundColor: '#fff',
-                                            borderBottomWidth: isLast ? 0 : 1, borderBottomColor: '#eee'
+                                            borderBottomWidth: isLast ? 0 : 1, borderBottomColor: '#F3F4F6'
                                         }}>
                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                                                 <Image
                                                     source={{ uri: avatar }}
-                                                    style={{ width: 44, height: 44, borderRadius: 0, borderWidth: 1, borderColor: '#000' }}
+                                                    style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#F3F4F6' }}
                                                 />
                                                 <View>
-                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 14, textTransform: 'uppercase' }}>{item.referred?.name || 'GENERIC_USER'}</Text>
-                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 10 }}>LINKED_{joinedDate.toUpperCase()}</Text>
+                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 15 }}>{item.referred?.name || 'Anon User'}</Text>
+                                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10 }}>Linked on {joinedDate}</Text>
                                                 </View>
                                             </View>
                                             <View style={{
-                                                paddingHorizontal: 8, paddingVertical: 4,
-                                                backgroundColor: item.status === 'rewarded' ? '#FF5733' : '#f5f5f5',
-                                                borderWidth: 1, borderColor: '#000'
+                                                paddingHorizontal: 12, paddingVertical: 6,
+                                                backgroundColor: item.status === 'rewarded' ? '#ecfdf5' : '#F3F4F6',
+                                                borderRadius: 12
                                             }}>
                                                 <Text style={{
-                                                    fontFamily: 'SpaceGrotesk-Bold', fontSize: 9,
-                                                    color: item.status === 'rewarded' ? '#fff' : '#000',
-                                                    textTransform: 'uppercase'
+                                                    fontFamily: 'SpaceGrotesk-Bold', fontSize: 10,
+                                                    color: item.status === 'rewarded' ? '#10b981' : '#6B7280',
+                                                    textTransform: 'capitalize'
                                                 }}>
                                                     {item.status}
                                                 </Text>
@@ -328,27 +339,27 @@ export default function ReferralDashboard() {
                 >
                     <Pressable
                         onPress={(e) => e.stopPropagation()}
-                        style={{ width: '100%', backgroundColor: '#fff', borderRadius: 0, padding: 32, borderWidth: 1, borderColor: '#000' }}
+                        style={{ width: '100%', backgroundColor: '#fff', borderRadius: 32, padding: 32, shadowColor: '#000', shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.2, shadowRadius: 40, elevation: 15 }}
                     >
-                        <View style={{ width: 48, height: 48, borderRadius: 0, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
-                            <Info size={24} color="#fff" />
+                        <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
+                            <Info size={28} color="#111" />
                         </View>
 
-                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 22, marginBottom: 8, textTransform: 'uppercase', fontStyle: 'italic' }}>NETWORK_PROTOCOLS</Text>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 11, marginBottom: 32, textTransform: 'uppercase' }}>Expand your reach, grow the grid.</Text>
+                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 26, marginBottom: 8 }}>Network Protocols</Text>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 14, marginBottom: 32, lineHeight: 22 }}>Expand your reach, grow the grid and earn rewards.</Text>
 
                         <View style={{ gap: 24 }}>
                             {[
-                                { step: '01', title: 'INVITE_PEERS', desc: 'Distribute your unique invite intel across peer-to-peer networks.' },
-                                { step: '02', title: 'GRID_ENROLLMENT', desc: 'Peers must authenticate and link using your specific identifier.' }
+                                { step: '01', title: 'Invite Peers', desc: 'Distribute your unique invite link across your personal networks.' },
+                                { step: '02', title: 'Grid Enrollment', desc: 'Peers must link their profiles using your specific identifier.' }
                             ].map((item) => (
-                                <View key={item.step} style={{ flexDirection: 'row', gap: 16 }}>
-                                    <View style={{ width: 36, height: 36, borderRadius: 0, backgroundColor: '#f5f5f5', borderWidth: 1, borderColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
-                                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 16 }}>{item.step}</Text>
+                                <View key={item.step} style={{ flexDirection: 'row', gap: 20 }}>
+                                    <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}>
+                                        <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18 }}>{item.step}</Text>
                                     </View>
                                     <View style={{ flex: 1 }}>
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 15, textTransform: 'uppercase' }}>{item.title}</Text>
-                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 12, marginTop: 4, textTransform: 'uppercase' }}>{item.desc}</Text>
+                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 16 }}>{item.title}</Text>
+                                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 13, marginTop: 4, lineHeight: 18 }}>{item.desc}</Text>
                                     </View>
                                 </View>
                             ))}
@@ -357,12 +368,12 @@ export default function ReferralDashboard() {
                         <TouchableOpacity
                             onPress={() => setShowHowItWorks(false)}
                             style={{
-                                marginTop: 40, backgroundColor: '#000', paddingVertical: 18,
-                                borderRadius: 0, alignItems: 'center', justifyContent: 'center',
-                                borderWidth: 1, borderColor: '#000'
+                                marginTop: 40, backgroundColor: '#111', paddingVertical: 18,
+                                borderRadius: 30, alignItems: 'center', justifyContent: 'center',
+                                shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 8
                             }}
                         >
-                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 16, textTransform: 'uppercase' }}>ACKNOWLEDGE</Text>
+                            <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 16 }}>Acknowledge</Text>
                         </TouchableOpacity>
                     </Pressable>
                 </Pressable>

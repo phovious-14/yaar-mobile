@@ -18,6 +18,19 @@ export interface Profile {
     is_banned?: boolean;
     pro_tier?: 'standard' | 'hustler' | 'mogul';
     wallet_balance?: number;
+    has_license?: boolean;
+    reliability_score?: number;
+    behavioral_embedding?: number[];
+    
+    // Reverse Bounty / Shop Fields
+    account_type?: 'personal' | 'business';
+    business_name?: string;
+    service_radius_km?: number;
+    catalog?: string[];
+    is_verified_shop?: boolean;
+    business_address?: string;
+    business_lat?: number;
+    business_lng?: number;
 }
 
 export interface Application {
@@ -48,6 +61,13 @@ export interface Drop {
     scheduled_at?: string;
     paid?: boolean;
     created_at?: string;
+
+    // AI-Generated Fields
+    dynamic_category?: string;
+    skills_required?: string[];
+    urgency_level?: string;
+    hard_constraints?: string[];
+    vector_embedding?: number[];
 
     // Joined fields (optional, populated when fetching with joins)
     // Joined fields (optional, populated when fetching with joins)

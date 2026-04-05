@@ -11,7 +11,8 @@ import { HubLayoutEngine } from '../../components/hub/HubLayoutEngine';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useToast } from '../../components/providers/ToastProvider';
 import { useMyApplications } from '../../hooks/use-applications';
-import { useMyDrops } from '../../hooks/use-drops';
+import { useMyDrops, useShopLeads } from '../../hooks/use-drops';
+import { useProfile } from '../../hooks/use-profile';
 import { seedDrops } from '../../lib/api';
 import Theme from '../../constants/Theme';
 
@@ -20,7 +21,10 @@ export default function HubScreen() {
     const queryClient = useQueryClient();
     const { user, signInWithGoogle, signOut } = useAuth();
     const { showToast } = useToast();
-    const [hubRole, setHubRole] = useState<'host' | 'seeker'>('host');
+    const { data: profile } = useProfile(user?.id);
+    const isBusiness = profile?.account_type === 'business';
+
+    const [hubRole, setHubRole] = useState<'host' | 'seeker' | 'shop'>('host');
 
     // ─── Dynamic Stats State ─────────────────
     const [hostStats, setHostStats] = useState({ posted: 0, earned: 0, escrow: 0 });
@@ -29,28 +33,22 @@ export default function HubScreen() {
     // ─── Fetch data for preview ─────────────────
     const { data: myDrops = [], isLoading: dropsLoading } = useMyDrops(user?.id);
     const { data: myApplications = [], isLoading: appsLoading } = useMyApplications(user?.id);
+    // Shop leads for business users - use their configured business coordinates if they have them
+    // Otherwise fallback if they haven't explicitly set it.
+    const hasBusinessConfig = isBusiness && profile?.business_lat && profile?.business_lng;
+    
+    const { data: shopLeadsData, isLoading: leadsLoading } = useShopLeads({
+        catalog: profile?.catalog || profile?.available_for || [],
+        location: hasBusinessConfig 
+            ? { lat: profile!.business_lat!, lng: profile!.business_lng!, radiusKm: profile!.service_radius_km || 5 }
+            : undefined // In a full implementation, you would fallback to current GPS
+    }, isBusiness);
 
-    const onRefresh = useCallback(() => {
-        queryClient.invalidateQueries({ queryKey: ['profile'] });
-        queryClient.invalidateQueries({ queryKey: [hubRole === 'host' ? 'my-drops' : 'my-applications'] });
-    }, [hubRole, queryClient]);
+    const shopLeads = (shopLeadsData?.pages.flatMap(p => p.data) || [])
+        .filter(drop => drop.host_id !== user?.id);
 
-    const handleRoleSwitch = (role: 'host' | 'seeker') => {
+    const handleRoleSwitch = (role: 'host' | 'seeker' | 'shop') => {
         setHubRole(role);
-    };
-
-    const handleSeed = async () => {
-        try {
-            const { status } = await Location.requestForegroundPermissionsAsync();
-            if (status !== 'granted') return;
-            const loc = await Location.getCurrentPositionAsync({});
-            await seedDrops(loc.coords.latitude, loc.coords.longitude);
-            await seedDrops(loc.coords.latitude, loc.coords.longitude);
-            showToast({ message: 'Dummy drops added nearby!', type: 'success' });
-        } catch (e) {
-            console.error(e);
-            showToast({ message: 'Failed to seed drops', type: 'error' });
-        }
     };
 
     // ─── Pro Popup Logic ─────────────────
@@ -73,31 +71,42 @@ export default function HubScreen() {
 
     if (!user) {
         return (
-            <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+            <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
                 <StatusBar style="dark" />
+                
+                {/* Icon Wrapper */}
                 <View style={{
-                    width: 72, height: 72, borderRadius: 0, backgroundColor: '#fff',
+                    width: 80, height: 80, borderRadius: 40, backgroundColor: '#F3F4F6',
                     alignItems: 'center', justifyContent: 'center', marginBottom: 24,
-                    borderWidth: 1, borderColor: '#000'
                 }}>
-                    <Wallet size={32} color="#000" />
+                    <Wallet size={36} color="#111" />
                 </View>
-                <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 24, textAlign: 'center', marginBottom: 12, textTransform: 'uppercase', fontStyle: 'italic' }}>My Hub</Text>
-                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#888', fontSize: 11, textAlign: 'center', marginBottom: 40, maxWidth: 280, textTransform: 'uppercase', lineHeight: 18, letterSpacing: 1 }}>
-                    Track your earnings, manage reputation, and view your mission history.
+
+                {/* Typography */}
+                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28, textAlign: 'center', marginBottom: 12 }}>Your Hub</Text>
+                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 14, textAlign: 'center', marginBottom: 40, maxWidth: 300, lineHeight: 22 }}>
+                    Track your earnings, manage your reputation, and view your mission history inside your command center.
                 </Text>
-                <TouchableOpacity
-                    onPress={() => signInWithGoogle()}
-                    style={{
-                        width: '100%', height: 56, borderRadius: 0,
-                        backgroundColor: '#fff', flexDirection: 'row',
-                        alignItems: 'center', justifyContent: 'center', gap: 12,
-                        borderWidth: 1, borderColor: '#000'
-                    }}
-                >
-                    <Image source={{ uri: "https://www.google.com/favicon.ico" }} style={{ width: 22, height: 22 }} contentFit="contain" />
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#000', fontSize: 14, textTransform: 'uppercase' }}>Sign in with Google</Text>
-                </TouchableOpacity>
+
+                {/* Action Button */}
+                <View style={{
+                    width: '100%',
+                    borderRadius: 28,
+                    backgroundColor: '#fff',
+                    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3
+                }}>
+                    <TouchableOpacity
+                        onPress={() => signInWithGoogle()}
+                        style={{
+                            width: '100%', height: 56, borderRadius: 28,
+                            flexDirection: 'row',
+                            alignItems: 'center', justifyContent: 'center', gap: 12,
+                        }}
+                    >
+                        <Image source={{ uri: "https://www.google.com/favicon.ico" }} style={{ width: 22, height: 22 }} contentFit="contain" />
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 15 }}>Sign in with Google</Text>
+                    </TouchableOpacity>
+                </View>
             </View>
         );
     }
@@ -115,10 +124,12 @@ export default function HubScreen() {
                     onRoleChange={handleRoleSwitch}
                     hostStats={hostStats}
                     seekerStats={seekerStats}
+                    isBusiness={isBusiness}
                     onViewActivity={handleViewActivity}
                     drops={myDrops}
                     applications={myApplications}
-                    isLoading={hubRole === 'host' ? dropsLoading : appsLoading}
+                    shopLeads={shopLeads}
+                    isLoading={hubRole === 'host' ? dropsLoading : hubRole === 'shop' ? leadsLoading : appsLoading}
                 />
             </SafeAreaView>
         </View>

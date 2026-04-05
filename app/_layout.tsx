@@ -20,11 +20,13 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 
 import { AuthProvider } from '@/components/providers/AuthProvider';
+import { PurchasesProvider } from '@/components/providers/PurchasesProvider';
 import { ToastProvider } from '@/components/providers/ToastProvider';
 import { useLocationTracking } from '@/hooks/use-location-tracking';
 import { usePushNotifications } from '@/hooks/use-push-notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import '@/lib/tasks/location-task';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -62,9 +64,12 @@ export default function Layout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <ToastProvider>
+          <PurchasesProvider>
+            <ToastProvider>
             <View style={{ flex: 1, backgroundColor: 'black' }}>
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'black' } }}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="drop/[id]" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="hub/activity" options={{ animation: 'slide_from_right' }} />
@@ -75,6 +80,7 @@ export default function Layout() {
               <StatusBar style="light" />
             </View>
           </ToastProvider>
+          </PurchasesProvider>
         </AuthProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
