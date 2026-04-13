@@ -1,5 +1,4 @@
 import { Session, User } from '@supabase/supabase-js';
-import * as AuthSession from 'expo-auth-session';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import React, { createContext, useContext, useEffect, useState } from 'react';
@@ -47,10 +46,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
     };
 
-    // Extract tokens from a redirect URL and set the Supabase session
+    // Extract session from OAuth redirect URL
     const extractAndSetSession = async (url: string) => {
         try {
             const parsed = new URL(url);
+
+            // PKCE flow: Supabase returns a `code` in query params
+            const code = parsed.searchParams?.get('code')
+                || new URLSearchParams(parsed.search).get('code');
+
+            if (code) {
+                const { error } = await supabase.auth.exchangeCodeForSession(code);
+                if (error) console.error('Error exchanging code:', error);
+                else console.log('Session established via code exchange');
+                return true;
+            }
+
+            // Implicit flow fallback: tokens in URL hash
             const params = new URLSearchParams(
                 parsed.hash ? parsed.hash.replace('#', '?') : parsed.search
             );
@@ -63,7 +75,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     refresh_token,
                 });
                 if (error) console.error('Error setting session:', error);
-                else console.log('Session established from URL');
+                else console.log('Session established from tokens');
                 return true;
             }
         } catch (e) {
@@ -75,8 +87,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Handle deep links (return from auth) — fallback for when openAuthSessionAsync returns 'dismiss'
     useEffect(() => {
         const handleDeepLink = async (event: { url: string }) => {
-            console.log("Deep link received:", event.url);
-            if (event.url.includes('access_token') || event.url.includes('auth-callback')) {
+            if (event.url.includes('code=') || event.url.includes('access_token') || event.url.includes('auth-callback')) {
                 await extractAndSetSession(event.url);
             }
         };
@@ -118,10 +129,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     const signInWithGoogle = async () => {
         try {
-            // Use AuthSession.makeRedirectUri for reliable cross-platform redirect URLs
-            const redirectUrl = AuthSession.makeRedirectUri({
-                path: 'auth-callback',
-            });
+            const redirectUrl = Linking.createURL('/auth-callback');
             console.log('Redirect URL:', redirectUrl);
 
             const { data, error } = await supabase.auth.signInWithOAuth({
@@ -140,14 +148,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     redirectUrl
                 );
 
-                console.log('Auth session result type:', result.type);
-
                 if (result.type === 'success' && result.url) {
-                    // Browser captured the redirect — extract tokens directly
                     await extractAndSetSession(result.url);
                 }
-                // If result.type === 'dismiss', the deep link handler above
-                // will catch the redirect URL and set the session as a fallback
             }
 
         } catch (error) {
