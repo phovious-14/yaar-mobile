@@ -1,4 +1,5 @@
 import { Session, User } from '@supabase/supabase-js';
+import * as AuthSession from 'expo-auth-session';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import React, { createContext, useContext, useEffect, useState } from 'react';
@@ -46,10 +47,38 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
     };
 
-    // Handle deep links (return from auth)
+    // Extract tokens from a redirect URL and set the Supabase session
+    const extractAndSetSession = async (url: string) => {
+        try {
+            const parsed = new URL(url);
+            const params = new URLSearchParams(
+                parsed.hash ? parsed.hash.replace('#', '?') : parsed.search
+            );
+            const access_token = params.get('access_token');
+            const refresh_token = params.get('refresh_token');
+
+            if (access_token && refresh_token) {
+                const { error } = await supabase.auth.setSession({
+                    access_token,
+                    refresh_token,
+                });
+                if (error) console.error('Error setting session:', error);
+                else console.log('Session established from URL');
+                return true;
+            }
+        } catch (e) {
+            console.error('Error extracting session from URL:', e);
+        }
+        return false;
+    };
+
+    // Handle deep links (return from auth) — fallback for when openAuthSessionAsync returns 'dismiss'
     useEffect(() => {
         const handleDeepLink = async (event: { url: string }) => {
             console.log("Deep link received:", event.url);
+            if (event.url.includes('access_token') || event.url.includes('auth-callback')) {
+                await extractAndSetSession(event.url);
+            }
         };
 
         const subscription = Linking.addEventListener('url', handleDeepLink);
@@ -89,19 +118,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     const signInWithGoogle = async () => {
         try {
-            // Create a redirect URI for the app
-            const redirectUrl = Linking.createURL('/auth-callback');
-            console.log('Redirecting to:', redirectUrl);
+            // Use AuthSession.makeRedirectUri for reliable cross-platform redirect URLs
+            const redirectUrl = AuthSession.makeRedirectUri({
+                path: 'auth-callback',
+            });
+            console.log('Redirect URL:', redirectUrl);
 
-            // Start the OAuth flow
-            // this opens the browser to Supabase's OAuth URL
-            // Supabase handles the Google handshake using ITS configure web credentials
-            // Then it redirects back to 'redirectUrl'
             const { data, error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
                     redirectTo: redirectUrl,
-                    skipBrowserRedirect: true, // We will open the browser manually to ensure control
+                    skipBrowserRedirect: true,
                 },
             });
 
@@ -113,28 +140,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     redirectUrl
                 );
 
+                console.log('Auth session result type:', result.type);
+
                 if (result.type === 'success' && result.url) {
-                    // Manually parse the URL to get the session since detectSessionInUrl is false
-                    const url = new URL(result.url);
-                    const params = new URLSearchParams(url.hash.replace('#', '?'));
-                    const access_token = params.get('access_token');
-                    const refresh_token = params.get('refresh_token');
-
-                    if (access_token && refresh_token) {
-                        const { data, error } = await supabase.auth.setSession({
-                            access_token,
-                            refresh_token,
-                        });
-
-                        if (error) {
-                            console.error('Error setting session:', error);
-                        } else {
-                            console.log('Session established manually');
-                        }
-                    } else {
-                        console.error('No tokens found in URL');
-                    }
+                    // Browser captured the redirect — extract tokens directly
+                    await extractAndSetSession(result.url);
                 }
+                // If result.type === 'dismiss', the deep link handler above
+                // will catch the redirect URL and set the session as a fallback
             }
 
         } catch (error) {
