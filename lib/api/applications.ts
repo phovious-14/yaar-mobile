@@ -1,6 +1,7 @@
 import { Application } from '../../types';
 import { supabase } from '../supabase';
 import { checkRateLimit } from '../utils/rate-limiter';
+import { notifyApplicationCreated } from './moderation';
 
 export async function applyToDrop(dropId: string, message?: string) {
     const { data: { user } } = await supabase.auth.getUser();
@@ -37,6 +38,13 @@ export async function applyToDrop(dropId: string, message?: string) {
         .single();
 
     if (error) throw error;
+
+    // Fire-and-forget: notify the host about the new application
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.access_token && data?.id) {
+        notifyApplicationCreated(data.id, session.access_token);
+    }
+
     return data;
 }
 

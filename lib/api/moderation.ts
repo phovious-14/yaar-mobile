@@ -154,3 +154,42 @@ export async function semanticSearch(query: string, token: string): Promise<Sema
         return [];
     }
 }
+
+export async function notifyApplicationCreated(applicationId: string, token: string): Promise<void> {
+    try {
+        const response = await fetch(`${API_URL}/notify-application`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({ application_id: applicationId }),
+        });
+
+        if (!response.ok) {
+            console.error('Notify application failed:', response.status);
+        }
+    } catch (error) {
+        console.error('Notify application error:', error);
+    }
+}
+
+export async function notifyDropCreated(dropId: string, token: string): Promise<void> {
+    try {
+        const response = await fetch(`${API_URL}/notify-drop`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({ drop_id: dropId }),
+        });
+
+        if (!response.ok) {
+            console.error('Notify drop failed:', response.status);
+        }
+    } catch (error) {
+        // Non-critical — don't block the user if notification dispatch fails
+        console.error('Notify drop error:', error);
+    }
+}

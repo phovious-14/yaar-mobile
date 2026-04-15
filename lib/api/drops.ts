@@ -1,6 +1,7 @@
 import { Drop } from '../../types';
 import { supabase } from '../supabase';
 import { checkRateLimit } from '../utils/rate-limiter';
+import { notifyDropCreated } from './moderation';
 
 export type CreateDropParams = Omit<Drop, 'id' | 'created_at' | 'host' | 'status'>;
 
@@ -26,6 +27,13 @@ export async function createDrop(dropData: CreateDropParams) {
         .single();
 
     if (error) throw error;
+
+    // Fire-and-forget: notify nearby seekers about the new drop
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.access_token && data?.id) {
+        notifyDropCreated(data.id, session.access_token);
+    }
+
     return data as Drop;
 }
 

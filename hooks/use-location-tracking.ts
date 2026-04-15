@@ -16,14 +16,6 @@ export function useLocationTracking() {
                 // Check if Location Services are enabled globally
                 const servicesEnabled = await Location.hasServicesEnabledAsync();
                 if (!servicesEnabled) {
-                    Alert.alert(
-                        "GPS Disabled",
-                        "Location services are turned off. Please enable GPS to receive proximity alerts for missions near you.",
-                        [
-                            { text: "Cancel", style: "cancel" },
-                            { text: "Open Settings", onPress: () => Linking.openSettings() }
-                        ]
-                    );
                     return;
                 }
                 // 1. Request Foreground Permissions
