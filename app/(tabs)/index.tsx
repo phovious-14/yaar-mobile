@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { MapPin, Search, User, X } from 'lucide-react-native';
+import { AlertTriangle, MapPin, Search, User, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, AppState, FlatList, Image, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,9 +10,11 @@ import { DropCard } from '../../components/features/DropCard';
 import { Ticker } from '../../components/features/Ticker';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { Button } from '../../components/ui/Button';
+import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { RainbowProButton } from '../../components/ui/RainbowProButton';
 import { SkeletonDropCard } from '../../components/ui/SkeletonDropCard';
 import { useDrops } from '../../hooks/use-drops';
+import { useProfile } from '../../hooks/use-profile';
 import { usePurchases } from '../../components/providers/PurchasesProvider';
 import Theme from '../../constants/Theme';
 
@@ -20,6 +22,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { isPro } = usePurchases();
+  const { data: profile } = useProfile(user?.id);
   const queryClient = useQueryClient();
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [searchInput, setSearchInput] = useState('');
@@ -30,6 +33,23 @@ export default function HomeScreen() {
   const searchRef = useRef<TextInput>(null);
   const [locationName, setLocationName] = useState('Near You');
   const [showSearch, setShowSearch] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+
+  // ─── Profile Completeness Check ─────────────────
+  const profileIssues = useMemo(() => {
+    if (!profile) return [];
+    const issues: string[] = [];
+    if (!profile.name?.trim()) issues.push('Your name is not set');
+    if (!profile.mobile?.trim()) issues.push('Mobile number is missing');
+    const isBusiness = profile.account_type === 'business';
+    if (isBusiness) {
+      if (!profile.catalog || profile.catalog.length === 0) issues.push('Service catalog is empty — you won\'t receive lead notifications');
+      if (!profile.business_name?.trim()) issues.push('Business name is not set');
+    } else {
+      if (!profile.available_for || profile.available_for.length === 0) issues.push('Expertise stack is empty — you won\'t receive mission notifications');
+    }
+    return issues;
+  }, [profile]);
 
   // Debounce search input
   useEffect(() => {
@@ -323,6 +343,24 @@ export default function HomeScreen() {
       <StatusBar style="dark" />
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <Ticker />
+        {profileIssues.length > 0 && (
+          <TouchableOpacity
+            onPress={() => setShowProfileModal(true)}
+            activeOpacity={0.8}
+            style={{
+              flexDirection: 'row', alignItems: 'center', gap: 10,
+              marginHorizontal: 16, marginBottom: 8, marginTop: 4,
+              backgroundColor: '#FFFBEB', borderRadius: 14,
+              paddingHorizontal: 14, paddingVertical: 12,
+              borderWidth: 1, borderColor: '#FDE68A',
+            }}
+          >
+            <AlertTriangle size={18} color="#D97706" />
+            <Text style={{ flex: 1, fontFamily: 'SpaceGrotesk-Bold', color: '#92400E', fontSize: 12, lineHeight: 17 }}>
+              Your profile is incomplete — tap to see what's missing
+            </Text>
+          </TouchableOpacity>
+        )}
         {header}
         {loading && !refreshing ? (
           <View style={{ padding: 16 }}>
@@ -358,6 +396,18 @@ export default function HomeScreen() {
             }
           />
         )}
+        <ConfirmationModal
+          isVisible={showProfileModal}
+          onClose={() => setShowProfileModal(false)}
+          onConfirm={() => {
+            setShowProfileModal(false);
+            router.push(profile?.account_type === 'business' ? '/profile/edit-business' as any : '/profile/edit' as any);
+          }}
+          title="Incomplete Profile"
+          message={`Your profile is missing key details that affect how you appear and get notified:\n\n${profileIssues.map(i => `• ${i}`).join('\n')}\n\nWithout these, you may miss relevant drops and notifications near you.`}
+          confirmLabel="Complete Profile"
+          type="info"
+        />
       </SafeAreaView>
     </View>
   );

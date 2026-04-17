@@ -1,7 +1,7 @@
 import { Drop } from '../../types';
 import { supabase } from '../supabase';
 import { checkRateLimit } from '../utils/rate-limiter';
-import { notifyDropCreated } from './moderation';
+import { notifyDropCreated, recomputeBehavioralEmbedding } from './moderation';
 
 export type CreateDropParams = Omit<Drop, 'id' | 'created_at' | 'host' | 'status'>;
 
@@ -121,6 +121,12 @@ export async function updateDropPaid(id: string, paid: boolean): Promise<Drop> {
             await processFirstMilestone(drop.worker_id);
         } catch (err) {
             console.error('Error processing referral milestone:', err);
+        }
+
+        // Fire-and-forget: recompute worker's behavioral embedding after completion
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.access_token) {
+            recomputeBehavioralEmbedding(session.access_token);
         }
     }
 

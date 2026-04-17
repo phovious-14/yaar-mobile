@@ -193,3 +193,21 @@ export async function notifyDropCreated(dropId: string, token: string): Promise<
         console.error('Notify drop error:', error);
     }
 }
+
+export async function recomputeBehavioralEmbedding(token: string): Promise<void> {
+    try {
+        const response = await fetch(`${API_URL}/recompute-embedding`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+        });
+
+        if (!response.ok) {
+            console.error('Recompute embedding failed:', response.status);
+        }
+    } catch (error) {
+        console.error('Recompute embedding error:', error);
+    }
+}

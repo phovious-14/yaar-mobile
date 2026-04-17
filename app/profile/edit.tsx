@@ -200,6 +200,11 @@ export default function EditProfileScreen() {
 
                             <View>
                                 <Text style={labelStyle}>Expertise Stack</Text>
+                                {availableFor.length === 0 && (
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 12, color: '#F59E0B', marginBottom: 8 }}>
+                                        Add at least one skill to receive mission notifications near you
+                                    </Text>
+                                )}
                                 <View style={{ marginBottom: 16 }}>
                                     {/* Selected Tags */}
                                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>

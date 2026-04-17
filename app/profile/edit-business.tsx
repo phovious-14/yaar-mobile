@@ -219,6 +219,11 @@ export default function EditBusinessScreen() {
 
                              <View>
                                 <Text style={labelStyle}>Service Catalog</Text>
+                                {catalog.length === 0 && (
+                                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 12, color: '#F59E0B', marginBottom: 8 }}>
+                                        Add at least one service to receive lead notifications near you
+                                    </Text>
+                                )}
                                 <View style={{ marginBottom: 16 }}>
                                     
                                     {/* Selected Tags */}
