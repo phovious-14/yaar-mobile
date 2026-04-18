@@ -139,6 +139,19 @@ These conversations tell you: build WhatsApp bot first or web form first? Do ser
 
   0% platform fee is technically true. You never take a cut of the bounty. You sell speed, visibility, and volume separately.
 
+  ### Now (keep saying):
+
+  ▎ "0% platform fee. Seekers keep 100%. Shops get free leads."
+
+  ## Month 6+ (add without contradicting):
+
+  ▎ "Want your Drop seen first? ₹49 for Priority Drop."
+  ▎ "Shops: Free plan gives 5 leads/week. Unlimited for ₹499/month."
+
+  ## What you NEVER say:
+
+  ▎ ~~"We now charge 10% on bounty"~~ — this kills trust
+
 > Free builds the network. The network becomes the product. The product earns the money.
 
 Stop trying to explain "reverse bounty" — let people experience it. The app is the power user tool, not the entry point. WhatsApp/web/voice are the top of funnel.

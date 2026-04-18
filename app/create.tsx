@@ -7,6 +7,7 @@ import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreateDrop } from '../components/features/CreateDrop';
 import { useAuth } from '../components/providers/AuthProvider';
+import { useTranslation } from '../components/providers/LanguageProvider';
 
 const StyledText = styled(Text);
 const StyledTouchableOpacity = styled(TouchableOpacity);
@@ -14,6 +15,7 @@ const StyledTouchableOpacity = styled(TouchableOpacity);
 export default function CreateScreen() {
     const router = useRouter();
     const { user, signInWithGoogle } = useAuth();
+    const { t } = useTranslation();
     const [isSigningIn, setIsSigningIn] = React.useState(false);
 
     const handleGoogleSignIn = async () => {
@@ -32,8 +34,8 @@ export default function CreateScreen() {
                 <View className="w-20 h-20 rounded-none bg-black items-center justify-center mb-10 border-4 border-black shadow-[6px_6px_0px_0px_rgba(255,87,51,1)]">
                     <Zap size={36} color="#FF5733" />
                 </View>
-                <StyledText className="text-4xl font-black text-black text-center mb-3 uppercase italic tracking-tighter">AUTHENTICATION_REQUIRED</StyledText>
-                <StyledText className="text-black/60 text-center mb-12 font-bold uppercase tracking-widest text-xs">Sign in to start posting to the grid.</StyledText>
+                <StyledText className="text-4xl font-black text-black text-center mb-3 uppercase italic tracking-tighter">{t.create.authRequired}</StyledText>
+                <StyledText className="text-black/60 text-center mb-12 font-bold uppercase tracking-widest text-xs">{t.create.authRequiredDesc}</StyledText>
 
                 <StyledTouchableOpacity
                     onPress={handleGoogleSignIn}
@@ -49,7 +51,7 @@ export default function CreateScreen() {
                                 source={{ uri: "https://www.google.com/favicon.ico" }}
                                 className="w-6 h-6"
                             />
-                            <StyledText className="text-black font-black text-xs uppercase tracking-widest">Continue with Google</StyledText>
+                            <StyledText className="text-black font-black text-xs uppercase tracking-widest">{t.common.continueWithGoogle}</StyledText>
                         </>
                     )}
                 </StyledTouchableOpacity>

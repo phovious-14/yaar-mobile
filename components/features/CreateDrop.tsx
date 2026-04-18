@@ -13,6 +13,7 @@ import { formatScheduled } from '../../lib/date-utils';
 import { supabase } from '../../lib/supabase';
 import { Drop } from '../../types';
 import { useAuth } from '../providers/AuthProvider';
+import { useTranslation } from '../providers/LanguageProvider';
 import { useToast } from '../providers/ToastProvider';
 import { ConfirmationModal, ModalType } from '../ui/ConfirmationModal';
 
@@ -86,6 +87,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
     const closeModal = () => setModalConfig(prev => ({ ...prev, visible: false }));
 
     const { session } = useAuth();
+    const { t } = useTranslation();
     const { showToast } = useToast();
     const createMutation = useCreateDrop();
     const updateMutation = useUpdateDrop();
@@ -93,10 +95,10 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
     const handleEstimateBounty = async () => {
         if (!title.trim() || !description.trim()) {
             showModal({
-                title: 'Need Details',
-                message: 'Please write a title and description before generating an AI estimate.',
+                title: t.create.needDetails,
+                message: t.create.needDetailsMsg,
                 type: 'info',
-                confirmLabel: 'OK',
+                confirmLabel: t.common.ok,
                 onConfirm: closeModal
             });
             return;
@@ -108,7 +110,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
             const result = await estimateBounty(title, description, session.access_token);
             setTotalBudget(result.suggested_bounty.toString());
             showModal({
-                title: 'AI Estimate Loaded',
+                title: t.create.aiEstimateLoaded,
                 message: `Suggested: ₹${result.suggested_bounty}\nReason: ${result.reasoning}`,
                 type: 'success',
                 confirmLabel: 'APPLY',
@@ -117,10 +119,10 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
         } catch (error: any) {
             console.error('Estimate bounty error:', error);
             showModal({
-                title: 'Estimate Failed',
-                message: 'Could not communicate with the AI oracle.',
+                title: t.create.estimateFailed,
+                message: t.create.estimateFailedMsg,
                 type: 'error',
-                confirmLabel: 'OK',
+                confirmLabel: t.common.ok,
                 onConfirm: closeModal
             });
         } finally {
@@ -172,11 +174,11 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
 
                 setRecording(newRecording);
             } else {
-                showModal({ title: 'Permission Denied', message: 'Need mic access to record.', type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
+                showModal({ title: t.create.permissionDenied, message: t.create.micAccess, type: 'error', confirmLabel: t.common.ok, onConfirm: closeModal });
             }
         } catch (err: any) {
             console.error('Failed to start recording', err);
-            showModal({ title: 'Hardware Error', message: `Could not start mic: ${err.message}`, type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
+            showModal({ title: t.create.hardwareError, message: `Could not start mic: ${err.message}`, type: 'error', confirmLabel: t.common.ok, onConfirm: closeModal });
         }
     };
 
@@ -203,16 +205,16 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 const result = await transcribeAudio(uri, session.access_token);
                 
                 if (!result.title?.trim() || !result.description?.trim()) {
-                    showModal({ title: 'Nothing Heard', message: 'I did not catch any task instructions from your microphone. Please try again.', type: 'info', confirmLabel: 'RETRY', onConfirm: closeModal });
+                    showModal({ title: t.create.nothingHeard, message: t.create.nothingHeardMsg, type: 'info', confirmLabel: t.common.retry, onConfirm: closeModal });
                 } else {
                     setTitle(result.title);
                     setDescription(result.description);
-                    showModal({ title: 'Magic Transcribed!', message: 'Voice processed and formatted.', type: 'success', confirmLabel: 'GREAT', onConfirm: closeModal });
+                    showModal({ title: t.create.magicTranscribed, message: t.create.voiceProcessed, type: 'success', confirmLabel: 'GREAT', onConfirm: closeModal });
                 }
             }
         } catch (err: any) {
             console.error('Failed to stop recording', err);
-            showModal({ title: 'Transcription Error', message: `Could not process audio: ${err.message}`, type: 'error', confirmLabel: 'DIMISS', onConfirm: closeModal });
+            showModal({ title: t.create.transcriptionError, message: `Could not process audio: ${err.message}`, type: 'error', confirmLabel: t.common.ok, onConfirm: closeModal });
         } finally {
             setIsTranscribing(false);
         }
@@ -226,10 +228,10 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
     const handleSubmit = async () => {
         if (!title.trim() || !totalBudget) {
             showModal({
-                title: 'Missing Info',
-                message: 'Please add a title and bounty amount.',
+                title: t.create.missingInfo,
+                message: t.create.missingInfoMsg,
                 type: 'error',
-                confirmLabel: 'OK',
+                confirmLabel: t.common.ok,
                 onConfirm: closeModal
             });
             return;
@@ -244,10 +246,10 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
 
                 if (!moderation.is_safe) {
                     showModal({
-                        title: 'Content Rejected',
+                        title: t.create.contentRejected,
                         message: `Your drop was flagged as ${moderation.category}.\nReason: ${moderation.reason}`,
                         type: 'error',
-                        confirmLabel: 'Edit Content',
+                        confirmLabel: t.common.edit,
                         onConfirm: closeModal
                     });
                     setIsLoading(false);
@@ -306,8 +308,8 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
             }
 
             showModal({
-                title: 'Success!',
-                message: isEditing ? `Drop "${title}" updated.` : `Drop "${title}" created successfully.`,
+                title: t.common.success + '!',
+                message: isEditing ? t.create.dropUpdated.replace('{{title}}', title) : t.create.dropCreated.replace('{{title}}', title),
                 type: 'success',
                 confirmLabel: 'GREAT',
                 onConfirm: () => {
@@ -319,10 +321,10 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
         } catch (error: any) {
             console.error("Drop creation error:", error);
             showModal({
-                title: 'Error',
+                title: t.common.error,
                 message: error.message || `Failed to ${isEditing ? 'update' : 'create'} drop`,
                 type: 'error',
-                confirmLabel: 'OK',
+                confirmLabel: t.common.ok,
                 onConfirm: closeModal
             });
         } finally {
@@ -396,10 +398,10 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
             >
                 {/* Header */}
                 <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 26, marginBottom: 4 }}>
-                    {isEditing ? 'Edit Mission' : 'New Mission'}
+                    {isEditing ? t.create.editMission : t.create.newMission}
                 </Text>
                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 13, marginBottom: 24 }}>
-                    {isEditing ? 'Update the details for this drop.' : 'Deploy a new task to the local network.'}
+                    {isEditing ? t.create.editMissionDesc : t.create.newMissionDesc}
                 </Text>
 
                 {/* Budget Input: Lifted Card */}
@@ -416,7 +418,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                             textTransform: 'uppercase',
                             letterSpacing: 1,
                             marginBottom: 8
-                        }}>BOUNTY AMOUNT</Text>
+                        }}>{t.create.bountyAmount}</Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', flex: 1 }}>
                                 <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 32 }}>₹</Text>
@@ -440,7 +442,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                                 }}
                             >
                                 {isEstimatingBounty ? <ActivityIndicator size="small" color="#fff" /> : <Zap size={14} color="#FF5733" fill="#FF5733" />}
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 11, color: '#fff' }}>AI Estimate</Text>
+                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 11, color: '#fff' }}>{t.create.aiEstimate}</Text>
                             </TouchableOpacity>
                         </View>
                 </View>
@@ -448,7 +450,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                 {/* Title and Voice */}
                 <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16, alignItems: 'stretch' }}>
                     <TextInput
-                        placeholder={recording ? "Listening..." : "Mission Title"}
+                        placeholder={recording ? t.create.listening : t.create.missionTitle}
                         placeholderTextColor={recording ? "#FF5733" : "#9CA3AF"}
                         value={title}
                         onChangeText={setTitle}
@@ -483,7 +485,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
 
                 {/* Description */}
                 <TextInput
-                    placeholder="Provide details about the mission..."
+                    placeholder={t.create.descriptionPlaceholder}
                     placeholderTextColor="#9CA3AF"
                     value={description}
                     onChangeText={setDescription}
@@ -528,7 +530,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                         >
                             <Camera size={20} color="#6B7280" />
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 13 }}>
-                                Add Visual Reference
+                                {t.create.addVisualRef}
                             </Text>
                         </TouchableOpacity>
                     )}
@@ -544,7 +546,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                     }}>
                         <MapPin size={18} color="#6B7280" />
                         <TextInput
-                            placeholder="Location"
+                            placeholder={t.create.location}
                             placeholderTextColor="#9CA3AF"
                             value={locationName}
                             onChangeText={setLocationName}
@@ -600,7 +602,7 @@ export function CreateDrop({ onClose, initialDrop }: CreateDropProps) {
                                     fontFamily: 'Syne-Bold',
                                     color: '#fff',
                                     fontSize: 18,
-                                }}>{isEditing ? 'Update Drop' : 'Publish Mission'}</Text>
+                                }}>{isEditing ? t.create.updateDrop : t.create.publishMission}</Text>
                                 <Zap size={20} color="#FF5733" fill="#FF5733" />
                             </>
                         )}

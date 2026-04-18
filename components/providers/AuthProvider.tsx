@@ -1,9 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Session, User } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { createProfile, getProfile } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
+import { toast } from './ToastProvider';
 
 // Complete auth session (required for web)
 WebBrowser.maybeCompleteAuthSession();
@@ -13,6 +15,8 @@ type AuthContextType = {
     session: Session | null;
     isLoading: boolean;
     signInWithGoogle: () => Promise<void>;
+    sendPhoneOtp: (phoneE164: string) => Promise<{ error?: string }>;
+    verifyPhoneOtp: (phoneE164: string, token: string) => Promise<{ error?: string }>;
     signOut: () => Promise<void>;
 };
 
@@ -21,6 +25,8 @@ const AuthContext = createContext<AuthContextType>({
     session: null,
     isLoading: true,
     signInWithGoogle: async () => { },
+    sendPhoneOtp: async () => ({ error: 'AuthProvider not mounted' }),
+    verifyPhoneOtp: async () => ({ error: 'AuthProvider not mounted' }),
     signOut: async () => { },
 });
 
@@ -43,6 +49,34 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             }
         } catch (error) {
             console.error('Error ensuring profile:', error);
+        }
+    };
+
+    // Attempt once per device per user: migrate Drops created anonymously via web/WhatsApp
+    // (matched by phone/email in auth.users) onto this user_id. Flag is only set on a
+    // clean response so transient failures retry on next session load.
+    const tryClaimAnonymousDrops = async (user: User) => {
+        const flagKey = `yaar:claimed-anonymous-drops:${user.id}`;
+        try {
+            const already = await AsyncStorage.getItem(flagKey);
+            if (already) return;
+
+            const { data, error } = await supabase.rpc('claim_anonymous_drops', {
+                p_user_id: user.id,
+            });
+            if (error) {
+                console.error('claim_anonymous_drops error:', error);
+                return;
+            }
+
+            const count = typeof data === 'number' ? data : 0;
+            if (count > 0) {
+                toast.info(`We found ${count} earlier request${count === 1 ? '' : 's'} — they're now in your account`);
+            }
+
+            await AsyncStorage.setItem(flagKey, '1');
+        } catch (err) {
+            console.error('claim_anonymous_drops threw:', err);
         }
     };
 
@@ -106,6 +140,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
             if (session?.user) {
                 ensureProfile(session.user);
+                tryClaimAnonymousDrops(session.user);
             }
         };
 
@@ -158,12 +193,36 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
     };
 
+    const sendPhoneOtp = async (phoneE164: string): Promise<{ error?: string }> => {
+        try {
+            const { error } = await supabase.auth.signInWithOtp({ phone: phoneE164 });
+            if (error) return { error: error.message };
+            return {};
+        } catch (e: any) {
+            return { error: e?.message || 'Failed to send OTP' };
+        }
+    };
+
+    const verifyPhoneOtp = async (phoneE164: string, token: string): Promise<{ error?: string }> => {
+        try {
+            const { error } = await supabase.auth.verifyOtp({
+                phone: phoneE164,
+                token,
+                type: 'sms',
+            });
+            if (error) return { error: error.message };
+            return {};
+        } catch (e: any) {
+            return { error: e?.message || 'Failed to verify OTP' };
+        }
+    };
+
     const signOut = async () => {
         await supabase.auth.signOut();
     };
 
     return (
-        <AuthContext.Provider value={{ user, session, isLoading, signInWithGoogle, signOut }}>
+        <AuthContext.Provider value={{ user, session, isLoading, signInWithGoogle, sendPhoneOtp, verifyPhoneOtp, signOut }}>
             {children}
         </AuthContext.Provider>
     );

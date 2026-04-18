@@ -2,11 +2,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ChevronRight, LogOut, MapPin, User, Shield, Info, Bell, Zap, Briefcase, Store, Crown } from 'lucide-react-native';
+import { ChevronRight, Globe, LogOut, MapPin, User, Shield, Info, Bell, Zap, Briefcase, Store, Crown } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, DeviceEventEmitter, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../components/providers/AuthProvider';
+import { useTranslation } from '../../components/providers/LanguageProvider';
 import { usePurchases } from '../../components/providers/PurchasesProvider';
 import { useToast } from '../../components/providers/ToastProvider';
 import { useProfile, useUpdateProfile } from '../../hooks/use-profile';
@@ -23,6 +24,7 @@ export default function SettingsTab() {
     
     const { data: profile } = useProfile(user?.id);
     const updateProfile = useUpdateProfile();
+    const { t, language, setLanguage } = useTranslation();
 
     const [isTrackingEnabled, setIsTrackingEnabled] = useState(false);
     const [isSeeding, setIsSeeding] = useState(false);
@@ -48,9 +50,9 @@ export default function SettingsTab() {
             const storage = await import('@react-native-async-storage/async-storage').then(m => m.default);
             await storage.setItem('@yaar_tracking_enabled', value ? 'true' : 'false');
             DeviceEventEmitter.emit('yaar_tracking_preference_changed');
-            showToast({ 
-                message: value ? 'Background monitoring enabled' : 'Background monitoring disabled', 
-                type: 'success' 
+            showToast({
+                message: value ? t.settings.trackingEnabled : t.settings.trackingDisabled,
+                type: 'success'
             });
         } catch (e) {
             console.error('Error saving tracking status', e);
@@ -62,7 +64,7 @@ export default function SettingsTab() {
         try {
             await signInWithGoogle();
         } catch (e) {
-            showToast({ message: 'Sign in failed', type: 'error' });
+            showToast({ message: t.settings.signInFailed, type: 'error' });
         } finally {
             setIsSigningIn(false);
         }
@@ -74,16 +76,16 @@ export default function SettingsTab() {
         try {
             const { status } = await Location.requestForegroundPermissionsAsync();
             if (status !== 'granted') {
-                showToast({ message: 'Location permission needed to seed drops', type: 'error' });
+                showToast({ message: t.settings.locationNeeded, type: 'error' });
                 return;
             }
             const loc = await Location.getCurrentPositionAsync({});
             await seedDrops(loc.coords.latitude, loc.coords.longitude);
             await seedDrops(loc.coords.latitude, loc.coords.longitude);
-            showToast({ message: 'Dummy drops added to your current grid!', type: 'success' });
+            showToast({ message: t.settings.seedSuccess, type: 'success' });
         } catch (e) {
             console.error(e);
-            showToast({ message: 'Failed to seed drops', type: 'error' });
+            showToast({ message: t.settings.seedFailed, type: 'error' });
         } finally {
             setIsSeeding(false);
         }
@@ -99,10 +101,10 @@ export default function SettingsTab() {
             updates: { account_type: value ? 'business' : 'personal' }
         }, {
             onSuccess: () => {
-                showToast({ message: value ? 'Upgraded to Business Account' : 'Reverted to Personal Account', type: 'success' });
+                showToast({ message: value ? t.settings.upgradedToBusiness : t.settings.revertedToPersonal, type: 'success' });
             },
             onError: () => {
-                showToast({ message: 'Failed to update account type', type: 'error' });
+                showToast({ message: t.settings.failedUpdateAccount, type: 'error' });
             }
         });
     };
@@ -110,10 +112,10 @@ export default function SettingsTab() {
     const handleSignOut = async () => {
         try {
             await signOut();
-            showToast({ message: 'Signed out successfully.', type: 'info' });
+            showToast({ message: t.settings.signedOut, type: 'info' });
             router.replace('/');
         } catch (e) {
-            showToast({ message: 'Error signing out', type: 'error' });
+            showToast({ message: t.settings.signOutError, type: 'error' });
         }
     };
 
@@ -160,7 +162,7 @@ export default function SettingsTab() {
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
                 {/* Header (No Back Button in Tab) */}
                 <View style={{ paddingHorizontal: 20, paddingVertical: 16 }}>
-                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24 }}>Settings</Text>
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24 }}>{t.settings.title}</Text>
                 </View>
 
                 <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingBottom: 100 }} showsVerticalScrollIndicator={false}>
@@ -179,9 +181,9 @@ export default function SettingsTab() {
                             <View style={{ width: 50, height: 50, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
                                 <Zap size={24} color="#FF5733" fill="#FF5733" />
                             </View>
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 22, marginBottom: 8 }}>Join the Grid</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 22, marginBottom: 8 }}>{t.settings.joinGrid}</Text>
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: 'rgba(255,255,255,0.6)', fontSize: 13, marginBottom: 24, lineHeight: 20 }}>
-                                Sign in to deploy missions, manage your shop, and track your local impact on Yaar.
+                                {t.settings.joinGridDesc}
                             </Text>
                             
                             <TouchableOpacity
@@ -205,7 +207,7 @@ export default function SettingsTab() {
                                         <View style={{ width: 24, height: 24, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
                                             <Text style={{ fontSize: 18, color: '#000' }}>G</Text>
                                         </View>
-                                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 15 }}>Continue with Google</Text>
+                                        <Text style={{ fontFamily: 'Syne-Bold', color: '#000', fontSize: 15 }}>{t.common.continueWithGoogle}</Text>
                                     </>
                                 )}
                             </TouchableOpacity>
@@ -213,25 +215,25 @@ export default function SettingsTab() {
                     ) : (
                         <>
                             {/* Account Section */}
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16, marginTop: 8 }}>Account</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16, marginTop: 8 }}>{t.settings.account}</Text>
                             <View style={{ backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderWidth: 1, borderColor: '#F3F4F6' }}>
-                                <SettingRow 
-                                    icon={User} 
-                                    label="Edit Profile" 
-                                    description="Change your avatar, name, and bio"
-                                    onPress={() => router.push('/profile/edit')} 
+                                <SettingRow
+                                    icon={User}
+                                    label={t.settings.editProfile}
+                                    description={t.settings.editProfileDesc}
+                                    onPress={() => router.push('/profile/edit')}
                                 />
-                                <SettingRow 
-                                    icon={Shield} 
-                                    label="Privacy & Security" 
-                                    description="Manage your data and visibility"
-                                    onPress={() => {}} 
+                                <SettingRow
+                                    icon={Shield}
+                                    label={t.settings.privacySecurity}
+                                    description={t.settings.privacyDesc}
+                                    onPress={() => {}}
                                 />
-                                <SettingRow 
-                                    icon={LogOut} 
-                                    label="Sign Out" 
+                                <SettingRow
+                                    icon={LogOut}
+                                    label={t.settings.signOutLabel}
                                     destructive
-                                    onPress={handleSignOut} 
+                                    onPress={handleSignOut}
                                 />
                             </View>
 
@@ -281,12 +283,12 @@ export default function SettingsTab() {
                             */}
 
                             {/* Business Section */}
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>Business & Shops</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>{t.settings.businessShops}</Text>
                             <View style={{ backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderWidth: 1, borderColor: '#F3F4F6' }}>
-                                <SettingRow 
-                                    icon={Briefcase} 
-                                    label="Shop / Business Account" 
-                                    description="Receive direct inbound leads for Drops"
+                                <SettingRow
+                                    icon={Briefcase}
+                                    label={t.settings.shopBusiness}
+                                    description={t.settings.shopBusinessDesc}
                                     right={
                                         <Switch
                                             value={isBusiness}
@@ -299,22 +301,22 @@ export default function SettingsTab() {
                                     }
                                 />
                                 {isBusiness && (
-                                    <SettingRow 
-                                        icon={Store} 
-                                        label="Manage Catalog & Radius" 
-                                        description="Update what you sell and how far you go"
-                                        onPress={() => router.push('/profile/edit-business' as any)} 
+                                    <SettingRow
+                                        icon={Store}
+                                        label={t.settings.manageCatalog}
+                                        description={t.settings.manageCatalogDesc}
+                                        onPress={() => router.push('/profile/edit-business' as any)}
                                     />
                                 )}
                             </View>
 
                             {/* Monitoring Section */}
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>Grid Monitoring</Text>
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>{t.settings.gridMonitoring}</Text>
                             <View style={{ backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderWidth: 1, borderColor: '#F3F4F6' }}>
-                                <SettingRow 
-                                    icon={Bell} 
-                                    label="Background Tracking" 
-                                    description="Receive mission alerts when app is closed"
+                                <SettingRow
+                                    icon={Bell}
+                                    label={t.settings.backgroundTracking}
+                                    description={t.settings.backgroundTrackingDesc}
                                     right={
                                         <Switch
                                             value={isTrackingEnabled}
@@ -328,29 +330,63 @@ export default function SettingsTab() {
                             </View>
 
                             {/* Support Section */}
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>Support</Text>
+                            {/* Language Section */}
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>{t.settings.language}</Text>
                             <View style={{ backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderWidth: 1, borderColor: '#F3F4F6' }}>
-                                <SettingRow 
-                                    icon={Info} 
-                                    label="Help Center" 
-                                    onPress={() => router.push('/support')} 
+                                <SettingRow
+                                    icon={Globe}
+                                    label={t.settings.languageLabel}
+                                    description={t.settings.languageDesc}
+                                    right={
+                                        <View style={{ flexDirection: 'row', backgroundColor: '#F3F4F6', borderRadius: 12, overflow: 'hidden' }}>
+                                            <TouchableOpacity
+                                                onPress={() => setLanguage('en')}
+                                                style={{
+                                                    paddingHorizontal: 14, paddingVertical: 8,
+                                                    backgroundColor: language === 'en' ? '#111' : 'transparent',
+                                                    borderRadius: 12,
+                                                }}
+                                            >
+                                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 12, color: language === 'en' ? '#fff' : '#6B7280' }}>EN</Text>
+                                            </TouchableOpacity>
+                                            <TouchableOpacity
+                                                onPress={() => setLanguage('gu')}
+                                                style={{
+                                                    paddingHorizontal: 14, paddingVertical: 8,
+                                                    backgroundColor: language === 'gu' ? '#111' : 'transparent',
+                                                    borderRadius: 12,
+                                                }}
+                                            >
+                                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 12, color: language === 'gu' ? '#fff' : '#6B7280' }}>ગુ</Text>
+                                            </TouchableOpacity>
+                                        </View>
+                                    }
                                 />
-                                <SettingRow 
-                                    icon={Shield} 
-                                    label="Terms of Service" 
-                                    onPress={() => {}} 
+                            </View>
+
+                            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 18, marginBottom: 16 }}>{t.settings.support}</Text>
+                            <View style={{ backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderWidth: 1, borderColor: '#F3F4F6' }}>
+                                <SettingRow
+                                    icon={Info}
+                                    label={t.settings.helpCenter}
+                                    onPress={() => router.push('/support')}
+                                />
+                                <SettingRow
+                                    icon={Shield}
+                                    label={t.settings.termsOfService}
+                                    onPress={() => {}}
                                 />
                             </View>
 
                             {/* Developer Options - Only in non-production */}
                             {process.env.EXPO_PUBLIC_ENVIRONMENT !== 'production' ? (
                                 <>
-                                    <Text style={{ fontFamily: 'Syne-Bold', color: '#6B7280', fontSize: 14, marginBottom: 16, textTransform: 'uppercase', letterSpacing: 1 }}>Developer Sandbox</Text>
+                                    <Text style={{ fontFamily: 'Syne-Bold', color: '#6B7280', fontSize: 14, marginBottom: 16, textTransform: 'uppercase', letterSpacing: 1 }}>{t.settings.developerSandbox}</Text>
                                     <View style={{ backgroundColor: '#FAFBFB', borderRadius: 20, paddingHorizontal: 16, marginBottom: 32, borderStyle: 'dashed', borderWidth: 1, borderColor: '#D1D5DB' }}>
-                                        <SettingRow 
-                                            icon={Zap} 
-                                            label="Seed Dummy Drops" 
-                                            description="Add simulated missions to your current grid"
+                                        <SettingRow
+                                            icon={Zap}
+                                            label={t.settings.seedDrops}
+                                            description={t.settings.seedDropsDesc}
                                             right={isSeeding ? <ActivityIndicator size="small" color="#FF5733" /> : null}
                                             onPress={handleSeed} 
                                         />
@@ -360,7 +396,7 @@ export default function SettingsTab() {
                         </>
                     )}
 
-                    <Text style={{ textAlign: 'center', fontFamily: 'SpaceGrotesk-Bold', color: '#D1D5DB', fontSize: 12, marginTop: 20 }}>Version 1.0.4 (Beta)</Text>
+                    <Text style={{ textAlign: 'center', fontFamily: 'SpaceGrotesk-Bold', color: '#D1D5DB', fontSize: 12, marginTop: 20 }}>{t.common.version}</Text>
                 </ScrollView>
             </SafeAreaView>
         </View>

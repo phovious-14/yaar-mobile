@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../components/providers/AuthProvider';
+import { useTranslation } from '../../components/providers/LanguageProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
 import { useProfile, useUpdateProfile } from '../../hooks/use-profile';
 
@@ -27,6 +28,7 @@ export default function EditBusinessScreen() {
     const { user } = useAuth();
     const { data: profile, isLoading: loading } = useProfile(user?.id || '');
     const updateMutation = useUpdateProfile();
+    const { t } = useTranslation();
 
     const [modalConfig, setModalConfig] = useState<{
         visible: boolean;
@@ -70,7 +72,7 @@ export default function EditBusinessScreen() {
         try {
             const { status } = await Location.requestForegroundPermissionsAsync();
             if (status !== 'granted') {
-                showModal({ title: 'PERMISSION DENIED', message: 'Location permission is required to set business coordinates.', type: 'error', confirmLabel: 'OK' });
+                showModal({ title: t.editBusiness.permissionDenied, message: t.editBusiness.locationPermissionMsg, type: 'error', confirmLabel: t.common.ok });
                 return;
             }
             const location = await Location.getCurrentPositionAsync({});
@@ -86,7 +88,7 @@ export default function EditBusinessScreen() {
                 setBusinessAddress(addr);
             }
         } catch (e: any) {
-            showModal({ title: 'ERROR', message: e.message || 'Failed to fetch location', type: 'error', confirmLabel: 'OK' });
+            showModal({ title: t.common.error, message: e.message || 'Failed to fetch location', type: 'error', confirmLabel: t.common.ok });
         } finally {
             setIsFetchingLocation(false);
         }
@@ -95,9 +97,9 @@ export default function EditBusinessScreen() {
     const validate = () => {
         const newErrors: { businessName?: string; location?: string } = {};
         let isValid = true;
-        if (!businessName.trim()) { newErrors.businessName = 'Business name is required'; isValid = false; }
-        
-        if (!businessLat || !businessLng) { newErrors.location = 'Please set your exact location via the GPS button.'; isValid = false; }
+        if (!businessName.trim()) { newErrors.businessName = t.editBusiness.businessNameRequired; isValid = false; }
+
+        if (!businessLat || !businessLng) { newErrors.location = t.editBusiness.locationRequired; isValid = false; }
 
         setErrors(newErrors);
         return isValid;
@@ -117,9 +119,9 @@ export default function EditBusinessScreen() {
                     business_lng: businessLng
                 }
             });
-            showModal({ title: 'SUCCESS', message: 'BUSINESS_PROFILE_UPDATED', type: 'success', confirmLabel: 'OK', onConfirm: () => { closeModal(); router.back(); } });
+            showModal({ title: t.common.success, message: t.editBusiness.businessUpdated, type: 'success', confirmLabel: t.common.ok, onConfirm: () => { closeModal(); router.back(); } });
         } catch (e: any) {
-            showModal({ title: 'ERROR', message: e.message || 'FAILED_TO_UPDATE', type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
+            showModal({ title: t.common.error, message: e.message || t.editBusiness.failedToUpdate, type: 'error', confirmLabel: t.common.ok, onConfirm: closeModal });
         }
     }
 
@@ -162,7 +164,7 @@ export default function EditBusinessScreen() {
                     <TouchableOpacity onPress={() => router.back()} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 }}>
                         <ArrowLeft size={20} color="#111" />
                     </TouchableOpacity>
-                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24, marginLeft: 16 }}>Business Profile</Text>
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24, marginLeft: 16 }}>{t.editBusiness.title}</Text>
                 </View>
 
                 <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
@@ -171,31 +173,31 @@ export default function EditBusinessScreen() {
                         {/* Help Text */}
                         <View style={{ backgroundColor: '#fff', borderRadius: 16, padding: 16, marginBottom: 24, borderWidth: 1, borderColor: '#F3F4F6' }}>
                             <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 13, lineHeight: 20 }}>
-                                Set up your catalog to receive high-intent Drop alerts. When a user in your radius posts a Drop matching your catalog, you'll be notified instantly.
+                                {t.editBusiness.helpText}
                             </Text>
                         </View>
 
                         {/* Fields */}
                         <View style={{ gap: 24 }}>
                             <View>
-                                <Text style={labelStyle}>Business / Shop Name</Text>
+                                <Text style={labelStyle}>{t.editBusiness.businessName}</Text>
                                 <TextInput
                                     value={businessName}
                                     onChangeText={(text) => { setBusinessName(text); if (errors.businessName) setErrors({ ...errors, businessName: undefined }); }}
                                     style={[inputStyle, errors.businessName && { borderColor: '#ef4444', backgroundColor: '#fef2f2' }]}
-                                    placeholder="e.g. Ramesh Plumbing Services" placeholderTextColor="#9CA3AF"
+                                    placeholder={t.editBusiness.businessNamePlaceholder} placeholderTextColor="#9CA3AF"
                                 />
                                 {errors.businessName && <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ef4444', fontSize: 10, marginTop: 4 }}>{errors.businessName}</Text>}
                             </View>
 
                             <View>
-                                <Text style={labelStyle}>Business Location</Text>
+                                <Text style={labelStyle}>{t.editBusiness.businessLocation}</Text>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12 }}>
                                     <TextInput
                                         value={businessAddress}
                                         onChangeText={setBusinessAddress}
                                         style={{ flex: 1, fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 13 }}
-                                        placeholder="Scan GPS or type address visually..." placeholderTextColor="#9CA3AF"
+                                        placeholder={t.editBusiness.locationPlaceholder} placeholderTextColor="#9CA3AF"
                                         multiline
                                     />
                                     <TouchableOpacity 
@@ -203,7 +205,7 @@ export default function EditBusinessScreen() {
                                         onPress={handleFetchLocation}
                                         disabled={isFetchingLocation}
                                     >
-                                        {isFetchingLocation ? <ActivityIndicator size="small" color="#fff" /> : <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 11 }}>Use GPS</Text>}
+                                        {isFetchingLocation ? <ActivityIndicator size="small" color="#fff" /> : <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 11 }}>{t.editBusiness.useGPS}</Text>}
                                     </TouchableOpacity>
                                 </View>
                                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
@@ -211,17 +213,17 @@ export default function EditBusinessScreen() {
                                         <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ef4444', fontSize: 10 }}>{errors.location}</Text>
                                     ) : (
                                         <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: businessLat ? '#10B981' : '#9CA3AF', fontSize: 10 }}>
-                                            {businessLat ? `✔ Lat/Lng Cached (${businessLat.toFixed(4)}, ${businessLng!.toFixed(4)})` : 'Requires GPS coordinates'}
+                                            {businessLat ? `✔ ${t.editBusiness.latLngCached} (${businessLat.toFixed(4)}, ${businessLng!.toFixed(4)})` : t.editBusiness.requiresGPS}
                                         </Text>
                                     )}
                                 </View>
                             </View>
 
                              <View>
-                                <Text style={labelStyle}>Service Catalog</Text>
+                                <Text style={labelStyle}>{t.editBusiness.serviceCatalog}</Text>
                                 {catalog.length === 0 && (
                                     <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 12, color: '#F59E0B', marginBottom: 8 }}>
-                                        Add at least one service to receive lead notifications near you
+                                        {t.editBusiness.catalogEmptyWarning}
                                     </Text>
                                 )}
                                 <View style={{ marginBottom: 16 }}>
@@ -244,7 +246,7 @@ export default function EditBusinessScreen() {
                                     <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 12 }}>
                                         <Search size={18} color="#9CA3AF" style={{ marginRight: 10 }} />
                                         <TextInput 
-                                            placeholder="Search or type custom service..." 
+                                            placeholder={t.editBusiness.searchOrTypeService}
                                             placeholderTextColor="#9CA3AF" 
                                             value={tagSearch} 
                                             onChangeText={setTagSearch} 
@@ -298,7 +300,7 @@ export default function EditBusinessScreen() {
                                 <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
                                     <Check size={18} color="#fff" />
                                 </View>
-                                <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18 }}>Save Catalog</Text>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18 }}>{t.editBusiness.saveCatalog}</Text>
                             </>
                         )}
                     </TouchableOpacity>

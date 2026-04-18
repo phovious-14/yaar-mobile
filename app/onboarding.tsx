@@ -11,29 +11,31 @@ import {
   View,
   ViewToken,
 } from 'react-native';
+import { useTranslation } from '../components/providers/LanguageProvider';
 
 const ONBOARDING_KEY = '@yaar_has_seen_onboarding';
 const { width } = Dimensions.get('window');
 
-const SLIDES = [
-  {
-    id: '1',
-    Icon: MapPin,
-    headline: 'Your city,\non demand.',
-    sub: 'Yaar is a reverse-bounty marketplace — drop your needs on the map and let nearby people and shops race to fulfil them.',
-  },
-  {
-    id: '2',
-    Icon: Zap,
-    headline: 'Post a Drop.\nGet matched.',
-    sub: 'Describe what you need in plain words. Our AI routes it to the right seekers and businesses within 5 km — instantly.',
-  },
-];
-
 export default function Onboarding() {
   const router = useRouter();
+  const { t } = useTranslation();
   const flatListRef = useRef<FlatList>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const SLIDES = [
+    {
+      id: '1',
+      Icon: MapPin,
+      headline: t.onboarding.slide1Headline,
+      sub: t.onboarding.slide1Sub,
+    },
+    {
+      id: '2',
+      Icon: Zap,
+      headline: t.onboarding.slide2Headline,
+      sub: t.onboarding.slide2Sub,
+    },
+  ];
 
   const finish = async () => {
     await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
@@ -89,15 +91,15 @@ export default function Onboarding() {
         {activeIndex === 0 ? (
           <>
             <Pressable style={styles.btnOutline} onPress={goNext}>
-              <Text style={styles.btnOutlineText}>Next →</Text>
+              <Text style={styles.btnOutlineText}>{t.onboarding.nextArrow}</Text>
             </Pressable>
             <Pressable onPress={finish}>
-              <Text style={styles.skipText}>Skip</Text>
+              <Text style={styles.skipText}>{t.common.skip}</Text>
             </Pressable>
           </>
         ) : (
           <Pressable style={styles.btnFilled} onPress={finish}>
-            <Text style={styles.btnFilledText}>Get Started</Text>
+            <Text style={styles.btnFilledText}>{t.onboarding.getStarted}</Text>
           </Pressable>
         )}
       </View>

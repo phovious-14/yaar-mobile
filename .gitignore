@@ -33,7 +33,10 @@ yarn-error.*
 # local env files
 .env*.local
 .env
-
+.agents
+.claude
+video-engine
+.windsurf
 # Firebase / Google Services
 supabase/
 

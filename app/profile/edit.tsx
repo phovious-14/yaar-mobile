@@ -9,6 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
+import { useTranslation } from '../../components/providers/LanguageProvider';
 import { useProfile, useUpdateProfile } from '../../hooks/use-profile';
 
 const ALL_SKILLS = [
@@ -29,6 +30,7 @@ export default function EditProfileScreen() {
     const { user, signInWithGoogle } = useAuth();
     const { data: profile, isLoading: loading } = useProfile(user?.id || '');
     const updateMutation = useUpdateProfile();
+    const { t } = useTranslation();
 
     const [modalConfig, setModalConfig] = useState<{
         visible: boolean;
@@ -72,8 +74,8 @@ export default function EditProfileScreen() {
     const validate = () => {
         const newErrors: { name?: string; mobile?: string } = {};
         let isValid = true;
-        if (!name.trim()) { newErrors.name = 'Name is required'; isValid = false; }
-        if (!mobile.trim()) { newErrors.mobile = 'Mobile is required'; isValid = false; }
+        if (!name.trim()) { newErrors.name = t.editProfile.nameRequired; isValid = false; }
+        if (!mobile.trim()) { newErrors.mobile = t.editProfile.mobileRequired; isValid = false; }
         setErrors(newErrors);
         return isValid;
     };
@@ -85,9 +87,9 @@ export default function EditProfileScreen() {
                 id: user.id,
                 updates: { name, bio, mobile, upi_id: upiId, gender, available_for: availableFor }
             });
-            showModal({ title: 'SUCCESS', message: 'PROFILE_UPDATED_SYNCED', type: 'success', confirmLabel: 'OK', onConfirm: () => { closeModal(); router.back(); } });
+            showModal({ title: t.common.success, message: t.editProfile.profileUpdated, type: 'success', confirmLabel: t.common.ok, onConfirm: () => { closeModal(); router.back(); } });
         } catch (e: any) {
-            showModal({ title: 'ERROR', message: e.message || 'FAILED_TO_UPDATE', type: 'error', confirmLabel: 'OK', onConfirm: closeModal });
+            showModal({ title: t.common.error, message: e.message || t.editProfile.failedToUpdate, type: 'error', confirmLabel: t.common.ok, onConfirm: closeModal });
         }
     }
 
@@ -122,7 +124,7 @@ export default function EditProfileScreen() {
                     <TouchableOpacity onPress={() => router.back()} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 }}>
                         <ArrowLeft size={20} color="#111" />
                     </TouchableOpacity>
-                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24, marginLeft: 16 }}>Edit Profile</Text>
+                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 24, marginLeft: 16 }}>{t.editProfile.title}</Text>
                 </View>
 
                 <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
@@ -145,45 +147,45 @@ export default function EditProfileScreen() {
                         {/* Fields */}
                         <View style={{ gap: 24 }}>
                             <View>
-                                <Text style={labelStyle}>Full Name</Text>
+                                <Text style={labelStyle}>{t.editProfile.fullName}</Text>
                                 <TextInput
                                     value={name}
                                     onChangeText={(text) => { setName(text); if (errors.name) setErrors({ ...errors, name: undefined }); }}
                                     style={[inputStyle, errors.name && { borderColor: '#ef4444', backgroundColor: '#fef2f2' }]}
-                                    placeholder="Enter your name" placeholderTextColor="#9CA3AF"
+                                    placeholder={t.editProfile.namePlaceholder} placeholderTextColor="#9CA3AF"
                                 />
                                 {errors.name && <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ef4444', fontSize: 10, marginTop: 4 }}>{errors.name}</Text>}
                             </View>
 
                             <View>
-                                <Text style={labelStyle}>About You</Text>
+                                <Text style={labelStyle}>{t.editProfile.aboutYou}</Text>
                                 <TextInput
                                     value={bio} onChangeText={setBio}
                                     style={[inputStyle, { height: 120, textAlignVertical: 'top', paddingTop: 16 }]}
-                                    placeholder="Tell the grid about yourself..." placeholderTextColor="#9CA3AF" multiline
+                                    placeholder={t.editProfile.bioPlaceholder} placeholderTextColor="#9CA3AF" multiline
                                 />
                             </View>
 
                             <View>
-                                <Text style={labelStyle}>Mobile Number</Text>
+                                <Text style={labelStyle}>{t.editProfile.mobileNumber}</Text>
                                 <TextInput
                                     value={mobile}
                                     onChangeText={(text) => { setMobile(text); if (errors.mobile) setErrors({ ...errors, mobile: undefined }); }}
                                     style={[inputStyle, errors.mobile && { borderColor: '#ef4444', backgroundColor: '#fef2f2' }]}
-                                    placeholder="+91 00000 00000" placeholderTextColor="#9CA3AF" keyboardType="phone-pad"
+                                    placeholder={t.editProfile.mobilePlaceholder} placeholderTextColor="#9CA3AF" keyboardType="phone-pad"
                                 />
                                 {errors.mobile && <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#ef4444', fontSize: 10, marginTop: 4 }}>{errors.mobile}</Text>}
                             </View>
 
                             <View>
-                                <Text style={labelStyle}>UPI Identifier</Text>
-                                <TextInput value={upiId} onChangeText={setUpiId} style={inputStyle} placeholder="username@upi" placeholderTextColor="#9CA3AF" autoCapitalize="none" />
+                                <Text style={labelStyle}>{t.editProfile.upiIdentifier}</Text>
+                                <TextInput value={upiId} onChangeText={setUpiId} style={inputStyle} placeholder={t.editProfile.upiPlaceholder} placeholderTextColor="#9CA3AF" autoCapitalize="none" />
                             </View>
 
                             <View>
-                                <Text style={labelStyle}>Gender</Text>
+                                <Text style={labelStyle}>{t.editProfile.gender}</Text>
                                 <View style={{ flexDirection: 'row', gap: 12 }}>
-                                    {['Male', 'Female', 'Other'].map(g => {
+                                    {[{ key: 'Male', label: t.editProfile.male }, { key: 'Female', label: t.editProfile.female }, { key: 'Other', label: t.editProfile.other }].map(({ key: g, label: gLabel }) => {
                                         const selected = gender === g;
                                         return (
                                             <TouchableOpacity key={g} onPress={() => setGender(g)} style={{
@@ -191,7 +193,7 @@ export default function EditProfileScreen() {
                                                 backgroundColor: selected ? '#111' : '#F3F4F6', alignItems: 'center',
                                                 shadowColor: selected ? '#000' : 'transparent', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: selected ? 2 : 0
                                             }}>
-                                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 13, color: selected ? '#fff' : '#6B7280' }}>{g}</Text>
+                                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 13, color: selected ? '#fff' : '#6B7280' }}>{gLabel}</Text>
                                             </TouchableOpacity>
                                         );
                                     })}
@@ -199,10 +201,10 @@ export default function EditProfileScreen() {
                             </View>
 
                             <View>
-                                <Text style={labelStyle}>Expertise Stack</Text>
+                                <Text style={labelStyle}>{t.editProfile.expertiseStack}</Text>
                                 {availableFor.length === 0 && (
                                     <Text style={{ fontFamily: 'SpaceGrotesk-Bold', fontSize: 12, color: '#F59E0B', marginBottom: 8 }}>
-                                        Add at least one skill to receive mission notifications near you
+                                        {t.editProfile.expertiseEmptyWarning}
                                     </Text>
                                 )}
                                 <View style={{ marginBottom: 16 }}>
@@ -223,7 +225,7 @@ export default function EditProfileScreen() {
                                     {/* Search Input */}
                                     <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 12 }}>
                                         <Search size={18} color="#9CA3AF" style={{ marginRight: 10 }} />
-                                        <TextInput placeholder="Search skills..." placeholderTextColor="#9CA3AF" value={tagSearch} onChangeText={setTagSearch} style={{ flex: 1, fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 14, padding: 0 }} />
+                                        <TextInput placeholder={t.editProfile.searchSkills} placeholderTextColor="#9CA3AF" value={tagSearch} onChangeText={setTagSearch} style={{ flex: 1, fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 14, padding: 0 }} />
                                     </View>
 
                                     {/* Suggestions Grid */}
@@ -267,7 +269,7 @@ export default function EditProfileScreen() {
                                 <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
                                     <Check size={18} color="#fff" />
                                 </View>
-                                <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18 }}>Save Changes</Text>
+                                <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 18 }}>{t.editProfile.saveChanges}</Text>
                             </>
                         )}
                     </TouchableOpacity>

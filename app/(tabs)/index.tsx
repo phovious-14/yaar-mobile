@@ -16,6 +16,7 @@ import { SkeletonDropCard } from '../../components/ui/SkeletonDropCard';
 import { useDrops } from '../../hooks/use-drops';
 import { useProfile } from '../../hooks/use-profile';
 import { usePurchases } from '../../components/providers/PurchasesProvider';
+import { useTranslation } from '../../components/providers/LanguageProvider';
 import Theme from '../../constants/Theme';
 
 export default function HomeScreen() {
@@ -23,6 +24,7 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const { isPro } = usePurchases();
   const { data: profile } = useProfile(user?.id);
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [searchInput, setSearchInput] = useState('');
@@ -31,7 +33,7 @@ export default function HomeScreen() {
   const [locationPermission, setLocationPermission] = useState<boolean | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const searchRef = useRef<TextInput>(null);
-  const [locationName, setLocationName] = useState('Near You');
+  const [locationName, setLocationName] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
 
@@ -39,17 +41,17 @@ export default function HomeScreen() {
   const profileIssues = useMemo(() => {
     if (!profile) return [];
     const issues: string[] = [];
-    if (!profile.name?.trim()) issues.push('Your name is not set');
-    if (!profile.mobile?.trim()) issues.push('Mobile number is missing');
+    if (!profile.name?.trim()) issues.push(t.home.nameNotSet);
+    if (!profile.mobile?.trim()) issues.push(t.home.mobileMissing);
     const isBusiness = profile.account_type === 'business';
     if (isBusiness) {
-      if (!profile.catalog || profile.catalog.length === 0) issues.push('Service catalog is empty — you won\'t receive lead notifications');
-      if (!profile.business_name?.trim()) issues.push('Business name is not set');
+      if (!profile.catalog || profile.catalog.length === 0) issues.push(t.home.catalogEmpty);
+      if (!profile.business_name?.trim()) issues.push(t.home.businessNameNotSet);
     } else {
-      if (!profile.available_for || profile.available_for.length === 0) issues.push('Expertise stack is empty — you won\'t receive mission notifications');
+      if (!profile.available_for || profile.available_for.length === 0) issues.push(t.home.expertiseEmpty);
     }
     return issues;
-  }, [profile]);
+  }, [profile, t]);
 
   // Debounce search input
   useEffect(() => {
@@ -213,7 +215,7 @@ export default function HomeScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <MapPin size={10} color="#FF5733" />
               <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11 }}>
-                {locationName}
+                {locationName || t.home.nearYou}
               </Text>
             </View>
           </View>
@@ -261,7 +263,7 @@ export default function HomeScreen() {
             </Animated.View>
             <TextInput
               ref={searchRef}
-              placeholder="Search by title, tags, or skills..."
+              placeholder={t.home.searchPlaceholder}
               placeholderTextColor="#9CA3AF"
               style={{ flex: 1, marginLeft: 10, color: '#111', fontFamily: 'SpaceGrotesk-Bold', fontSize: 13, height: '100%' }}
               value={searchInput}
@@ -322,8 +324,8 @@ export default function HomeScreen() {
       <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 32, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5 }}>
           <MapPin size={32} color="#FF5733" />
       </View>
-      <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28, marginBottom: 12, textAlign: 'center' }}>Location Access</Text>
-      <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', textAlign: 'center', marginBottom: 40, lineHeight: 22 }}>To see drops around you, we need access to your coordinates.</Text>
+      <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28, marginBottom: 12, textAlign: 'center' }}>{t.home.locationAccess}</Text>
+      <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', textAlign: 'center', marginBottom: 40, lineHeight: 22 }}>{t.home.locationAccessDesc}</Text>
       <TouchableOpacity 
         onPress={requestLocationPermission}
         activeOpacity={0.8}
@@ -333,7 +335,7 @@ export default function HomeScreen() {
             shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 8
         }}
       >
-          <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 16 }}>Allow Access</Text>
+          <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 16 }}>{t.home.allowAccess}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -357,7 +359,7 @@ export default function HomeScreen() {
           >
             <AlertTriangle size={18} color="#D97706" />
             <Text style={{ flex: 1, fontFamily: 'SpaceGrotesk-Bold', color: '#92400E', fontSize: 12, lineHeight: 17 }}>
-              Your profile is incomplete — tap to see what's missing
+              {t.home.profileIncomplete}
             </Text>
           </TouchableOpacity>
         )}
@@ -390,7 +392,7 @@ export default function HomeScreen() {
               <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 80, paddingHorizontal: 40 }}>
                 <Search size={48} color="#D1D5DB" style={{ marginBottom: 16 }} />
                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 15, textAlign: 'center', lineHeight: 22 }}>
-                  {searchInput ? `No drops found for "${searchInput}" in this sector.` : 'No drops found on the grid right now.'}
+                  {searchInput ? t.home.noDropsSearch.replace('{{query}}', searchInput) : t.home.noDropsEmpty}
                 </Text>
               </View>
             }
@@ -403,9 +405,9 @@ export default function HomeScreen() {
             setShowProfileModal(false);
             router.push(profile?.account_type === 'business' ? '/profile/edit-business' as any : '/profile/edit' as any);
           }}
-          title="Incomplete Profile"
-          message={`Your profile is missing key details that affect how you appear and get notified:\n\n${profileIssues.map(i => `• ${i}`).join('\n')}\n\nWithout these, you may miss relevant drops and notifications near you.`}
-          confirmLabel="Complete Profile"
+          title={t.home.profileIncompleteTitle}
+          message={t.home.profileIncompleteMessage.replace('{{issues}}', profileIssues.map(i => `• ${i}`).join('\n'))}
+          confirmLabel={t.home.completeProfile}
           type="info"
         />
       </SafeAreaView>

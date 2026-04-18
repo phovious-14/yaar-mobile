@@ -13,6 +13,7 @@ import { useToast } from '../../components/providers/ToastProvider';
 import { useMyApplications } from '../../hooks/use-applications';
 import { useMyDrops, useShopLeads } from '../../hooks/use-drops';
 import { useProfile } from '../../hooks/use-profile';
+import { useTranslation } from '../../components/providers/LanguageProvider';
 import { seedDrops } from '../../lib/api';
 import Theme from '../../constants/Theme';
 
@@ -22,6 +23,7 @@ export default function HubScreen() {
     const { user, signInWithGoogle, signOut } = useAuth();
     const { showToast } = useToast();
     const { data: profile } = useProfile(user?.id);
+    const { t } = useTranslation();
     const isBusiness = profile?.account_type === 'business';
 
     const [hubRole, setHubRole] = useState<'host' | 'seeker' | 'shop'>('host');
@@ -83,17 +85,18 @@ export default function HubScreen() {
                 </View>
 
                 {/* Typography */}
-                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28, textAlign: 'center', marginBottom: 12 }}>Your Hub</Text>
+                <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28, textAlign: 'center', marginBottom: 12 }}>{t.hub.yourHub}</Text>
                 <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', fontSize: 14, textAlign: 'center', marginBottom: 40, maxWidth: 300, lineHeight: 22 }}>
-                    Track your earnings, manage your reputation, and view your mission history inside your command center.
+                    {t.hub.hubDesc}
                 </Text>
 
-                {/* Action Button */}
+                {/* Action Buttons */}
                 <View style={{
                     width: '100%',
                     borderRadius: 28,
                     backgroundColor: '#fff',
-                    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3
+                    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 3,
+                    marginBottom: 12,
                 }}>
                     <TouchableOpacity
                         onPress={() => signInWithGoogle()}
@@ -104,9 +107,20 @@ export default function HubScreen() {
                         }}
                     >
                         <Image source={{ uri: "https://www.google.com/favicon.ico" }} style={{ width: 22, height: 22 }} contentFit="contain" />
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 15 }}>Sign in with Google</Text>
+                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 15 }}>{t.common.signInWithGoogle}</Text>
                     </TouchableOpacity>
                 </View>
+
+                <TouchableOpacity
+                    onPress={() => router.push('/auth/phone')}
+                    style={{
+                        width: '100%', height: 56, borderRadius: 28,
+                        backgroundColor: '#111',
+                        alignItems: 'center', justifyContent: 'center',
+                    }}
+                >
+                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#fff', fontSize: 15 }}>Continue with phone</Text>
+                </TouchableOpacity>
             </View>
         );
     }

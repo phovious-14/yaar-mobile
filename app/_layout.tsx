@@ -20,6 +20,7 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 
 import { AuthProvider } from '@/components/providers/AuthProvider';
+import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { PurchasesProvider } from '@/components/providers/PurchasesProvider';
 import { ToastProvider } from '@/components/providers/ToastProvider';
 import { useLocationTracking } from '@/hooks/use-location-tracking';
@@ -63,6 +64,7 @@ export default function Layout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
+        <LanguageProvider>
         <AuthProvider>
           <PurchasesProvider>
             <ToastProvider>
@@ -76,12 +78,14 @@ export default function Layout() {
 
                 <Stack.Screen name="auth-callback" options={{ presentation: 'modal', headerShown: false }} />
                 <Stack.Screen name="auth/callback" options={{ presentation: 'modal', headerShown: false }} />
+                <Stack.Screen name="auth/phone" options={{ animation: 'slide_from_right', headerShown: false }} />
               </Stack>
               <StatusBar style="light" />
             </View>
           </ToastProvider>
           </PurchasesProvider>
         </AuthProvider>
+        </LanguageProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
   );
