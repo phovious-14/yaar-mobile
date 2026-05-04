@@ -1,6 +1,7 @@
 # Yaar - AI-Powered Hyperlocal Marketplace
 (BACKEND : [https://github.com/phovious-14/yaar-backend-ai-verification])
-Yaar is a zero-fee local grid that routes missions to neighbors and shops via Geospatial AI. By creating a unified peer-to-peer network within a locked **5KM radius**, Yaar eliminates traditional middleman costs and democratizes "last-meter" logistics and local services — moving beyond the rigid silos of the traditional gig economy.
+
+- Yaar is a zero-fee local grid that routes missions to neighbors and shops via Geospatial AI. By creating a unified peer-to-peer network within a locked **5KM radius**, Yaar eliminates traditional middleman costs and democratizes "last-meter" logistics and local services — moving beyond the rigid silos of the traditional gig economy.
 
 ## Platform Roles
 
