@@ -38,6 +38,8 @@ yarn-error.*
 video-engine
 .windsurf
 # Firebase / Google Services
+google-service-account.json
+google-services.json
 supabase/
 
 # typescript

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Phone, ShieldCheck } from 'lucide-react-native';
+import { ArrowLeft, MessageCircle, ShieldCheck } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import {
     ActivityIndicator,
@@ -14,17 +14,19 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { toast } from '../../components/providers/ToastProvider';
+import { YaarRole } from '../../lib/auth/session';
 import { isValidIndianMobile, normalizePhone } from '../../lib/utils/phone';
 
 type Stage = 'phone' | 'otp';
 
 export default function PhoneAuthScreen() {
     const router = useRouter();
-    const { sendPhoneOtp, verifyPhoneOtp } = useAuth();
+    const { sendWhatsAppOtp, verifyWhatsAppOtp } = useAuth();
 
     const [stage, setStage] = useState<Stage>('phone');
     const [rawPhone, setRawPhone] = useState('');
     const [otp, setOtp] = useState('');
+    const [accountRole, setAccountRole] = useState<YaarRole>('buyer');
     const [submitting, setSubmitting] = useState(false);
     const phoneE164Ref = useRef<string | null>(null);
 
@@ -35,15 +37,17 @@ export default function PhoneAuthScreen() {
             return;
         }
         setSubmitting(true);
-        const { error } = await sendPhoneOtp(normalized!);
+        const { error, debugOtp, accountRole } = await sendWhatsAppOtp(normalized!);
         setSubmitting(false);
         if (error) {
             toast.error(error);
             return;
         }
         phoneE164Ref.current = normalized;
+        if (accountRole) setAccountRole(accountRole);
         setStage('otp');
-        toast.info(`OTP sent to ${normalized}`);
+        if (debugOtp) setOtp(debugOtp);
+        toast.info(`Code sent on WhatsApp to ${normalized}`);
     };
 
     const handleVerify = async () => {
@@ -57,14 +61,13 @@ export default function PhoneAuthScreen() {
             return;
         }
         setSubmitting(true);
-        const { error } = await verifyPhoneOtp(phoneE164, otp.trim());
+        const { error, role: verifiedRole } = await verifyWhatsAppOtp(phoneE164, otp.trim(), accountRole);
         setSubmitting(false);
         if (error) {
             toast.error(error);
             return;
         }
-        // Session is now set; AuthProvider's onAuthStateChange handles profile + claim.
-        router.replace('/(tabs)');
+        router.replace((verifiedRole === 'supplier' ? '/supplier' : '/buyer') as any);
     };
 
     return (
@@ -78,50 +81,60 @@ export default function PhoneAuthScreen() {
                         onPress={() => (stage === 'otp' ? setStage('phone') : router.back())}
                         hitSlop={12}
                     >
-                        <ArrowLeft size={24} color="#111" />
+                        <ArrowLeft size={24} color="#15171A" />
                     </Pressable>
                 </View>
 
                 <View style={styles.body}>
                     <View style={styles.iconWrap}>
                         {stage === 'phone' ? (
-                            <Phone size={36} color="#FF5733" strokeWidth={1.8} />
+                            <MessageCircle size={36} color="#25D366" strokeWidth={1.8} />
                         ) : (
-                            <ShieldCheck size={36} color="#FF5733" strokeWidth={1.8} />
+                            <ShieldCheck size={36} color="#F4511E" strokeWidth={1.8} />
                         )}
                     </View>
 
                     <Text style={styles.headline}>
-                        {stage === 'phone' ? 'Sign in with phone' : 'Enter the code'}
+                        {stage === 'phone' ? 'Continue with WhatsApp' : 'Check WhatsApp'}
                     </Text>
                     <Text style={styles.sub}>
                         {stage === 'phone'
-                            ? 'We\'ll send a one-time code via SMS to verify your number.'
-                            : `Sent to ${phoneE164Ref.current}`}
+                            ? 'Yaar will send a private 6-digit login code to your WhatsApp number.'
+                            : `Enter or paste the code sent to ${phoneE164Ref.current}. Yaar continues only after the code appears here.`}
                     </Text>
 
                     {stage === 'phone' ? (
-                        <View style={styles.inputWrap}>
-                            <Text style={styles.prefix}>+91</Text>
-                            <TextInput
-                                value={rawPhone}
-                                onChangeText={setRawPhone}
-                                placeholder="98765 43210"
-                                placeholderTextColor="#9CA3AF"
-                                keyboardType="phone-pad"
-                                maxLength={15}
-                                style={styles.input}
-                                autoFocus
-                            />
-                        </View>
+                        <>
+                            <View style={styles.accessNote}>
+                                <ShieldCheck size={18} color="#087F8C" />
+                                <Text style={styles.accessText}>Buyers start instantly. Supplier access appears automatically for businesses added by Yaar.</Text>
+                            </View>
+                            <Text style={styles.label}>WhatsApp number</Text>
+                            <View style={styles.inputWrap}>
+                                <Text style={styles.prefix}>+91</Text>
+                                <TextInput
+                                    value={rawPhone}
+                                    onChangeText={setRawPhone}
+                                    placeholder="98765 43210"
+                                    placeholderTextColor="#7D8794"
+                                    keyboardType="phone-pad"
+                                    maxLength={15}
+                                    style={styles.input}
+                                    autoFocus
+                                />
+                            </View>
+                        </>
                     ) : (
                         <View style={styles.inputWrap}>
                             <TextInput
                                 value={otp}
                                 onChangeText={setOtp}
                                 placeholder="6-digit code"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor="#7D8794"
                                 keyboardType="number-pad"
+                                autoComplete="one-time-code"
+                                textContentType="oneTimeCode"
+                                accessibilityLabel="WhatsApp verification code"
                                 maxLength={6}
                                 style={[styles.input, styles.otpInput]}
                                 autoFocus
@@ -138,14 +151,14 @@ export default function PhoneAuthScreen() {
                             <ActivityIndicator color="#fff" />
                         ) : (
                             <Text style={styles.btnText}>
-                                {stage === 'phone' ? 'Send code' : 'Verify & continue'}
+                                {stage === 'phone' ? 'Send WhatsApp code' : 'Verify and continue'}
                             </Text>
                         )}
                     </Pressable>
 
                     {stage === 'otp' && (
                         <Pressable onPress={handleSendOtp} disabled={submitting} style={styles.resend}>
-                            <Text style={styles.resendText}>Resend code</Text>
+                            <Text style={styles.resendText}>Send a new WhatsApp code</Text>
                         </Pressable>
                     )}
                 </View>
@@ -155,7 +168,7 @@ export default function PhoneAuthScreen() {
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: '#fff' },
+    safe: { flex: 1, backgroundColor: '#FFFFFF' },
     flex: { flex: 1 },
     header: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4 },
     body: { flex: 1, paddingHorizontal: 28, paddingTop: 40 },
@@ -163,7 +176,7 @@ const styles = StyleSheet.create({
         width: 72,
         height: 72,
         borderRadius: 36,
-        backgroundColor: 'rgba(255, 87, 51, 0.08)',
+        backgroundColor: '#EAF8EF',
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: 28,
@@ -171,13 +184,13 @@ const styles = StyleSheet.create({
     headline: {
         fontFamily: 'Syne-Bold',
         fontSize: 26,
-        color: '#111',
+        color: '#15171A',
         marginBottom: 10,
     },
     sub: {
         fontFamily: 'SpaceGrotesk-Regular',
         fontSize: 14,
-        color: '#6B7280',
+        color: '#68717D',
         lineHeight: 22,
         marginBottom: 32,
     },
@@ -185,8 +198,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
-        borderRadius: 14,
+        borderColor: '#DDE1E6',
+        borderRadius: 8,
+        backgroundColor: '#FFFFFF',
         paddingHorizontal: 16,
         height: 56,
         marginBottom: 20,
@@ -194,20 +208,20 @@ const styles = StyleSheet.create({
     prefix: {
         fontFamily: 'SpaceGrotesk-Bold',
         fontSize: 16,
-        color: '#111',
+        color: '#15171A',
         marginRight: 10,
     },
     input: {
         flex: 1,
         fontFamily: 'SpaceGrotesk-Bold',
         fontSize: 16,
-        color: '#111',
+        color: '#15171A',
     },
-    otpInput: { letterSpacing: 6 },
+    otpInput: { textAlign: 'center' },
     btn: {
         height: 54,
-        backgroundColor: '#FF5733',
-        borderRadius: 14,
+        backgroundColor: '#F4511E',
+        borderRadius: 8,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -216,12 +230,36 @@ const styles = StyleSheet.create({
         fontFamily: 'Syne-Bold',
         color: '#fff',
         fontSize: 16,
-        letterSpacing: 0.4,
+        letterSpacing: 0,
     },
     resend: { alignItems: 'center', marginTop: 20 },
     resendText: {
         fontFamily: 'SpaceGrotesk-Bold',
-        color: '#6B7280',
+        color: '#68717D',
         fontSize: 13,
+    },
+    label: {
+        color: '#3F4650',
+        fontFamily: 'SpaceGrotesk-Bold',
+        fontSize: 12,
+        marginBottom: 8,
+    },
+    accessNote: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 10,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: '#CFE8EA',
+        backgroundColor: '#F1FAFB',
+        padding: 13,
+        marginBottom: 24,
+    },
+    accessText: {
+        flex: 1,
+        color: '#315D62',
+        fontFamily: 'SpaceGrotesk-Regular',
+        fontSize: 12,
+        lineHeight: 18,
     },
 });

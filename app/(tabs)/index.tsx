@@ -1,416 +1,101 @@
-import { useQueryClient } from '@tanstack/react-query';
-import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, MapPin, Search, User, X } from 'lucide-react-native';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, AppState, FlatList, Image, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ChevronRight, Inbox, Plus, Search, X } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { DropCard } from '../../components/features/DropCard';
-import { Ticker } from '../../components/features/Ticker';
 import { useAuth } from '../../components/providers/AuthProvider';
-import { Button } from '../../components/ui/Button';
-import { ConfirmationModal, ModalType } from '../../components/ui/ConfirmationModal';
-import { RainbowProButton } from '../../components/ui/RainbowProButton';
-import { SkeletonDropCard } from '../../components/ui/SkeletonDropCard';
-import { useDrops } from '../../hooks/use-drops';
+import { AppHeader, ChannelBadge, EmptyState, ErrorState, Screen, SegmentedControl, StatusBadge, WorkItemCard, statusLabel, statusTone } from '../../components/work/DesignSystem';
+import { useMyInquiries, useSupplierInquiries } from '../../hooks/use-inquiries';
 import { useProfile } from '../../hooks/use-profile';
-import { usePurchases } from '../../components/providers/PurchasesProvider';
-import { useTranslation } from '../../components/providers/LanguageProvider';
 import Theme from '../../constants/Theme';
+import { Inquiry } from '../../types';
 
-export default function HomeScreen() {
-  const router = useRouter();
-  const { user } = useAuth();
-  const { isPro } = usePurchases();
-  const { data: profile } = useProfile(user?.id);
-  const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const [activeFilter, setActiveFilter] = useState<string>('all');
-  const [searchInput, setSearchInput] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [isActiveMode, setIsActiveMode] = useState(false);
-  const [locationPermission, setLocationPermission] = useState<boolean | null>(null);
-  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const searchRef = useRef<TextInput>(null);
-  const [locationName, setLocationName] = useState('');
-  const [showSearch, setShowSearch] = useState(false);
-  const [showProfileModal, setShowProfileModal] = useState(false);
+type WorkFilter = 'action' | 'waiting' | 'ready' | 'confirmed' | 'closed';
+const EMPTY_INQUIRIES: Inquiry[] = [];
 
-  // ─── Profile Completeness Check ─────────────────
-  const profileIssues = useMemo(() => {
-    if (!profile) return [];
-    const issues: string[] = [];
-    if (!profile.name?.trim()) issues.push(t.home.nameNotSet);
-    if (!profile.mobile?.trim()) issues.push(t.home.mobileMissing);
-    const isBusiness = profile.account_type === 'business';
-    if (isBusiness) {
-      if (!profile.catalog || profile.catalog.length === 0) issues.push(t.home.catalogEmpty);
-      if (!profile.business_name?.trim()) issues.push(t.home.businessNameNotSet);
-    } else {
-      if (!profile.available_for || profile.available_for.length === 0) issues.push(t.home.expertiseEmpty);
+function bucketFor(inquiry: Inquiry, supplierId?: string): WorkFilter {
+    if (['closed', 'cancelled', 'expired'].includes(inquiry.status)) return 'closed';
+    if (inquiry.status === 'supplier_selected') {
+        const selectedSupplier = inquiry.metadata_json?.confirmed_supplier_id;
+        return supplierId && selectedSupplier && selectedSupplier !== supplierId ? 'closed' : 'confirmed';
     }
-    return issues;
-  }, [profile, t]);
-
-  // Debounce search input
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  const requestLocationPermission = async () => {
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setLocationPermission(false);
-        return;
-      }
-      setLocationPermission(true);
-      getLocation();
-    } catch (error) {
-      console.error("Error requesting location permission:", error);
-      setLocationPermission(false);
+    if (['quotes_ready', 'buyer_reviewing'].includes(inquiry.status)) return 'ready';
+    if (supplierId) {
+        if (inquiry.route_status === 'sent' || inquiry.status === 'quote_incomplete') return 'action';
+        return 'waiting';
     }
-  };
+    if (['draft_inquiry', 'missing_specs', 'ready_to_route', 'human_review'].includes(inquiry.status)) return 'action';
+    return 'waiting';
+}
 
-  const getLocation = async () => {
-    try {
-      const location = await Location.getCurrentPositionAsync({});
-      setUserLocation({ lat: location.coords.latitude, lng: location.coords.longitude });
-
-      const address = await Location.reverseGeocodeAsync({
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude
-      });
-
-      if (address && address.length > 0) {
-        const { city, isoCountryCode, region } = address[0];
-        const displayCity = city || region || 'Location';
-        const displayCountry = isoCountryCode || '';
-        setLocationName(displayCountry ? `${displayCity}, ${displayCountry}` : displayCity);
-      }
-    } catch (e) {
-      console.log('Error fetching location', e);
+function nextAction(inquiry: Inquiry, isSupplier: boolean, supplierId?: string) {
+    if (isSupplier) {
+        if (inquiry.status === 'supplier_selected') return inquiry.metadata_json?.confirmed_supplier_id === supplierId ? 'You won this request' : 'Another supplier was selected';
+        if (inquiry.route_status === 'replied') return 'Quote submitted';
+        if (inquiry.route_status === 'declined') return 'Declined';
+        return 'Review lead and quote';
     }
-  };
+    if (inquiry.status === 'missing_specs') return 'Add missing specifications';
+    if (['ready_to_route', 'human_review'].includes(inquiry.status)) return 'Review and approve specs';
+    if (['quotes_ready', 'buyer_reviewing'].includes(inquiry.status)) return 'Compare supplier quotes';
+    if (inquiry.status === 'supplier_selected') return 'View confirmed supplier';
+    if (['closed', 'cancelled', 'expired'].includes(inquiry.status)) return 'View history';
+    return 'Waiting for supplier quotes';
+}
 
-  useEffect(() => {
-    requestLocationPermission();
-  }, []);
-
-  // ─── Data Fetching ─────────────────
-  const {
-    data,
-    isLoading: loading,
-    isFetching: refreshing,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage
-  } = useDrops({
-    location: userLocation ? { lat: userLocation.lat, lng: userLocation.lng, radiusKm: 5 } : undefined,
-    type: activeFilter,
-    search: debouncedSearch,
-  }, !!userLocation);
-
-  const drops = useMemo(() => {
-    const rawDrops = data?.pages.flatMap(page => page.data ?? []) || [];
-    
-    // Front-end instant filter for responsiveness + Tag/Skill searching
-    if (!searchInput.trim()) return rawDrops;
-    
-    const searchLow = searchInput.toLowerCase();
-    return rawDrops.filter(drop => {
-        const inTitle = drop.title.toLowerCase().includes(searchLow);
-        const inDesc = drop.description?.toLowerCase().includes(searchLow);
-        const inLoc = drop.location_name?.toLowerCase().includes(searchLow);
-        const inCat = drop.dynamic_category?.toLowerCase().includes(searchLow);
-        
-        const tags = Array.isArray(drop.tags) ? drop.tags : [];
-        const skills = Array.isArray(drop.skills_required) ? drop.skills_required : [];
-        const combinedLabels = [...tags, ...skills].map(t => t.toLowerCase());
-        const inLabels = combinedLabels.some(t => t.includes(searchLow));
-        
-        return inTitle || inDesc || inLoc || inCat || inLabels;
-    });
-  }, [data, searchInput]);
-
-  // ─── Filter Category persistence ─────────────────
-  const [knownCategories, setKnownCategories] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (drops.length > 0) {
-      setKnownCategories(prev => {
-        const currentSet = new Set(prev);
-        let changed = false;
-        drops.forEach(drop => {
-          if (drop.dynamic_category && !currentSet.has(drop.dynamic_category)) {
-            currentSet.add(drop.dynamic_category);
-            changed = true;
-          }
-        });
-        return changed ? Array.from(currentSet).sort() : prev;
-      });
-    }
-  }, [drops]);
-
-  const FILTER_CHIPS = useMemo(() => {
-    const filters = [{ id: 'all', label: 'All' }];
-    knownCategories.forEach(cat => {
-      filters.push({ id: cat, label: cat });
-    });
-    return filters;
-  }, [knownCategories]);
-
-  const onRefresh = useCallback(() => {
-    if (locationPermission === true) {
-      getLocation();
-      refetch();
-    } else {
-      requestLocationPermission();
-    }
-  }, [locationPermission, refetch]);
-
-  // ─── Auto-Reload on App Focus ─────────────────
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', nextAppState => {
-      if (nextAppState === 'active') {
-        console.log('App focused - auto-reloading grid...');
-        onRefresh();
-      }
-    });
-
-    return () => subscription.remove();
-  }, [onRefresh]);
-
-  // ─── Search Animation ─────────────────
-  const searchPulse = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    if (refreshing && searchInput.trim().length > 0) {
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(searchPulse, { toValue: 1.3, duration: 600, useNativeDriver: true }),
-          Animated.timing(searchPulse, { toValue: 1, duration: 600, useNativeDriver: true }),
-        ])
-      ).start();
-    } else {
-      searchPulse.stopAnimation();
-      Animated.spring(searchPulse, { toValue: 1, useNativeDriver: true }).start();
-    }
-  }, [refreshing, searchInput]);
-
-  // ─── Header ─────────────────
-  const header = useMemo(() => (
-    <View style={{ marginBottom: 4 }}>
-      {/* Top Bar: Modernized */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, paddingHorizontal: 16, paddingTop: 4 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Image source={require('../../assets/images/logo-icon.png')} style={{ width: 40, height: 40, borderRadius: 12 }} />
-          <View>
-            <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 16 }}>Yaar</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <MapPin size={10} color="#FF5733" />
-              <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11 }}>
-                {locationName || t.home.nearYou}
-              </Text>
+function WorkRow({ inquiry, isSupplier, supplierId, onPress }: { inquiry: Inquiry; isSupplier: boolean; supplierId?: string; onPress: () => void }) {
+    const count = inquiry.quote_count || 0;
+    const date = inquiry.created_at ? new Date(inquiry.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
+    return (
+        <WorkItemCard title={inquiry.raw_message} meta={[inquiry.code, inquiry.location, date].filter(Boolean).join('  /  ')} onPress={onPress}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                <StatusBadge label={statusLabel(inquiry.status)} tone={statusTone(inquiry.status)} />
+                <ChannelBadge channel={inquiry.source_channel} />
+                {!isSupplier && count > 0 ? <StatusBadge label={`${count} ${count === 1 ? 'quote' : 'quotes'}`} tone="ready" /> : null}
+                {inquiry.urgency ? <StatusBadge label={inquiry.urgency} tone="action" /> : null}
             </View>
-          </View>
-        </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 13, borderTopWidth: 1, borderTopColor: Theme.colors.border.subtle, paddingTop: 11 }}>
+                <Text style={{ flex: 1, fontFamily: 'SpaceGrotesk-Bold', color: Theme.colors.text.secondary, fontSize: 11 }}>{nextAction(inquiry, isSupplier, supplierId)}</Text>
+                <ChevronRight size={16} color={Theme.colors.text.dim} />
+            </View>
+        </WorkItemCard>
+    );
+}
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <TouchableOpacity
-            onPress={() => setShowSearch(!showSearch)}
-            style={{ 
-                padding: 10, 
-                backgroundColor: showSearch ? '#111' : '#F3F4F6', 
-                borderRadius: 20, 
-            }}
-          >
-            <Search size={18} color={showSearch ? '#fff' : '#4B5563'} />
-          </TouchableOpacity>
-          {/* <RainbowProButton
-            isPro={isPro}
-            onPress={() => router.push('/pro/subscribe' as any)}
-          /> */}
-
-          <TouchableOpacity
-            onPress={() => router.push('/(tabs)/hub')}
-            style={{ 
-                width: 40, height: 40, 
-                borderRadius: 20, 
-                backgroundColor: '#F3F4F6', 
-                alignItems: 'center', justifyContent: 'center', overflow: 'hidden' 
-            }}
-          >
-            {user?.user_metadata?.avatar_url ? (
-              <Image source={{ uri: user.user_metadata.avatar_url }} style={{ width: 40, height: 40 }} />
-            ) : (
-              <User size={20} color="#4B5563" />
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {showSearch && (
-        <View style={{ paddingHorizontal: 16, marginBottom: 16 }}>
-          <View style={{ backgroundColor: '#F3F4F6', borderRadius: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, height: 52 }}>
-            <Animated.View style={{ transform: [{ scale: searchPulse }], opacity: searchPulse.interpolate({ inputRange: [1, 1.3], outputRange: [1, 0.6] }) }}>
-              <Search size={18} color={refreshing ? "#FF5733" : "#9CA3AF"} />
-            </Animated.View>
-            <TextInput
-              ref={searchRef}
-              placeholder={t.home.searchPlaceholder}
-              placeholderTextColor="#9CA3AF"
-              style={{ flex: 1, marginLeft: 10, color: '#111', fontFamily: 'SpaceGrotesk-Bold', fontSize: 13, height: '100%' }}
-              value={searchInput}
-              onChangeText={setSearchInput}
-              returnKeyType="search"
-              autoCorrect={false}
-              autoFocus={true}
-            />
-            {refreshing && searchInput.length > 0 ? (
-                <ActivityIndicator size="small" color="#FF5733" style={{ marginRight: 8 }} />
-            ) : searchInput.length > 0 && (
-              <TouchableOpacity onPress={() => setSearchInput('')} style={{ padding: 4 }}>
-                <X size={18} color="#9CA3AF" />
-              </TouchableOpacity>
-            )}
-          </View>
-        </View>
-      )}
-
-      {/* Filter Chips: Pill Design */}
-      {drops.length > 0 && (
-        <ScrollView 
-          horizontal 
-          showsHorizontalScrollIndicator={false} 
-          contentContainerStyle={{ paddingHorizontal: 24, paddingRight: 32, gap: 10, paddingBottom: 8, marginTop: 10 }}
-        >
-          {FILTER_CHIPS.map((chip) => {
-            const isActive = activeFilter === chip.id;
-            const isAll = chip.id === 'all';
-            return (
-              <TouchableOpacity
-                key={chip.id}
-                onPress={() => setActiveFilter(chip.id)}
-                style={{
-                  flexDirection: 'row', alignItems: 'center',
-                  paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
-                  backgroundColor: isActive ? '#111' : '#F3F4F6',
-                  borderWidth: 1, borderColor: isActive ? '#111' : (isAll ? '#E5E7EB' : 'transparent'),
-                  gap: 6,
-                }}
-              >
-                <Text style={{
-                  fontFamily: 'SpaceGrotesk-Bold', fontSize: 13,
-                  color: isActive ? '#fff' : (isAll ? '#111' : '#6B7280'),
-                  textTransform: 'capitalize'
-                }}>{chip.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      )}
-    </View>
-  ), [isActiveMode, activeFilter, searchInput, user, locationName, showSearch, FILTER_CHIPS, drops]);
-
-  if (locationPermission === false) return (
-    <View style={{ flex: 1, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }}>
-      <StatusBar style="dark" />
-      <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 32, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5 }}>
-          <MapPin size={32} color="#FF5733" />
-      </View>
-      <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28, marginBottom: 12, textAlign: 'center' }}>{t.home.locationAccess}</Text>
-      <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#6B7280', textAlign: 'center', marginBottom: 40, lineHeight: 22 }}>{t.home.locationAccessDesc}</Text>
-      <TouchableOpacity 
-        onPress={requestLocationPermission}
-        activeOpacity={0.8}
-        style={{
-            backgroundColor: '#111', paddingVertical: 18, paddingHorizontal: 32,
-            borderRadius: 32, width: '100%', alignItems: 'center',
-            shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 8
-        }}
-      >
-          <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 16 }}>{t.home.allowAccess}</Text>
-      </TouchableOpacity>
-    </View>
-  );
-
-  return (
-    <View style={{ flex: 1, backgroundColor: '#F9FAFB' }}>
-      <StatusBar style="dark" />
-      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-        <Ticker />
-        {profileIssues.length > 0 && (
-          <TouchableOpacity
-            onPress={() => setShowProfileModal(true)}
-            activeOpacity={0.8}
-            style={{
-              flexDirection: 'row', alignItems: 'center', gap: 10,
-              marginHorizontal: 16, marginBottom: 8, marginTop: 4,
-              backgroundColor: '#FFFBEB', borderRadius: 14,
-              paddingHorizontal: 14, paddingVertical: 12,
-              borderWidth: 1, borderColor: '#FDE68A',
-            }}
-          >
-            <AlertTriangle size={18} color="#D97706" />
-            <Text style={{ flex: 1, fontFamily: 'SpaceGrotesk-Bold', color: '#92400E', fontSize: 12, lineHeight: 17 }}>
-              {t.home.profileIncomplete}
-            </Text>
-          </TouchableOpacity>
-        )}
-        {header}
-        {loading && !refreshing ? (
-          <View style={{ padding: 16 }}>
-            <SkeletonDropCard />
-            <SkeletonDropCard />
-            <SkeletonDropCard />
-          </View>
-        ) : (
-          <FlatList
-            data={drops}
-            keyExtractor={item => item.id}
-            renderItem={({ item }) => (
-              <View style={{ paddingHorizontal: 16, paddingBottom: 4 }}>
-                <DropCard drop={item} userLocation={userLocation} onPress={() => router.push(`/drop/${item.id}` as any)} />
-              </View>
-            )}
-            contentContainerStyle={{ paddingBottom: 120 }}
-            onEndReached={() => {
-              if (hasNextPage) fetchNextPage();
-            }}
-            onEndReachedThreshold={0.5}
-            ListFooterComponent={isFetchingNextPage ? <ActivityIndicator color="#000" style={{ marginVertical: 20 }} /> : null}
-            refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#000" colors={["#000"]} />
-            }
-            ListEmptyComponent={
-              <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 80, paddingHorizontal: 40 }}>
-                <Search size={48} color="#D1D5DB" style={{ marginBottom: 16 }} />
-                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 15, textAlign: 'center', lineHeight: 22 }}>
-                  {searchInput ? t.home.noDropsSearch.replace('{{query}}', searchInput) : t.home.noDropsEmpty}
-                </Text>
-              </View>
-            }
-          />
-        )}
-        <ConfirmationModal
-          isVisible={showProfileModal}
-          onClose={() => setShowProfileModal(false)}
-          onConfirm={() => {
-            setShowProfileModal(false);
-            router.push(profile?.account_type === 'business' ? '/profile/edit-business' as any : '/profile/edit' as any);
-          }}
-          title={t.home.profileIncompleteTitle}
-          message={t.home.profileIncompleteMessage.replace('{{issues}}', profileIssues.map(i => `• ${i}`).join('\n'))}
-          confirmLabel={t.home.completeProfile}
-          type="info"
-        />
-      </SafeAreaView>
-    </View>
-  );
+export default function WorkScreen() {
+    const router = useRouter();
+    const { user } = useAuth();
+    const { data: profile } = useProfile(user?.id);
+    const isSupplier = user?.role === 'supplier';
+    const buyerQuery = useMyInquiries(!isSupplier && !!user);
+    const supplierQuery = useSupplierInquiries(isSupplier && !!user);
+    const query = isSupplier ? supplierQuery : buyerQuery;
+    const inquiries = query.data || EMPTY_INQUIRIES;
+    const [filter, setFilter] = useState<WorkFilter>('action');
+    const [search, setSearch] = useState('');
+    const counts = useMemo(() => inquiries.reduce<Record<WorkFilter, number>>((result, inquiry) => { result[bucketFor(inquiry, profile?.supplier_id)] += 1; return result; }, { action: 0, waiting: 0, ready: 0, confirmed: 0, closed: 0 }), [inquiries, profile?.supplier_id]);
+    const filtered = useMemo(() => {
+        const term = search.trim().toLowerCase();
+        return inquiries.filter(inquiry => bucketFor(inquiry, profile?.supplier_id) === filter).filter(inquiry => !term || [inquiry.raw_message, inquiry.code, inquiry.location, inquiry.status].some(value => value?.toLowerCase().includes(term)));
+    }, [filter, inquiries, profile?.supplier_id, search]);
+    const filters = [
+        { value: 'action' as const, label: 'Needs action', count: counts.action },
+        { value: 'waiting' as const, label: 'Waiting', count: counts.waiting },
+        { value: 'ready' as const, label: 'Quotes ready', count: counts.ready },
+        { value: 'confirmed' as const, label: 'Confirmed', count: counts.confirmed },
+        { value: 'closed' as const, label: 'Closed', count: counts.closed },
+    ];
+    return (
+        <Screen>
+            <StatusBar style="light" />
+            <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+                <AppHeader title="Work" eyebrow={isSupplier ? 'Supplier queue' : 'Buyer queue'} right={<StatusBadge label={isSupplier ? 'Supplier' : 'Buyer'} tone={isSupplier ? 'routing' : 'muted'} />} />
+                <View style={{ paddingVertical: 14 }}><SegmentedControl value={filter} options={filters} onChange={setFilter} /></View>
+                <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}><View style={{ height: 46, borderRadius: 8, borderWidth: 1, borderColor: Theme.colors.border.default, backgroundColor: Theme.colors.card, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center' }}><Search size={17} color={Theme.colors.text.dim} /><TextInput value={search} onChangeText={setSearch} placeholder="Search requests" placeholderTextColor={Theme.colors.text.dim} style={{ flex: 1, paddingHorizontal: 10, color: Theme.colors.text.primary, fontFamily: 'SpaceGrotesk-Regular', fontSize: 13 }} />{search ? <TouchableOpacity onPress={() => setSearch('')} hitSlop={10}><X size={16} color={Theme.colors.text.muted} /></TouchableOpacity> : null}</View></View>
+                {query.isLoading ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={Theme.colors.primary} /></View> : query.isError ? <ErrorState message={query.error?.message} onRetry={() => query.refetch()} /> : <FlatList data={filtered} keyExtractor={item => item.id} renderItem={({ item }) => <WorkRow inquiry={item} isSupplier={isSupplier} supplierId={profile?.supplier_id} onPress={() => router.push(`/inquiry/${item.id}` as any)} />} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 112, flexGrow: filtered.length ? 0 : 1 }} refreshControl={<RefreshControl refreshing={query.isFetching} onRefresh={() => query.refetch()} tintColor={Theme.colors.primary} />} ListEmptyComponent={<EmptyState icon={Inbox} title={search ? 'No matching requests' : isSupplier && filter === 'action' ? 'No leads need attention' : 'Nothing in this stage'} message={search ? 'Try a different product, location, or request code.' : isSupplier ? 'New matched leads will appear here when buyer specifications are ready.' : 'Requests move here automatically as suppliers respond.'} actionLabel={!isSupplier && filter === 'action' && !search ? 'Create request' : undefined} onAction={!isSupplier ? () => router.push('/(tabs)/new' as any) : undefined} />} />}
+                {!isSupplier ? <TouchableOpacity accessibilityLabel="Create sourcing request" onPress={() => router.push('/(tabs)/new' as any)} style={{ position: 'absolute', right: 20, bottom: 100, width: 48, height: 48, borderRadius: 8, backgroundColor: Theme.colors.primary, alignItems: 'center', justifyContent: 'center' }}><Plus size={22} color="#FFFFFF" /></TouchableOpacity> : null}
+            </SafeAreaView>
+        </Screen>
+    );
 }

@@ -1,6 +1,6 @@
 import { CheckCircle2, Info, XCircle } from 'lucide-react-native';
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -77,7 +77,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 };
 
 const ToastIcon = ({ type }: { type: ToastType }) => {
-    const color = type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#3B82F6';
+    const color = type === 'success' ? '#15803D' : type === 'error' ? '#C62828' : '#1565C0';
     if (type === 'success') return <CheckCircle2 size={20} color={color} strokeWidth={2.5} />;
     if (type === 'error') return <XCircle size={20} color={color} strokeWidth={2.5} />;
     return <Info size={20} color={color} strokeWidth={2.5} />;
@@ -93,18 +93,13 @@ const styles = StyleSheet.create({
     },
     toast: {
         backgroundColor: '#fff',
-        borderRadius: 24,
+        borderRadius: 8,
         width: 'auto',
         minWidth: 200,
         maxWidth: '90%',
         paddingHorizontal: 4,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.1,
-        shadowRadius: 20,
-        elevation: 10,
         borderWidth: 1,
-        borderColor: '#F3F4F6',
+        borderColor: '#E1E4E8',
     },
     content: {
         flexDirection: 'row',

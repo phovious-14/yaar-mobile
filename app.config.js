@@ -2,11 +2,11 @@ export default {
     "expo": {
         "name": "Yaar",
         "slug": "mobile",
-        "version": "1.0.3",
+        "version": "1.1.3",
         "orientation": "portrait",
         "icon": "./assets/images/logo-icon.png",
         "scheme": "yaar",
-        "userInterfaceStyle": "automatic",
+        "userInterfaceStyle": "light",
         "newArchEnabled": true,
         "jsEngine": "hermes",
         "runtimeVersion": {
@@ -17,28 +17,23 @@ export default {
         },
         "ios": {
             "supportsTablet": true,
+            "buildNumber": "18",
             "bundleIdentifier": "com.yaar.mobile",
             "associatedDomains": [
                 "applinks:yaar.buzz"
             ]
         },
         "android": {
-            "versionCode": 14,
+            "versionCode": 18,
             "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
-                "backgroundColor": "#000000",
-                "foregroundImage": "./assets/images/logo-icon.png",
-                "backgroundImage": "./assets/images/android-icon-background.png",
-                "monochromeImage": "./assets/images/android-icon-monochrome.png"
+                "backgroundColor": "#FFFFFF",
+                "foregroundImage": "./assets/images/logo-foreground.png",
+                "monochromeImage": "./assets/images/logo-monochrome.png"
             },
             "edgeToEdgeEnabled": true,
             "googleServicesFile": process.env.GOOGLE_SERVICES_JSON || "./google-services.json",
             "predictiveBackGestureEnabled": false,
-            "config": {
-                "googleMaps": {
-                    "apiKey": process.env.GOOGLE_MAPS_API_KEY
-                }
-            },
             "package": "com.yaar.mobile",
             "intentFilters": [
                 {
@@ -47,16 +42,7 @@ export default {
                         {
                             "scheme": "https",
                             "host": "yaar.buzz",
-                            "pathPrefix": "/drop"
-                        },
-                        {
-                            "scheme": "https",
-                            "host": "yaar.buzz",
-                            "pathPattern": ".*"
-                        },
-                        {
-                            "scheme": "yaar",
-                            "host": "drop"
+                            "pathPrefix": "/inquiry"
                         }
                     ],
                     "category": [
@@ -76,30 +62,29 @@ export default {
             [
                 "expo-splash-screen",
                 {
-                    "image": "./assets/images/logo-icon.png",
+                    "image": "./assets/images/logo-foreground.png",
                     "imageWidth": 200,
                     "resizeMode": "contain",
-                    "backgroundColor": "#ffffff",
+                    "backgroundColor": "#FFFFFF",
                     "dark": {
-                        "backgroundColor": "#000000"
+                        "backgroundColor": "#FFFFFF"
                     }
                 }
             ],
-            "expo-web-browser",
+            "expo-secure-store",
             "expo-updates",
-            "@react-native-community/datetimepicker",
             [
                 "expo-notifications",
                 {
-                    "icon": "./assets/images/logo-icon.png",
-                    "color": "#ffffff"
+                    "icon": "./assets/images/logo-monochrome.png",
+                    "color": "#F4511E",
+                    "defaultChannel": "work"
                 }
             ],
             [
                 "expo-location",
                 {
-                    "locationAlwaysPermissionMsg": "Allow Yaar to use your location even when the app is in the background to show tasks near you.",
-                    "isAndroidBackgroundLocationEnabled": true
+                    "locationWhenInUsePermission": "Allow Yaar to use your location while you set your business address and service area."
                 }
             ]
         ],
