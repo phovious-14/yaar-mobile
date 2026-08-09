@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Bell, Building2, ChevronRight, CircleHelp, ExternalLink, LogOut, MessageCircle, ShieldCheck, UserRound } from 'lucide-react-native';
+import { Bell, Building2, ChevronRight, CircleHelp, ExternalLink, LockKeyhole, LogOut, MessageCircle, ShieldCheck, UserRound } from 'lucide-react-native';
 import React from 'react';
 import { Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,12 +10,12 @@ import { useToast } from '../../components/providers/ToastProvider';
 import { AppHeader, Screen, SectionTitle, StatusBadge } from '../../components/work/DesignSystem';
 import theme from '../../constants/Theme';
 
-function AccountRow({ icon: Icon, label, detail, onPress, external, danger }: { icon: any; label: string; detail?: string; onPress: () => void; external?: boolean; danger?: boolean }) {
+function AccountRow({ icon: Icon, label, detail, onPress, external, danger, locked }: { icon: any; label: string; detail?: string; onPress?: () => void; external?: boolean; danger?: boolean; locked?: boolean }) {
     return (
-        <TouchableOpacity onPress={onPress} activeOpacity={0.75} style={{ minHeight: 62, borderBottomWidth: 1, borderBottomColor: theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <TouchableOpacity disabled={!onPress} onPress={onPress} activeOpacity={0.75} style={{ minHeight: 62, borderBottomWidth: 1, borderBottomColor: theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Icon size={19} color={danger ? theme.colors.danger : theme.colors.text.muted} />
-            <View style={{ flex: 1 }}><Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: danger ? theme.colors.danger : theme.colors.text.primary, fontSize: 13 }}>{label}</Text>{detail ? <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: theme.colors.text.dim, fontSize: 11, marginTop: 2 }}>{detail}</Text> : null}</View>
-            {external ? <ExternalLink size={16} color={theme.colors.text.dim} /> : <ChevronRight size={17} color={theme.colors.text.dim} />}
+            <View style={{ flex: 1 }}><Text style={{ fontFamily: 'System', fontWeight: '700', color: danger ? theme.colors.danger : theme.colors.text.primary, fontSize: 13 }}>{label}</Text>{detail ? <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.dim, fontSize: 11, marginTop: 2 }}>{detail}</Text> : null}</View>
+            {locked ? <LockKeyhole size={16} color={theme.colors.text.dim} /> : external ? <ExternalLink size={16} color={theme.colors.text.dim} /> : onPress ? <ChevronRight size={17} color={theme.colors.text.dim} /> : null}
         </TouchableOpacity>
     );
 }
@@ -39,20 +39,19 @@ export default function AccountScreen() {
                 <AppHeader title="Account" eyebrow="Identity and preferences" />
                 <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 112 }}>
                     <View style={{ borderLeftWidth: 2, borderLeftColor: theme.colors.primary, paddingLeft: 14, marginBottom: 26 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 }}><Text style={{ fontFamily: 'Syne-Bold', color: theme.colors.text.primary, fontSize: 18 }}>{user?.name || user?.user_metadata?.name || 'Yaar user'}</Text><StatusBadge label={isSupplier ? 'Supplier' : 'Buyer'} tone={isSupplier ? 'routing' : 'muted'} /></View>
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: theme.colors.text.muted, fontSize: 12 }}>{user?.phone || 'WhatsApp number unavailable'}</Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 }}><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 18 }}>{user?.name || user?.user_metadata?.name || 'Yaar user'}</Text><StatusBadge label={isSupplier ? 'Supplier' : 'Buyer'} tone={isSupplier ? 'routing' : 'muted'} /></View>
+                        <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.muted, fontSize: 12 }}>{user?.phone || 'WhatsApp number unavailable'}</Text>
                     </View>
 
                     <SectionTitle>Profile</SectionTitle>
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default, marginBottom: 26 }}>
-                        <AccountRow icon={UserRound} label="Personal profile" detail="Name and business identity" onPress={() => router.push('/profile/edit' as any)} />
-                        {isSupplier ? <AccountRow icon={Building2} label="Supplier profile" detail="Catalog, service radius, and location" onPress={() => router.push('/profile/edit-business' as any)} /> : null}
+                        {isSupplier ? <AccountRow icon={Building2} label="Supplier profile and catalog" detail="Managed by the Yaar admin team" locked /> : <AccountRow icon={UserRound} label="Personal profile" detail="Name and business identity" onPress={() => router.push('/profile/edit' as any)} />}
                         <AccountRow icon={MessageCircle} label="WhatsApp login" detail={`${user?.phone || ''} connected`} onPress={() => showToast({ message: 'Your WhatsApp number is your Yaar login identity.', type: 'info' })} />
                     </View>
 
                     <SectionTitle>Preferences</SectionTitle>
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default, marginBottom: 26 }}>
-                        <AccountRow icon={Bell} label="Notification controls" detail="Frequency, weekly digest, and quiet hours" onPress={() => router.push('/notifications' as any)} />
+                        <AccountRow icon={Bell} label="Notifications" detail="Alert level and quiet hours" onPress={() => router.push('/notifications' as any)} />
                     </View>
 
                     <SectionTitle>Help and legal</SectionTitle>
@@ -62,7 +61,7 @@ export default function AccountScreen() {
                     </View>
 
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default }}><AccountRow icon={LogOut} label="Sign out" danger onPress={handleSignOut} /></View>
-                    <Text style={{ textAlign: 'center', color: theme.colors.text.dim, fontFamily: 'SpaceGrotesk-Regular', fontSize: 11, marginTop: 26 }}>Yaar {version}</Text>
+                    <Text style={{ textAlign: 'center', color: theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 11, marginTop: 26 }}>Yaar {version}</Text>
                 </ScrollView>
             </SafeAreaView>
         </Screen>

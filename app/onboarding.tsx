@@ -31,12 +31,12 @@ export default function Onboarding() {
                 <View style={{ width: 64, height: 64, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.border.default, backgroundColor: theme.colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 28 }}>
                     <slide.Icon size={29} color={theme.colors.primary} />
                 </View>
-                <Text style={{ fontFamily: 'Syne-ExtraBold', color: theme.colors.text.primary, fontSize: 30, lineHeight: 37, marginBottom: 14 }}>{slide.title}</Text>
-                <Text style={{ fontFamily: 'SpaceGrotesk-Regular', color: theme.colors.text.muted, fontSize: 15, lineHeight: 23 }}>{slide.body}</Text>
+                <Text style={{ fontFamily: 'System', fontWeight: '800', color: theme.colors.text.primary, fontSize: 30, lineHeight: 37, marginBottom: 14 }}>{slide.title}</Text>
+                <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.muted, fontSize: 15, lineHeight: 23 }}>{slide.body}</Text>
             </View>
             <View style={{ position: 'absolute', left: 30, right: 30, bottom: 42 }}>
                 <View style={{ flexDirection: 'row', gap: 6, marginBottom: 18 }}>{slides.map((slide, slideIndex) => <View key={slide.id} style={{ height: 3, flex: 1, backgroundColor: slideIndex <= index ? theme.colors.primary : theme.colors.border.default }} />)}</View>
-                <Pressable onPress={index === slides.length - 1 ? finish : () => setIndex(current => current + 1)} style={{ height: 52, borderRadius: 8, backgroundColor: theme.colors.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#FFFFFF', fontFamily: 'Syne-Bold', fontSize: 14 }}>{index === slides.length - 1 ? 'Continue with WhatsApp' : 'Next'}</Text></Pressable>
+                <Pressable onPress={index === slides.length - 1 ? finish : () => setIndex(current => current + 1)} style={{ height: 52, borderRadius: 8, backgroundColor: theme.colors.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#FFFFFF', fontFamily: 'System', fontWeight: '700', fontSize: 14 }}>{index === slides.length - 1 ? 'Continue with WhatsApp' : 'Next'}</Text></Pressable>
             </View>
         </View>
     );

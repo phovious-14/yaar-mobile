@@ -13,6 +13,7 @@ export interface Profile {
     catalog?: string[];
     is_verified_shop?: boolean;
     wallet_balance?: number;
+    credit_system_enabled?: boolean;
     reputation?: number;
     response_score?: number;
     expo_push_token?: string;

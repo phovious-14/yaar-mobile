@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     text: {
-        fontFamily: 'SpaceGrotesk-Bold',
+        fontFamily: 'System', fontWeight: '700',
         color: '#111',
         fontSize: 13,
         letterSpacing: 0.3,

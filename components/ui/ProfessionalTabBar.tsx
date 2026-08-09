@@ -44,7 +44,7 @@ export function ProfessionalTabBar({ state, descriptors, navigation }: BottomTab
                 return (
                     <TouchableOpacity key={route.key} onPress={onPress} activeOpacity={0.7} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: '100%' }}>
                         <TabIcon name={route.name} color={color} focused={isFocused} />
-                        <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color, fontSize: 10, marginTop: 4 }}>{String(label)}</Text>
+                        <Text style={{ fontFamily: 'System', fontWeight: '700', color, fontSize: 10, marginTop: 4 }}>{String(label)}</Text>
                         {isFocused && <View style={{ position: 'absolute', top: 0, width: 28, height: 3, borderRadius: 2, backgroundColor: '#F4511E' }} />}
                     </TouchableOpacity>
                 );

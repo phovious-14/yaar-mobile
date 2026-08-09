@@ -36,8 +36,8 @@ const theme = {
     spacing: { px: 1, 0.25: 1, 0.5: 2, 1: 4, 1.25: 5, 1.5: 6, 2: 8, 2.5: 10, 3: 12, 3.5: 14, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 },
     typography: {
         fontFamily: {
-            syne: 'Syne-Bold', outfit: 'Outfit-Regular', outfitMedium: 'Outfit-Medium', outfitBold: 'Outfit-Bold', outfitBlack: 'Outfit-Black',
-            spaceGrotesk: 'SpaceGrotesk-Regular', spaceGroteskBold: 'SpaceGrotesk-Bold',
+            syne: 'System', outfit: 'System', outfitMedium: 'System', outfitBold: 'System', outfitBlack: 'System',
+            spaceGrotesk: 'System', spaceGroteskBold: 'System',
         },
         fontSize: { xs: 10, sm: 12, base: 14, lg: 16, xl: 18, '2xl': 24, '3xl': 32, '4xl': 48 },
     },
