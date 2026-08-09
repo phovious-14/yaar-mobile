@@ -1,122 +1,73 @@
-
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, ChevronRight, Mail } from 'lucide-react-native';
+import { ArrowLeft, ExternalLink, Mail, MessageCircle } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, Linking, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../components/providers/AuthProvider';
 import { useToast } from '../components/providers/ToastProvider';
-import { supabase } from '../lib/supabase';
+import { Screen } from '../components/work/DesignSystem';
+import theme from '../constants/Theme';
+import { createSupportRequest, SupportChannel } from '../lib/api/support';
+
+function ContactRow({ icon: Icon, title, detail, onPress }: { icon: any; title: string; detail: string; onPress: () => void }) {
+    return <TouchableOpacity onPress={onPress} style={{ minHeight: 70, borderBottomWidth: 1, borderBottomColor: theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 13 }}><Icon size={20} color={theme.colors.primary} /><View style={{ flex: 1 }}><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 14 }}>{title}</Text><Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.muted, fontSize: 11, marginTop: 3 }}>{detail}</Text></View><ExternalLink size={16} color={theme.colors.text.dim} /></TouchableOpacity>;
+}
 
 export default function SupportScreen() {
     const router = useRouter();
     const { user } = useAuth();
     const { showToast } = useToast();
-    const [message, setMessage] = useState('');
-    const [sending, setSending] = useState(false);
+    const [pending, setPending] = useState<SupportChannel | null>(null);
+    const [question, setQuestion] = useState('');
 
-    const handleSend = async () => {
-        if (!message.trim()) {
-            showToast({ message: 'Please enter a message', type: 'error' });
+    const requestSupport = async (channel: SupportChannel) => {
+        const message = question.trim();
+        if (pending) return;
+        if (message.length < 10) {
+            showToast({ message: 'Tell us what you need help with.', type: 'error' });
             return;
         }
-
-        setSending(true);
+        setPending(channel);
         try {
-            if (user) {
-                await supabase.from('reports').insert({
-                    reporter_id: user.id,
-                    reported_id: null,
-                    reason: 'General Support',
-                    details: message,
-                    status: 'pending'
-                });
-            }
-
-            showToast({ message: 'Message sent! We\'ll get back to you soon.', type: 'success' });
-            setMessage('');
-        } catch (e) {
-            showToast({ message: 'Failed to send message', type: 'error' });
+            const request = await createSupportRequest(channel, message);
+            const destination = channel === 'whatsapp'
+                ? `https://wa.me/919213505906?text=${encodeURIComponent(`Hi Yaar team, I need help with: ${message}\nRegistered number: ${user?.phone || 'not available'}`)}`
+                : `mailto:${request.contact_email}?subject=${encodeURIComponent('Yaar support request')}&body=${encodeURIComponent(`${message}\n\nRegistered number: ${user?.phone || 'not available'}`)}`;
+            setQuestion('');
+            Alert.alert('Request received', request.message, [
+                { text: channel === 'whatsapp' ? 'Open WhatsApp' : 'Open email', onPress: () => Linking.openURL(destination) },
+            ]);
+        } catch (error: any) {
+            showToast({ message: error?.message || 'Could not send your support request', type: 'error' });
         } finally {
-            setSending(false);
+            setPending(null);
         }
     };
-
-    const openEmail = () => {
-        Linking.openURL('mailto:support@yaar.buzz');
-    };
-
     return (
-        <View style={{ flex: 1, backgroundColor: '#F9FAFB' }}>
+        <Screen>
             <StatusBar style="dark" />
-            <SafeAreaView style={{ flex: 1 }}>
-                <View style={{ paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                    <TouchableOpacity onPress={() => router.back()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 }}>
-                        <ArrowLeft size={20} color="#111" />
-                    </TouchableOpacity>
-                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 28 }}>Support</Text>
-                </View>
-
-                <ScrollView contentContainerStyle={{ padding: 24 }} showsVerticalScrollIndicator={false}>
-                    <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 11, marginBottom: 32, textTransform: 'uppercase', letterSpacing: 1.5, lineHeight: 18 }}>
-                        Have a question or found a bug? Transmit details below.
-                    </Text>
-
-                    <TouchableOpacity
-                        onPress={openEmail}
-                        style={{
-                            flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-                            backgroundColor: '#fff', padding: 24, borderRadius: 24, marginBottom: 40,
-                            shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 20, elevation: 5
-                        }}
-                    >
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                            <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: '#FFF3F0', alignItems: 'center', justifyContent: 'center' }}>
-                                <Mail size={20} color="#FF5733" />
-                            </View>
-                            <View>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#111', fontSize: 15 }}>Email Direct</Text>
-                                <Text style={{ fontFamily: 'SpaceGrotesk-Bold', color: '#9CA3AF', fontSize: 10 }}>support@yaar.buzz</Text>
-                            </View>
-                        </View>
-                        <ChevronRight size={20} color="#9CA3AF" />
-                    </TouchableOpacity>
-
-                    <Text style={{ fontFamily: 'Syne-Bold', color: '#111', fontSize: 20, marginBottom: 20 }}>Secure Enquiry</Text>
+            <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
+                <View style={{ minHeight: 70, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}><TouchableOpacity accessibilityLabel="Go back" onPress={() => router.back()} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><ArrowLeft size={21} color={theme.colors.text.primary} /></TouchableOpacity><View><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.primary, fontSize: 10, textTransform: 'uppercase' }}>Help</Text><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 20 }}>Contact Yaar</Text></View></View>
+                <View style={{ padding: 20 }}>
+                    <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 16 }}>How can we help?</Text>
+                    <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.secondary, fontSize: 12, lineHeight: 18, marginTop: 5 }}>Describe your question or issue. The Yaar team will review it and contact you.</Text>
                     <TextInput
-                        value={message}
-                        onChangeText={setMessage}
-                        placeholder="Describe your issue..."
-                        placeholderTextColor="#9CA3AF"
+                        value={question}
+                        onChangeText={setQuestion}
+                        placeholder="Type your question here"
+                        placeholderTextColor={theme.colors.text.dim}
                         multiline
-                        style={{
-                            backgroundColor: '#F3F4F6', borderRadius: 20, padding: 20,
-                            color: '#111', fontFamily: 'SpaceGrotesk-Bold', minHeight: 180, marginBottom: 32,
-                            textAlignVertical: 'top',
-                            fontSize: 15,
-                        }}
+                        maxLength={1000}
+                        textAlignVertical="top"
+                        style={{ minHeight: 120, marginTop: 16, padding: 14, borderWidth: 1, borderColor: theme.colors.border.default, borderRadius: 8, backgroundColor: theme.colors.card, color: theme.colors.text.primary, fontFamily: 'System', fontSize: 14, lineHeight: 20 }}
                     />
-
-                    <TouchableOpacity
-                        onPress={handleSend}
-                        disabled={sending}
-                        activeOpacity={0.8}
-                        style={{
-                            backgroundColor: '#111', borderRadius: 32, height: 60,
-                            alignItems: 'center', justifyContent: 'center',
-                            shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 8
-                        }}
-                    >
-                        {sending ? (
-                            <ActivityIndicator color="#fff" />
-                        ) : (
-                            <Text style={{ fontFamily: 'Syne-Bold', color: '#fff', fontSize: 16 }}>Submit Enquiry</Text>
-                        )}
-                    </TouchableOpacity>
-
-                </ScrollView>
+                    <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default }}>
+                        <ContactRow icon={MessageCircle} title="Send and open WhatsApp" detail={pending === 'whatsapp' ? 'Sending request...' : 'Creates a ticket for the Yaar team'} onPress={() => requestSupport('whatsapp')} />
+                        <ContactRow icon={Mail} title="Send and open email" detail={pending === 'email' ? 'Sending request...' : 'krishn@yaar.buzz'} onPress={() => requestSupport('email')} />
+                    </View>
+                </View>
             </SafeAreaView>
-        </View>
+        </Screen>
     );
 }

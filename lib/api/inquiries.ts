@@ -1,0 +1,81 @@
+import { BuyerRequestDetail, Inquiry, SupplierLeadDetail, WeeklySourcingDigest } from '../../types';
+import { getValidSession } from '../auth/session';
+import { checkRateLimit } from '../utils/rate-limiter';
+import { mobileApi } from './mobile-client';
+
+export async function createInquiry(rawMessage: string, locationName?: string, urgency?: string) {
+    const session = await getValidSession();
+    if (!session?.user) throw new Error('Sign in before creating a request');
+    if (!checkRateLimit(`create-inquiry-${session.user.id}`, 10000)) throw new Error('RATE_LIMIT_SILENT');
+    const data = await mobileApi<{ inquiry: Inquiry }>('/inquiries', {
+        method: 'POST',
+        body: JSON.stringify({ message: rawMessage, location: locationName || null, urgency: urgency || 'normal', auto_route: false }),
+    });
+    return data.inquiry;
+}
+
+export async function answerInquirySpec(id: string, field: string, value: string) {
+    const data = await mobileApi<{ inquiry: Inquiry }>(`/inquiries/${id}/specs/answer`, { method: 'POST', body: JSON.stringify({ field, value }) });
+    return data.inquiry;
+}
+
+export async function updateInquirySpecs(id: string, specs: Record<string, string | number | boolean | null>) {
+    const data = await mobileApi<{ inquiry: Inquiry }>(`/inquiries/${id}/specs`, { method: 'PATCH', body: JSON.stringify({ specs }) });
+    return data.inquiry;
+}
+
+export async function approveInquiry(id: string) {
+    const data = await mobileApi<{ inquiry: Inquiry }>(`/inquiries/${id}/approve`, { method: 'POST' });
+    return data.inquiry;
+}
+
+export async function fetchInquiryById(id: string): Promise<Inquiry> {
+    const data = await mobileApi<{ inquiry: Inquiry }>(`/inquiries/${id}`);
+    return data.inquiry;
+}
+
+export async function fetchMyInquiries(): Promise<Inquiry[]> {
+    const data = await mobileApi<{ buyer_work: Inquiry[] }>('/work');
+    return data.buyer_work || [];
+}
+
+export async function fetchSupplierInquiries(): Promise<Inquiry[]> {
+    const data = await mobileApi<{ supplier_work: Inquiry[] }>('/work');
+    return data.supplier_work || [];
+}
+
+export async function fetchBuyerRequests(): Promise<Inquiry[]> {
+    const data = await mobileApi<{ requests: Inquiry[] }>('/buyer/requests');
+    return data.requests || [];
+}
+
+export async function fetchBuyerRequest(id: string): Promise<BuyerRequestDetail> {
+    return mobileApi<BuyerRequestDetail>(`/buyer/requests/${id}`);
+}
+
+export async function fetchSupplierLeads(): Promise<Inquiry[]> {
+    const data = await mobileApi<{ leads: Inquiry[] }>('/supplier/leads');
+    return data.leads || [];
+}
+
+export async function fetchSupplierLead(routeId: string): Promise<SupplierLeadDetail> {
+    return mobileApi<SupplierLeadDetail>(`/supplier/leads/${routeId}`);
+}
+
+export async function declineRoute(routeId: string) {
+    return mobileApi<{ route_id: string; status: string }>(`/routes/${routeId}/decline`, { method: 'POST' });
+}
+
+export async function reorderInquiry(id: string) {
+    const idempotencyKey = `app-${id}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const data = await mobileApi<{ inquiry: Inquiry }>(`/inquiries/${id}/reorder`, {
+        method: 'POST',
+        body: JSON.stringify({ idempotency_key: idempotencyKey }),
+    });
+    return data.inquiry;
+}
+
+export async function fetchWeeklySourcingDigest(): Promise<WeeklySourcingDigest | null> {
+    const data = await mobileApi<{ digest: WeeklySourcingDigest | null }>('/buyer/weekly-digest');
+    return data.digest;
+}

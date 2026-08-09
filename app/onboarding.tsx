@@ -1,209 +1,43 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { MapPin, Zap } from 'lucide-react-native';
-import { useRef, useState } from 'react';
-import {
-  Dimensions,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  ViewToken,
-} from 'react-native';
-import { useTranslation } from '../components/providers/LanguageProvider';
+import { ListChecks, MessageSquareText, PackageCheck } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { useAuth } from '../components/providers/AuthProvider';
+import theme from '../constants/Theme';
 
 const ONBOARDING_KEY = '@yaar_has_seen_onboarding';
-const { width } = Dimensions.get('window');
 
 export default function Onboarding() {
-  const router = useRouter();
-  const { t } = useTranslation();
-  const flatListRef = useRef<FlatList>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+    const router = useRouter();
+    const { user } = useAuth();
+    const [index, setIndex] = useState(0);
+    const slides = [
+        { id: 'request', Icon: MessageSquareText, title: 'Tell us what you need', body: 'Type it the way you would send a WhatsApp message. No buyer profile setup or long form.' },
+        { id: 'details', Icon: ListChecks, title: 'Answer only what is missing', body: 'Yaar structures the request and asks focused questions for size, quantity, material, or location.' },
+        { id: 'quotes', Icon: PackageCheck, title: 'Choose with confidence', body: 'Compare supplier price, stock, MOQ, and delivery time together before you confirm.' },
+    ];
 
-  const SLIDES = [
-    {
-      id: '1',
-      Icon: MapPin,
-      headline: t.onboarding.slide1Headline,
-      sub: t.onboarding.slide1Sub,
-    },
-    {
-      id: '2',
-      Icon: Zap,
-      headline: t.onboarding.slide2Headline,
-      sub: t.onboarding.slide2Sub,
-    },
-  ];
+    const finish = async () => {
+        await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
+        router.replace(user ? (user.role === 'supplier' ? '/supplier' : '/buyer') as any : '/auth/phone' as any);
+    };
 
-  const finish = async () => {
-    await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
-    router.replace('/(tabs)');
-  };
+    const slide = slides[index];
 
-  const goNext = () => {
-    flatListRef.current?.scrollToIndex({ index: 1, animated: true });
-  };
-
-  const onViewableItemsChanged = useRef(
-    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
-      if (viewableItems.length > 0 && viewableItems[0].index !== null) {
-        setActiveIndex(viewableItems[0].index);
-      }
-    }
-  ).current;
-
-  return (
-    <View style={styles.container}>
-      <FlatList
-        ref={flatListRef}
-        data={SLIDES}
-        keyExtractor={item => item.id}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
-        renderItem={({ item }) => (
-          <View style={styles.slide}>
-            <View style={styles.iconWrapper}>
-              <item.Icon size={72} color="#FF5733" strokeWidth={1.5} />
+    return (
+        <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+            <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 130 }}>
+                <View style={{ width: 64, height: 64, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.border.default, backgroundColor: theme.colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 28 }}>
+                    <slide.Icon size={29} color={theme.colors.primary} />
+                </View>
+                <Text style={{ fontFamily: 'System', fontWeight: '800', color: theme.colors.text.primary, fontSize: 30, lineHeight: 37, marginBottom: 14 }}>{slide.title}</Text>
+                <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.muted, fontSize: 15, lineHeight: 23 }}>{slide.body}</Text>
             </View>
-            <Text style={styles.headline}>{item.headline}</Text>
-            <Text style={styles.sub}>{item.sub}</Text>
-          </View>
-        )}
-      />
-
-      {/* Dot indicators */}
-      <View style={styles.dots}>
-        {SLIDES.map((_, i) => (
-          <View
-            key={i}
-            style={[styles.dot, i === activeIndex && styles.dotActive]}
-          />
-        ))}
-      </View>
-
-      {/* Action buttons */}
-      <View style={styles.footer}>
-        {activeIndex === 0 ? (
-          <>
-            <Pressable style={styles.btnOutline} onPress={goNext}>
-              <Text style={styles.btnOutlineText}>{t.onboarding.nextArrow}</Text>
-            </Pressable>
-            <Pressable onPress={finish}>
-              <Text style={styles.skipText}>{t.common.skip}</Text>
-            </Pressable>
-          </>
-        ) : (
-          <Pressable style={styles.btnFilled} onPress={finish}>
-            <Text style={styles.btnFilledText}>{t.onboarding.getStarted}</Text>
-          </Pressable>
-        )}
-      </View>
-    </View>
-  );
+            <View style={{ position: 'absolute', left: 30, right: 30, bottom: 42 }}>
+                <View style={{ flexDirection: 'row', gap: 6, marginBottom: 18 }}>{slides.map((slide, slideIndex) => <View key={slide.id} style={{ height: 3, flex: 1, backgroundColor: slideIndex <= index ? theme.colors.primary : theme.colors.border.default }} />)}</View>
+                <Pressable onPress={index === slides.length - 1 ? finish : () => setIndex(current => current + 1)} style={{ height: 52, borderRadius: 8, backgroundColor: theme.colors.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#FFFFFF', fontFamily: 'System', fontWeight: '700', fontSize: 14 }}>{index === slides.length - 1 ? 'Continue with WhatsApp' : 'Next'}</Text></Pressable>
+            </View>
+        </View>
+    );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000',
-  },
-  slide: {
-    width,
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 36,
-    paddingBottom: 160,
-  },
-  iconWrapper: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(255, 87, 51, 0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 40,
-  },
-  headline: {
-    fontFamily: 'Syne-ExtraBold',
-    fontSize: 34,
-    color: '#FFFFFF',
-    textAlign: 'center',
-    lineHeight: 42,
-    marginBottom: 20,
-  },
-  sub: {
-    fontFamily: 'Outfit-Regular',
-    fontSize: 16,
-    color: 'rgba(255,255,255,0.65)',
-    textAlign: 'center',
-    lineHeight: 26,
-  },
-  dots: {
-    position: 'absolute',
-    bottom: 140,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-  },
-  dotActive: {
-    backgroundColor: '#FF5733',
-    width: 24,
-  },
-  footer: {
-    position: 'absolute',
-    bottom: 52,
-    left: 36,
-    right: 36,
-    alignItems: 'center',
-    gap: 16,
-  },
-  btnOutline: {
-    width: '100%',
-    height: 54,
-    borderRadius: 0,
-    borderWidth: 1,
-    borderColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  btnOutlineText: {
-    fontFamily: 'Syne-Bold',
-    fontSize: 16,
-    color: '#FFFFFF',
-    letterSpacing: 0.5,
-  },
-  btnFilled: {
-    width: '100%',
-    height: 54,
-    borderRadius: 0,
-    backgroundColor: '#FF5733',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  btnFilledText: {
-    fontFamily: 'Syne-Bold',
-    fontSize: 16,
-    color: '#FFFFFF',
-    letterSpacing: 0.5,
-  },
-  skipText: {
-    fontFamily: 'Outfit-Regular',
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.45)',
-    letterSpacing: 0.3,
-  },
-});
