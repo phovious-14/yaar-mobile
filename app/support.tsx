@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, ExternalLink, Mail, MessageCircle } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Alert, Linking, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../components/providers/AuthProvider';
 import { useToast } from '../components/providers/ToastProvider';
@@ -19,15 +19,22 @@ export default function SupportScreen() {
     const { user } = useAuth();
     const { showToast } = useToast();
     const [pending, setPending] = useState<SupportChannel | null>(null);
+    const [question, setQuestion] = useState('');
 
     const requestSupport = async (channel: SupportChannel) => {
-        const message = `I need help from the Yaar team. Registered number: ${user?.phone || 'not available'}.`;
+        const message = question.trim();
+        if (pending) return;
+        if (message.length < 10) {
+            showToast({ message: 'Tell us what you need help with.', type: 'error' });
+            return;
+        }
         setPending(channel);
         try {
             const request = await createSupportRequest(channel, message);
             const destination = channel === 'whatsapp'
-                ? `https://wa.me/919213505906?text=${encodeURIComponent(`Hi Yaar, I need help from the Yaar team. My registered number is ${user?.phone || ''}.`)}`
-                : `mailto:${request.contact_email}?subject=${encodeURIComponent('Yaar mobile support')}&body=${encodeURIComponent(message)}`;
+                ? `https://wa.me/919213505906?text=${encodeURIComponent(`Hi Yaar team, I need help with: ${message}\nRegistered number: ${user?.phone || 'not available'}`)}`
+                : `mailto:${request.contact_email}?subject=${encodeURIComponent('Yaar support request')}&body=${encodeURIComponent(`${message}\n\nRegistered number: ${user?.phone || 'not available'}`)}`;
+            setQuestion('');
             Alert.alert('Request received', request.message, [
                 { text: channel === 'whatsapp' ? 'Open WhatsApp' : 'Open email', onPress: () => Linking.openURL(destination) },
             ]);
@@ -39,14 +46,25 @@ export default function SupportScreen() {
     };
     return (
         <Screen>
-            <StatusBar style="light" />
+            <StatusBar style="dark" />
             <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
                 <View style={{ minHeight: 70, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}><TouchableOpacity accessibilityLabel="Go back" onPress={() => router.back()} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><ArrowLeft size={21} color={theme.colors.text.primary} /></TouchableOpacity><View><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.primary, fontSize: 10, textTransform: 'uppercase' }}>Help</Text><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 20 }}>Contact Yaar</Text></View></View>
                 <View style={{ padding: 20 }}>
-                    <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.secondary, fontSize: 13, lineHeight: 20, marginBottom: 18 }}>Include the request code when your question is about a sourcing request or supplier quote.</Text>
+                    <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 16 }}>How can we help?</Text>
+                    <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.secondary, fontSize: 12, lineHeight: 18, marginTop: 5 }}>Describe your question or issue. The Yaar team will review it and contact you.</Text>
+                    <TextInput
+                        value={question}
+                        onChangeText={setQuestion}
+                        placeholder="Type your question here"
+                        placeholderTextColor={theme.colors.text.dim}
+                        multiline
+                        maxLength={1000}
+                        textAlignVertical="top"
+                        style={{ minHeight: 120, marginTop: 16, padding: 14, borderWidth: 1, borderColor: theme.colors.border.default, borderRadius: 8, backgroundColor: theme.colors.card, color: theme.colors.text.primary, fontFamily: 'System', fontSize: 14, lineHeight: 20 }}
+                    />
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default }}>
-                        <ContactRow icon={MessageCircle} title="WhatsApp support" detail={pending === 'whatsapp' ? 'Sending request...' : 'Create a request and chat with Yaar'} onPress={() => requestSupport('whatsapp')} />
-                        <ContactRow icon={Mail} title="Email support" detail={pending === 'email' ? 'Sending request...' : 'krishn@yaar.buzz'} onPress={() => requestSupport('email')} />
+                        <ContactRow icon={MessageCircle} title="Send and open WhatsApp" detail={pending === 'whatsapp' ? 'Sending request...' : 'Creates a ticket for the Yaar team'} onPress={() => requestSupport('whatsapp')} />
+                        <ContactRow icon={Mail} title="Send and open email" detail={pending === 'email' ? 'Sending request...' : 'krishn@yaar.buzz'} onPress={() => requestSupport('email')} />
                     </View>
                 </View>
             </SafeAreaView>

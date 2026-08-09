@@ -24,13 +24,19 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
     const [location, setLocation] = useState('');
     const [urgency, setUrgency] = useState<Urgency>('normal');
     const profileAddress = useResolvedAddress(profile?.business_address);
+    const cleanMessage = message.trim();
+    const cleanLocation = location.trim();
+    const hasRequirement = cleanMessage.length >= 3;
+    const hasLocation = cleanLocation.length >= 2 && cleanLocation !== 'Shared map location';
+    const isFormReady = hasRequirement && hasLocation && Boolean(urgency);
     useEffect(() => {
-        if (!location && profile?.business_address && profileAddress !== 'Location not shared') setLocation(profileAddress);
+        if (!location && profile?.business_address && !['Location not shared', 'Shared map location'].includes(profileAddress)) setLocation(profileAddress);
     }, [location, profile?.business_address, profileAddress]);
     const submit = async () => {
-        if (message.trim().length < 8) { showToast({ message: 'Add a little more detail about the product you need.', type: 'error' }); return; }
+        if (!hasRequirement) { showToast({ message: 'Enter the industrial product you need.', type: 'error' }); return; }
+        if (!hasLocation) { showToast({ message: 'Add the delivery area, city, or address.', type: 'error' }); return; }
         try {
-            const inquiry = await createMutation.mutateAsync({ message: message.trim(), location: location.trim() || undefined, urgency });
+            const inquiry = await createMutation.mutateAsync({ message: cleanMessage, location: cleanLocation, urgency });
             setMessage('');
             showToast({ message: 'Request created. Review the specifications next.', type: 'success' });
             router.replace(`/buyer/request/${inquiry.id}` as any);
@@ -40,17 +46,18 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
     };
     return (
         <Screen>
-            <StatusBar style="light" />
+            <StatusBar style="dark" />
             <SafeAreaView style={{ flex: 1 }} edges={standalone ? ['top', 'bottom'] : ['top']}>
                 {standalone ? <View style={{ minHeight: 70, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}><TouchableOpacity accessibilityLabel="Go back" onPress={() => router.back()} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><ArrowLeft size={21} color={theme.colors.text.primary} /></TouchableOpacity><View><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.primary, fontSize: 10, textTransform: 'uppercase' }}>Request intake</Text><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 20 }}>New sourcing request</Text></View></View> : <AppHeader title="New" eyebrow="Request intake" />}
                 <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
                     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: standalone ? 32 : 116 }}>
                         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginBottom: 18 }}><FileQuestion size={18} color={theme.colors.primary} /><Text style={{ flex: 1, fontFamily: 'System', fontWeight: '400', color: theme.colors.text.secondary, fontSize: 13 }}>Tell us what you need. We will ask only the missing details.</Text></View>
-                        <FormField label="Requirement" value={message} onChangeText={setMessage} multiline placeholder="500 M8 x 25 SS304 hex bolts" />
-                        <FormField label="Deliver to" value={location} onChangeText={setLocation} placeholder="Area, city, or full address" />
+                        <FormField label="Requirement" value={message} onChangeText={setMessage} multiline placeholder="500 M8 x 25 SS304 hex bolts" helper={message.length > 0 && !hasRequirement ? 'Enter at least 3 characters.' : undefined} />
+                        <FormField label="Deliver to" value={location} onChangeText={setLocation} placeholder="Area, city, or full address" helper={location.length > 0 && !hasLocation ? 'Enter a usable delivery location.' : undefined} />
                         <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.dim, fontSize: 10, textTransform: 'uppercase', marginBottom: 9 }}>Priority</Text>
                         <SegmentedControl value={urgency} onChange={setUrgency} options={[{ value: 'normal', label: 'Standard' }, { value: 'urgent', label: 'Urgent' }]} />
-                        <View style={{ marginTop: 22 }}><ActionButton icon={Send} label="Continue" onPress={submit} loading={createMutation.isPending} disabled={message.trim().length < 8} /></View>
+                        <Text style={{ marginTop: 18, marginBottom: 9, color: isFormReady ? theme.colors.success : theme.colors.text.dim, fontFamily: 'System', fontWeight: '500', fontSize: 11 }}>{isFormReady ? 'Ready to continue' : 'Add a requirement and delivery location to continue'}</Text>
+                        <ActionButton icon={Send} label="Continue to specifications" onPress={submit} loading={createMutation.isPending} disabled={!isFormReady} />
                     </ScrollView>
                 </KeyboardAvoidingView>
             </SafeAreaView>
