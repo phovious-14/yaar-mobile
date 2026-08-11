@@ -29,8 +29,14 @@ export type OtpRequestResult = {
     account_role?: YaarRole | null;
 };
 
-export function requestWhatsAppOtp(phone: string): Promise<OtpRequestResult> {
-    return authRequest<OtpRequestResult>('/request-otp', { phone });
+export function requestWhatsAppOtp(
+    phone: string,
+    privacyConsentAccepted: boolean,
+): Promise<OtpRequestResult> {
+    return authRequest<OtpRequestResult>('/request-otp', {
+        phone,
+        privacy_consent_accepted: privacyConsentAccepted,
+    });
 }
 
 export async function verifyWhatsAppOtp(input: {

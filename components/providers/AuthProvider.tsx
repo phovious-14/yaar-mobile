@@ -18,7 +18,10 @@ type AuthContextType = {
     user: YaarUser | null;
     session: YaarSession | null;
     isLoading: boolean;
-    sendWhatsAppOtp: (phoneE164: string) => Promise<{ error?: string; debugOtp?: string; accountRole?: YaarRole }>;
+    sendWhatsAppOtp: (
+        phoneE164: string,
+        privacyConsentAccepted: boolean,
+    ) => Promise<{ error?: string; debugOtp?: string; accountRole?: YaarRole }>;
     verifyWhatsAppOtp: (
         phoneE164: string,
         token: string,
@@ -60,9 +63,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const sendWhatsAppOtp = async (
         phoneE164: string,
+        privacyConsentAccepted: boolean,
     ): Promise<{ error?: string; debugOtp?: string; accountRole?: YaarRole }> => {
         try {
-            const result = await requestWhatsAppOtp(phoneE164);
+            const result = await requestWhatsAppOtp(phoneE164, privacyConsentAccepted);
             logYaarEvent('otp_requested', { accountRole: result.account_role || null });
             return { debugOtp: result.debug_otp, accountRole: result.account_role || undefined };
         } catch (error: any) {

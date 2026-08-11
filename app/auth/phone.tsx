@@ -32,6 +32,7 @@ export default function PhoneAuthScreen() {
     const [privacyConsentAccepted, setPrivacyConsentAccepted] = useState(false);
     const [resendSeconds, setResendSeconds] = useState(0);
     const phoneE164Ref = useRef<string | null>(null);
+    const consentAtOtpRequestRef = useRef(false);
 
     useEffect(() => {
         if (resendSeconds <= 0) return;
@@ -50,13 +51,17 @@ export default function PhoneAuthScreen() {
             return;
         }
         setSubmitting(true);
-        const { error, debugOtp, accountRole } = await sendWhatsAppOtp(normalized!);
+        const { error, debugOtp, accountRole } = await sendWhatsAppOtp(
+            normalized!,
+            privacyConsentAccepted,
+        );
         setSubmitting(false);
         if (error) {
             toast.error(error);
             return;
         }
         phoneE164Ref.current = normalized;
+        consentAtOtpRequestRef.current = privacyConsentAccepted;
         if (accountRole) setAccountRole(accountRole);
         setStage('otp');
         setResendSeconds(60);
@@ -75,7 +80,12 @@ export default function PhoneAuthScreen() {
             return;
         }
         setSubmitting(true);
-        const { error, role: verifiedRole } = await verifyWhatsAppOtp(phoneE164, otp.trim(), accountRole, privacyConsentAccepted);
+        const { error, role: verifiedRole } = await verifyWhatsAppOtp(
+            phoneE164,
+            otp.trim(),
+            accountRole,
+            privacyConsentAccepted || consentAtOtpRequestRef.current,
+        );
         setSubmitting(false);
         if (error) {
             toast.error(error);
