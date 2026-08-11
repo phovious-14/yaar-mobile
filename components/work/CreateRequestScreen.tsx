@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, FileQuestion, Send } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCreateInquiry } from '../../hooks/use-inquiries';
@@ -23,6 +23,7 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
     const [message, setMessage] = useState('');
     const [location, setLocation] = useState('');
     const [urgency, setUrgency] = useState<Urgency>('normal');
+    const requestIdentity = useRef<{ fingerprint: string; key: string } | null>(null);
     const profileAddress = useResolvedAddress(profile?.business_address);
     const cleanMessage = message.trim();
     const cleanLocation = location.trim();
@@ -36,7 +37,20 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
         if (!hasRequirement) { showToast({ message: 'Enter the industrial product you need.', type: 'error' }); return; }
         if (!hasLocation) { showToast({ message: 'Add the delivery area, city, or address.', type: 'error' }); return; }
         try {
-            const inquiry = await createMutation.mutateAsync({ message: cleanMessage, location: cleanLocation, urgency });
+            const fingerprint = JSON.stringify([cleanMessage, cleanLocation, urgency]);
+            if (requestIdentity.current?.fingerprint !== fingerprint) {
+                requestIdentity.current = {
+                    fingerprint,
+                    key: `app-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`,
+                };
+            }
+            const inquiry = await createMutation.mutateAsync({
+                message: cleanMessage,
+                location: cleanLocation,
+                urgency,
+                idempotencyKey: requestIdentity.current.key,
+            });
+            requestIdentity.current = null;
             setMessage('');
             showToast({ message: 'Request created. Review the specifications next.', type: 'success' });
             router.replace(`/buyer/request/${inquiry.id}` as any);

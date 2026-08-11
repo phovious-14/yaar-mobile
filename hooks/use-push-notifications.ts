@@ -42,6 +42,10 @@ export async function enablePushNotifications(userId: string) {
 }
 
 function openNotification(data: Record<string, unknown>) {
+    if (data?.event === 'support_response') {
+        router.push('/support' as never);
+        return;
+    }
     const inquiryId = data?.inquiryId || data?.inquiry_id;
     const routeId = data?.routeId || data?.route_id;
     const persona = data?.persona || data?.role;

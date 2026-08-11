@@ -19,15 +19,13 @@ export default {
             "supportsTablet": true,
             "buildNumber": "18",
             "bundleIdentifier": "com.yaar.mobile",
-            "associatedDomains": [
-                "applinks:yaar.buzz"
-            ]
+            "associatedDomains": []
         },
         "android": {
             "versionCode": 19,
             "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
-                "backgroundColor": "#FFFFFF",
+                "backgroundColor": "#090B13",
                 "foregroundImage": "./assets/images/logo-foreground.png",
                 "monochromeImage": "./assets/images/logo-monochrome.png"
             },
@@ -35,23 +33,7 @@ export default {
             "googleServicesFile": process.env.GOOGLE_SERVICES_JSON || "./google-services.json",
             "predictiveBackGestureEnabled": false,
             "package": "com.yaar.mobile",
-            "intentFilters": [
-                {
-                    "action": "VIEW",
-                    "data": [
-                        {
-                            "scheme": "https",
-                            "host": "yaar.buzz",
-                            "pathPrefix": "/inquiry"
-                        }
-                    ],
-                    "category": [
-                        "BROWSABLE",
-                        "DEFAULT"
-                    ],
-                    "autoVerify": true
-                }
-            ]
+            "intentFilters": []
         },
         "web": {
             "output": "single",
@@ -65,9 +47,9 @@ export default {
                     "image": "./assets/images/logo-foreground.png",
                     "imageWidth": 200,
                     "resizeMode": "contain",
-                    "backgroundColor": "#FFFFFF",
+                    "backgroundColor": "#090B13",
                     "dark": {
-                        "backgroundColor": "#FFFFFF"
+                        "backgroundColor": "#090B13"
                     }
                 }
             ],
@@ -84,7 +66,7 @@ export default {
             [
                 "expo-location",
                 {
-                    "locationWhenInUsePermission": "Allow Yaar to use your location while you set your business address and service area."
+                    "locationWhenInUsePermission": "Allow Yaar to use your location to set the delivery area for a sourcing request."
                 }
             ]
         ],

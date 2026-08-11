@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import { fetchYaar } from '../api/network';
 
 export type YaarRole = 'buyer' | 'supplier';
 
@@ -78,7 +79,7 @@ async function performRefresh(): Promise<YaarSession | null> {
         await clearSession();
         return null;
     }
-    const response = await fetch(
+    const response = await fetchYaar(
         `${API_URL.replace(/\/$/, '')}/api/v1/mobile/auth/refresh`,
         {
             method: 'POST',
@@ -87,8 +88,11 @@ async function performRefresh(): Promise<YaarSession | null> {
         },
     );
     if (!response.ok) {
-        await clearSession();
-        return null;
+        if ([400, 401, 403].includes(response.status)) {
+            await clearSession();
+            return null;
+        }
+        throw new Error('Yaar is temporarily unavailable. Try again shortly.');
     }
     const data = await response.json();
     const session = data.session as YaarSession;
@@ -109,5 +113,10 @@ export async function getValidSession(): Promise<YaarSession | null> {
     const session = await getStoredSession();
     if (!session) return null;
     if (session.expires_at > Math.floor(Date.now() / 1000) + 30) return session;
-    return refreshSession();
+    try {
+        return await refreshSession();
+    } catch {
+        // Keep identity available so screens can show a retry state during temporary outages.
+        return session;
+    }
 }

@@ -8,7 +8,14 @@ import { ToastProvider } from '@/components/providers/ToastProvider';
 import { usePushNotifications } from '@/hooks/use-push-notifications';
 import Theme from '@/constants/Theme';
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 2, staleTime: 60_000 } } });
+const queryClient = new QueryClient({
+    defaultOptions: {
+        queries: {
+            retry: false,
+            staleTime: 60_000,
+        },
+    },
+});
 
 function AppNavigator() {
     usePushNotifications();

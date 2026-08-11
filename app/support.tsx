@@ -1,47 +1,51 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, ExternalLink, Mail, MessageCircle } from 'lucide-react-native';
-import React, { useState } from 'react';
-import { Alert, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ArrowLeft, CheckCircle2, Clock3, Send } from 'lucide-react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth } from '../components/providers/AuthProvider';
 import { useToast } from '../components/providers/ToastProvider';
 import { Screen } from '../components/work/DesignSystem';
 import theme from '../constants/Theme';
-import { createSupportRequest, SupportChannel } from '../lib/api/support';
-
-function ContactRow({ icon: Icon, title, detail, onPress }: { icon: any; title: string; detail: string; onPress: () => void }) {
-    return <TouchableOpacity onPress={onPress} style={{ minHeight: 70, borderBottomWidth: 1, borderBottomColor: theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 13 }}><Icon size={20} color={theme.colors.primary} /><View style={{ flex: 1 }}><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 14 }}>{title}</Text><Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.muted, fontSize: 11, marginTop: 3 }}>{detail}</Text></View><ExternalLink size={16} color={theme.colors.text.dim} /></TouchableOpacity>;
-}
+import { createSupportRequest, fetchSupportRequests, SupportRequest } from '../lib/api/support';
 
 export default function SupportScreen() {
     const router = useRouter();
-    const { user } = useAuth();
     const { showToast } = useToast();
-    const [pending, setPending] = useState<SupportChannel | null>(null);
+    const [pending, setPending] = useState(false);
     const [question, setQuestion] = useState('');
+    const [tickets, setTickets] = useState<SupportRequest[]>([]);
+    const [loadingTickets, setLoadingTickets] = useState(true);
 
-    const requestSupport = async (channel: SupportChannel) => {
+    const loadTickets = useCallback(async () => {
+        try {
+            setTickets(await fetchSupportRequests());
+        } catch {
+            // The request form remains usable if history cannot be refreshed.
+        } finally {
+            setLoadingTickets(false);
+        }
+    }, []);
+
+    useEffect(() => { void loadTickets(); }, [loadTickets]);
+
+    const requestSupport = async () => {
         const message = question.trim();
         if (pending) return;
         if (message.length < 10) {
             showToast({ message: 'Tell us what you need help with.', type: 'error' });
             return;
         }
-        setPending(channel);
+        setPending(true);
         try {
-            const request = await createSupportRequest(channel, message);
-            const destination = channel === 'whatsapp'
-                ? `https://wa.me/919213505906?text=${encodeURIComponent(`Hi Yaar team, I need help with: ${message}\nRegistered number: ${user?.phone || 'not available'}`)}`
-                : `mailto:${request.contact_email}?subject=${encodeURIComponent('Yaar support request')}&body=${encodeURIComponent(`${message}\n\nRegistered number: ${user?.phone || 'not available'}`)}`;
+            const request = await createSupportRequest(message);
             setQuestion('');
-            Alert.alert('Request received', request.message, [
-                { text: channel === 'whatsapp' ? 'Open WhatsApp' : 'Open email', onPress: () => Linking.openURL(destination) },
-            ]);
+            await loadTickets();
+            Alert.alert('Request received', request.message);
         } catch (error: any) {
             showToast({ message: error?.message || 'Could not send your support request', type: 'error' });
         } finally {
-            setPending(null);
+            setPending(false);
         }
     };
     return (
@@ -49,24 +53,42 @@ export default function SupportScreen() {
             <StatusBar style="dark" />
             <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
                 <View style={{ minHeight: 70, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}><TouchableOpacity accessibilityLabel="Go back" onPress={() => router.back()} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><ArrowLeft size={21} color={theme.colors.text.primary} /></TouchableOpacity><View><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.primary, fontSize: 10, textTransform: 'uppercase' }}>Help</Text><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 20 }}>Contact Yaar</Text></View></View>
-                <View style={{ padding: 20 }}>
-                    <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 16 }}>How can we help?</Text>
-                    <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.secondary, fontSize: 12, lineHeight: 18, marginTop: 5 }}>Describe your question or issue. The Yaar team will review it and contact you.</Text>
-                    <TextInput
-                        value={question}
-                        onChangeText={setQuestion}
-                        placeholder="Type your question here"
-                        placeholderTextColor={theme.colors.text.dim}
-                        multiline
-                        maxLength={1000}
-                        textAlignVertical="top"
-                        style={{ minHeight: 120, marginTop: 16, padding: 14, borderWidth: 1, borderColor: theme.colors.border.default, borderRadius: 8, backgroundColor: theme.colors.card, color: theme.colors.text.primary, fontFamily: 'System', fontSize: 14, lineHeight: 20 }}
-                    />
-                    <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default }}>
-                        <ContactRow icon={MessageCircle} title="Send and open WhatsApp" detail={pending === 'whatsapp' ? 'Sending request...' : 'Creates a ticket for the Yaar team'} onPress={() => requestSupport('whatsapp')} />
-                        <ContactRow icon={Mail} title="Send and open email" detail={pending === 'email' ? 'Sending request...' : 'krishn@yaar.buzz'} onPress={() => requestSupport('email')} />
-                    </View>
-                </View>
+                <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+                    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+                        <View style={{ borderWidth: 1, borderColor: theme.colors.border.default, borderRadius: 8, backgroundColor: theme.colors.card, padding: 16 }}>
+                            <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 17 }}>How can we help?</Text>
+                            <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.secondary, fontSize: 12, lineHeight: 18, marginTop: 5 }}>Describe the issue in your own words. This creates an in-app ticket for the Yaar team.</Text>
+                            <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.secondary, fontSize: 11, marginTop: 18, marginBottom: 8 }}>Your question</Text>
+                            <TextInput
+                                value={question}
+                                onChangeText={setQuestion}
+                                placeholder="What do you need help with?"
+                                placeholderTextColor={theme.colors.text.dim}
+                                multiline
+                                maxLength={1000}
+                                textAlignVertical="top"
+                                style={{ minHeight: 128, padding: 14, borderWidth: 1, borderColor: theme.colors.border.medium, borderRadius: 8, backgroundColor: '#FFFFFF', color: theme.colors.text.primary, fontFamily: 'System', fontSize: 14, lineHeight: 20 }}
+                            />
+                            <Text style={{ color: question.trim().length >= 10 ? theme.colors.success : theme.colors.text.muted, fontFamily: 'System', fontWeight: '500', fontSize: 11, marginTop: 8 }}>{question.trim().length >= 10 ? 'Ready to send' : 'Add at least 10 characters'}</Text>
+                        </View>
+                        <TouchableOpacity disabled={pending || question.trim().length < 10} activeOpacity={0.86} onPress={requestSupport} style={{ marginTop: 18, minHeight: 52, borderRadius: 8, backgroundColor: pending || question.trim().length < 10 ? theme.colors.border.medium : theme.colors.primary, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9 }}>
+                            {pending ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Send size={18} color="#FFFFFF" />}
+                            <Text style={{ fontFamily: 'System', fontWeight: '800', color: '#FFFFFF', fontSize: 14 }}>{pending ? 'Sending request...' : 'Send support request'}</Text>
+                        </TouchableOpacity>
+                        <Text style={{ color: theme.colors.text.secondary, fontFamily: 'System', fontWeight: '500', fontSize: 12, lineHeight: 18, marginTop: 14 }}>Yaar team will contact you from the admin support queue. For email follow-up, use krishn@yaar.buzz.</Text>
+                        <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 17, marginTop: 30, marginBottom: 8 }}>Your requests</Text>
+                        {loadingTickets ? <ActivityIndicator color={theme.colors.primary} style={{ marginTop: 20 }} /> : tickets.length ? tickets.map(ticket => (
+                            <View key={ticket.id} style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default, paddingVertical: 15 }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                    {ticket.status === 'resolved' ? <CheckCircle2 size={16} color={theme.colors.success} /> : <Clock3 size={16} color={theme.colors.primary} />}
+                                    <Text style={{ color: theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{ticket.status === 'in_progress' ? 'Yaar is reviewing' : ticket.status === 'resolved' ? 'Resolved' : 'Received'}</Text>
+                                </View>
+                                <Text style={{ color: theme.colors.text.secondary, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18, marginTop: 8 }}>{ticket.message}</Text>
+                                {ticket.admin_response ? <View style={{ borderLeftWidth: 2, borderLeftColor: theme.colors.primary, paddingLeft: 12, marginTop: 12 }}><Text style={{ color: theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 11 }}>Yaar team</Text><Text style={{ color: theme.colors.text.secondary, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18, marginTop: 3 }}>{ticket.admin_response}</Text></View> : null}
+                            </View>
+                        )) : <Text style={{ color: theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 12, marginTop: 8 }}>No support requests yet.</Text>}
+                    </ScrollView>
+                </KeyboardAvoidingView>
             </SafeAreaView>
         </Screen>
     );

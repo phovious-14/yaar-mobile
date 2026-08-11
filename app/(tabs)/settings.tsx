@@ -1,14 +1,15 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Bell, Building2, ChevronRight, CircleHelp, ExternalLink, LockKeyhole, LogOut, MessageCircle, ShieldCheck, UserRound } from 'lucide-react-native';
+import { Bell, Building2, ChevronRight, CircleHelp, ExternalLink, LockKeyhole, LogOut, MessageCircle, ShieldCheck, Trash2, UserRound } from 'lucide-react-native';
 import React from 'react';
-import { Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useToast } from '../../components/providers/ToastProvider';
 import { AppHeader, Screen, SectionTitle, StatusBadge } from '../../components/work/DesignSystem';
 import theme from '../../constants/Theme';
+import { requestAccountDeletion } from '../../lib/api/support';
 
 function AccountRow({ icon: Icon, label, detail, onPress, external, danger, locked }: { icon: any; label: string; detail?: string; onPress?: () => void; external?: boolean; danger?: boolean; locked?: boolean }) {
     return (
@@ -30,6 +31,29 @@ export default function AccountScreen() {
     const handleSignOut = async () => {
         await signOut();
         router.replace('/' as any);
+    };
+
+    const handleDeleteAccount = () => {
+        Alert.alert(
+            'Delete Yaar account?',
+            'Yaar will verify and process deletion of your account and associated personal data. This cannot be undone after completion.',
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Request deletion',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await requestAccountDeletion('Requested from account settings');
+                            showToast({ message: 'Account deletion request submitted.', type: 'success' });
+                            await handleSignOut();
+                        } catch (error: unknown) {
+                            showToast({ message: error instanceof Error ? error.message : 'Could not submit deletion request', type: 'error' });
+                        }
+                    },
+                },
+            ],
+        );
     };
 
     return (
@@ -58,6 +82,7 @@ export default function AccountScreen() {
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default, marginBottom: 26 }}>
                         <AccountRow icon={CircleHelp} label="Support" detail="Contact the Yaar team" onPress={() => router.push('/support' as any)} />
                         <AccountRow icon={ShieldCheck} label="Privacy policy" detail="How Yaar handles your data" external onPress={() => Linking.openURL('https://www.yaar.buzz/privacy-policy')} />
+                        <AccountRow icon={Trash2} label="Delete account" detail="Request deletion of your Yaar data" danger onPress={handleDeleteAccount} />
                     </View>
 
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default }}><AccountRow icon={LogOut} label="Sign out" danger onPress={handleSignOut} /></View>

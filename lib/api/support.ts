@@ -1,10 +1,31 @@
 import { mobileApi } from './mobile-client';
 
-export type SupportChannel = 'whatsapp' | 'email';
-
-export async function createSupportRequest(channel: SupportChannel, message: string) {
+export async function createSupportRequest(message: string) {
     return mobileApi<{ request_id: string; message: string; contact_email: string }>('/support-requests', {
         method: 'POST',
-        body: JSON.stringify({ channel, message }),
+        body: JSON.stringify({ message }),
+    });
+}
+
+export type SupportRequest = {
+    id: string;
+    category: string;
+    channel: 'app';
+    message: string;
+    status: 'open' | 'in_progress' | 'resolved';
+    admin_response?: string | null;
+    responded_at?: string | null;
+    created_at: string;
+};
+
+export async function fetchSupportRequests() {
+    const result = await mobileApi<{ requests: SupportRequest[] }>('/support-requests');
+    return result.requests;
+}
+
+export async function requestAccountDeletion(reason: string) {
+    return mobileApi<{ request_id: string; message: string }>('/account/deletion-request', {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
     });
 }

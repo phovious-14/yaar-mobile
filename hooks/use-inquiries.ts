@@ -4,7 +4,7 @@ import { answerInquirySpec, approveInquiry, createInquiry, fetchBuyerRequest, fe
 export function useCreateInquiry() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: ({ message, location, urgency }: { message: string; location?: string; urgency?: string }) => createInquiry(message, location, urgency),
+        mutationFn: ({ message, location, urgency, idempotencyKey }: { message: string; location?: string; urgency?: string; idempotencyKey?: string }) => createInquiry(message, location, urgency, idempotencyKey),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['my-inquiries'] });
             queryClient.invalidateQueries({ queryKey: ['buyer-requests'] });

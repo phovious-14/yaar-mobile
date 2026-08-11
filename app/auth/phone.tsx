@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, MessageCircle, ShieldCheck } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { ArrowLeft, CheckSquare2, MessageCircle, ShieldCheck, Square } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
 import {
     ActivityIndicator,
     KeyboardAvoidingView,
+    Linking,
     Platform,
     Pressable,
     StyleSheet,
@@ -28,9 +29,21 @@ export default function PhoneAuthScreen() {
     const [otp, setOtp] = useState('');
     const [accountRole, setAccountRole] = useState<YaarRole>('buyer');
     const [submitting, setSubmitting] = useState(false);
+    const [privacyConsentAccepted, setPrivacyConsentAccepted] = useState(false);
+    const [resendSeconds, setResendSeconds] = useState(0);
     const phoneE164Ref = useRef<string | null>(null);
 
+    useEffect(() => {
+        if (resendSeconds <= 0) return;
+        const timer = setInterval(() => setResendSeconds(value => Math.max(value - 1, 0)), 1000);
+        return () => clearInterval(timer);
+    }, [resendSeconds]);
+
     const handleSendOtp = async () => {
+        if (!privacyConsentAccepted) {
+            toast.error('Accept the Privacy Policy and Terms to continue');
+            return;
+        }
         const normalized = normalizePhone(rawPhone);
         if (!isValidIndianMobile(normalized)) {
             toast.error('Enter a valid 10-digit Indian mobile number');
@@ -46,13 +59,14 @@ export default function PhoneAuthScreen() {
         phoneE164Ref.current = normalized;
         if (accountRole) setAccountRole(accountRole);
         setStage('otp');
+        setResendSeconds(60);
         if (debugOtp) setOtp(debugOtp);
         toast.info(`Code sent on WhatsApp to ${normalized}`);
     };
 
     const handleVerify = async () => {
-        if (otp.trim().length < 4) {
-            toast.error('Enter the OTP you received');
+        if (!/^\d{6}$/.test(otp.trim())) {
+            toast.error('Enter the 6-digit code you received');
             return;
         }
         const phoneE164 = phoneE164Ref.current;
@@ -61,7 +75,7 @@ export default function PhoneAuthScreen() {
             return;
         }
         setSubmitting(true);
-        const { error, role: verifiedRole } = await verifyWhatsAppOtp(phoneE164, otp.trim(), accountRole);
+        const { error, role: verifiedRole } = await verifyWhatsAppOtp(phoneE164, otp.trim(), accountRole, privacyConsentAccepted);
         setSubmitting(false);
         if (error) {
             toast.error(error);
@@ -123,6 +137,17 @@ export default function PhoneAuthScreen() {
                                     autoFocus
                                 />
                             </View>
+                            <Pressable
+                                accessibilityRole="checkbox"
+                                accessibilityState={{ checked: privacyConsentAccepted }}
+                                onPress={() => setPrivacyConsentAccepted(value => !value)}
+                                style={styles.consentRow}
+                            >
+                                {privacyConsentAccepted ? <CheckSquare2 size={21} color="#F4511E" /> : <Square size={21} color="#68717D" />}
+                                <Text style={styles.consentText}>
+                                    I agree to Yaar&apos;s <Text style={styles.link} onPress={() => Linking.openURL('https://www.yaar.buzz/privacy-policy')}>Privacy Policy</Text> and <Text style={styles.link} onPress={() => Linking.openURL('https://www.yaar.buzz/terms')}>Terms</Text>.
+                                </Text>
+                            </Pressable>
                         </>
                     ) : (
                         <View style={styles.inputWrap}>
@@ -143,8 +168,8 @@ export default function PhoneAuthScreen() {
                     )}
 
                     <Pressable
-                        style={[styles.btn, submitting && styles.btnDisabled]}
-                        disabled={submitting}
+                        style={[styles.btn, (submitting || (stage === 'phone' && !privacyConsentAccepted)) && styles.btnDisabled]}
+                        disabled={submitting || (stage === 'phone' && !privacyConsentAccepted)}
                         onPress={stage === 'phone' ? handleSendOtp : handleVerify}
                     >
                         {submitting ? (
@@ -157,8 +182,8 @@ export default function PhoneAuthScreen() {
                     </Pressable>
 
                     {stage === 'otp' && (
-                        <Pressable onPress={handleSendOtp} disabled={submitting} style={styles.resend}>
-                            <Text style={styles.resendText}>Send a new WhatsApp code</Text>
+                        <Pressable onPress={handleSendOtp} disabled={submitting || resendSeconds > 0} style={styles.resend}>
+                            <Text style={styles.resendText}>{resendSeconds > 0 ? `Send again in ${resendSeconds}s` : 'Send a new WhatsApp code'}</Text>
                         </Pressable>
                     )}
                 </View>
@@ -262,4 +287,19 @@ const styles = StyleSheet.create({
         fontSize: 12,
         lineHeight: 18,
     },
+    consentRow: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 10,
+        marginBottom: 20,
+    },
+    consentText: {
+        flex: 1,
+        color: '#68717D',
+        fontFamily: 'System',
+        fontWeight: '400',
+        fontSize: 12,
+        lineHeight: 18,
+    },
+    link: { color: '#F4511E', fontWeight: '700' },
 });

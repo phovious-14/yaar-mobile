@@ -21,6 +21,7 @@ type AuthContextType = {
         phoneE164: string,
         token: string,
         role: YaarRole,
+        privacyConsentAccepted: boolean,
     ) => Promise<{ error?: string; role?: YaarRole }>;
     signOut: () => Promise<void>;
 };
@@ -43,6 +44,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         getValidSession()
             .then((restored) => {
                 if (mounted) setSession(restored);
+            })
+            .catch(() => {
+                if (mounted) setSession(null);
             })
             .finally(() => {
                 if (mounted) setIsLoading(false);
@@ -67,12 +71,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         phoneE164: string,
         token: string,
         role: YaarRole,
+        privacyConsentAccepted: boolean,
     ): Promise<{ error?: string; role?: YaarRole }> => {
         try {
             const verified = await verifyWhatsAppOtp({
                 phone: phoneE164,
                 code: token,
                 role,
+                privacyConsentAccepted,
             });
             setSession(verified);
             return { role: verified.user.role };

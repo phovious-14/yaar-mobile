@@ -58,7 +58,7 @@ export interface SpecQuestion {
 export interface Inquiry {
     id: string;
     code?: string;
-    buyer_id: string;
+    buyer_id?: string;
     raw_message: string;
     structured_json: {
         category?: string;
@@ -74,7 +74,14 @@ export interface Inquiry {
     location?: string;
     urgency?: string;
     expires_at?: string;
-    metadata_json?: Record<string, any>;
+    metadata_json?: {
+        product_name?: string;
+        confirmed_quote_id?: string;
+        confirmed_supplier_id?: string;
+        confirmed_supplier_phone?: string;
+        prefilled_review?: boolean;
+        [key: string]: unknown;
+    };
     quote_count?: number;
     route_id?: string;
     route_status?: string;
@@ -108,7 +115,7 @@ export interface InquirySupplierRoute {
     id: string;
     inquiry_id: string;
     supplier_id: string;
-    status: 'sent' | 'replied' | 'declined' | 'no_response' | 'failed';
+    status: 'sent' | 'replied' | 'declined' | 'no_response' | 'failed' | 'expired';
     sent_at?: string;
     replied_at?: string;
     retry_count: number;

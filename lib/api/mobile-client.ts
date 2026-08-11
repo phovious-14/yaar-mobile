@@ -1,4 +1,5 @@
 import { clearSession, getValidSession, refreshSession } from '../auth/session';
+import { fetchYaar } from './network';
 
 const API_URL = process.env.EXPO_PUBLIC_YAAR_API_URL || '';
 
@@ -20,10 +21,12 @@ export async function mobileApi<T>(path: string, init: RequestInit = {}): Promis
         throw new Error('EXPO_PUBLIC_YAAR_API_URL is not configured');
     }
     let headers = await mobileHeaders();
-    let response = await fetch(`${API_URL.replace(/\/$/, '')}/api/v1/mobile${path}`, {
+    const url = `${API_URL.replace(/\/$/, '')}/api/v1/mobile${path}`;
+    const request = (requestHeaders: Record<string, string>) => fetchYaar(url, {
         ...init,
-        headers: { ...headers, ...(init.headers || {}) },
-    });
+        headers: { ...requestHeaders, ...(init.headers || {}) },
+    }, { retries: (init.method || 'GET').toUpperCase() === 'GET' ? 1 : 0 });
+    let response = await request(headers);
     if (response.status === 401) {
         const refreshed = await refreshSession();
         if (!refreshed) {
@@ -31,10 +34,7 @@ export async function mobileApi<T>(path: string, init: RequestInit = {}): Promis
             throw new Error('Your session expired. Sign in again.');
         }
         headers = await mobileHeaders();
-        response = await fetch(`${API_URL.replace(/\/$/, '')}/api/v1/mobile${path}`, {
-            ...init,
-            headers: { ...headers, ...(init.headers || {}) },
-        });
+        response = await request(headers);
     }
     const text = await response.text();
     const data = text ? JSON.parse(text) : null;

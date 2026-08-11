@@ -3,13 +3,13 @@ import { getValidSession } from '../auth/session';
 import { checkRateLimit } from '../utils/rate-limiter';
 import { mobileApi } from './mobile-client';
 
-export async function createInquiry(rawMessage: string, locationName?: string, urgency?: string) {
+export async function createInquiry(rawMessage: string, locationName?: string, urgency?: string, idempotencyKey?: string) {
     const session = await getValidSession();
     if (!session?.user) throw new Error('Sign in before creating a request');
     if (!checkRateLimit(`create-inquiry-${session.user.id}`, 10000)) throw new Error('RATE_LIMIT_SILENT');
     const data = await mobileApi<{ inquiry: Inquiry }>('/inquiries', {
         method: 'POST',
-        body: JSON.stringify({ message: rawMessage, location: locationName || null, urgency: urgency || 'normal', auto_route: false }),
+        body: JSON.stringify({ message: rawMessage, location: locationName || null, urgency: urgency || 'normal', auto_route: false, idempotency_key: idempotencyKey }),
     });
     return data.inquiry;
 }
