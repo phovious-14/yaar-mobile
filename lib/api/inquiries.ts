@@ -1,7 +1,8 @@
-import { BuyerRequestDetail, Inquiry, SupplierLeadDetail, WeeklySourcingDigest } from '../../types';
+import { BuyerRequestDetail, Inquiry, InquiryAttachment, SupplierLeadDetail, WeeklySourcingDigest } from '../../types';
 import { getValidSession } from '../auth/session';
 import { checkRateLimit } from '../utils/rate-limiter';
-import { mobileApi } from './mobile-client';
+import { mobileApi, mobileUpload } from './mobile-client';
+import { logYaarEvent } from '../observability';
 
 export async function createInquiry(rawMessage: string, locationName?: string, urgency?: string, idempotencyKey?: string) {
     const session = await getValidSession();
@@ -11,11 +12,24 @@ export async function createInquiry(rawMessage: string, locationName?: string, u
         method: 'POST',
         body: JSON.stringify({ message: rawMessage, location: locationName || null, urgency: urgency || 'normal', auto_route: false, idempotency_key: idempotencyKey }),
     });
+    logYaarEvent('inquiry_created_api', { urgency: urgency || 'normal' });
     return data.inquiry;
+}
+
+export async function uploadInquiryAttachment(inquiryId: string, asset: { uri: string; fileName?: string | null; mimeType?: string | null }) {
+    const body = new FormData();
+    body.append('file', {
+        uri: asset.uri,
+        name: asset.fileName || `product-photo-${Date.now()}.jpg`,
+        type: asset.mimeType || 'image/jpeg',
+    } as any);
+    const result = await mobileUpload<{ attachment: InquiryAttachment }>(`/inquiries/${inquiryId}/attachments`, body);
+    return result.attachment;
 }
 
 export async function answerInquirySpec(id: string, field: string, value: string) {
     const data = await mobileApi<{ inquiry: Inquiry }>(`/inquiries/${id}/specs/answer`, { method: 'POST', body: JSON.stringify({ field, value }) });
+    logYaarEvent('spec_answered', { field });
     return data.inquiry;
 }
 
@@ -26,6 +40,7 @@ export async function updateInquirySpecs(id: string, specs: Record<string, strin
 
 export async function approveInquiry(id: string) {
     const data = await mobileApi<{ inquiry: Inquiry }>(`/inquiries/${id}/approve`, { method: 'POST' });
+    logYaarEvent('inquiry_approved');
     return data.inquiry;
 }
 
@@ -72,6 +87,7 @@ export async function reorderInquiry(id: string) {
         method: 'POST',
         body: JSON.stringify({ idempotency_key: idempotencyKey }),
     });
+    logYaarEvent('reorder_created');
     return data.inquiry;
 }
 

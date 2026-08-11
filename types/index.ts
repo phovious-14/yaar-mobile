@@ -41,6 +41,16 @@ export interface WeeklySourcingDigest {
 
 export type InquiryStatus = 'draft_inquiry' | 'missing_specs' | 'ready_to_route' | 'routed_to_suppliers' | 'waiting_for_quotes' | 'quote_incomplete' | 'quotes_ready' | 'buyer_reviewing' | 'supplier_selected' | 'closed' | 'cancelled' | 'expired' | 'human_review';
 
+export interface InquiryAttachment {
+    id: string;
+    inquiry_id: string;
+    filename: string;
+    content_type: string;
+    size_bytes: number;
+    content_path: string;
+    created_at?: string | null;
+}
+
 export interface SpecQuestion {
     field: string;
     label: string;
@@ -72,6 +82,7 @@ export interface Inquiry {
     missing_fields: string[];
     next_question?: SpecQuestion | null;
     location?: string;
+    delivery_area?: string;
     urgency?: string;
     expires_at?: string;
     metadata_json?: {
@@ -86,6 +97,9 @@ export interface Inquiry {
     route_id?: string;
     route_status?: string;
     source_channel?: 'app' | 'whatsapp' | 'webform' | string;
+    supplier_outcome?: 'pending' | 'won' | 'lost' | null;
+    can_quote?: boolean | null;
+    attachments?: InquiryAttachment[];
     created_at: string;
     updated_at: string;
     buyer?: Profile;

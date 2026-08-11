@@ -1,24 +1,33 @@
+import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, Check, ChevronRight, Clock3, MapPin, RotateCcw, Send, Sparkles, X } from 'lucide-react-native';
+import { ArrowLeft, Check, ChevronRight, Clock3, MapPin, RotateCcw, Send, Share2, Sparkles, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useToast } from '../../../components/providers/ToastProvider';
+import { AttachmentGrid } from '../../../components/work/AttachmentGrid';
 import { ActionButton, ChannelBadge, ErrorState, FormField, Screen, SectionTitle, SpecReviewCard, StatusBadge, TimelineStep, statusLabel, statusTone } from '../../../components/work/DesignSystem';
 import Theme from '../../../constants/Theme';
 import { useAnswerInquirySpec, useApproveInquiry, useBuyerRequest, useReorderInquiry, useUpdateInquirySpecs } from '../../../hooks/use-inquiries';
 import { useConfirmQuote } from '../../../hooks/use-quotes';
 import { ResolvedLocationText } from '../../../hooks/use-resolved-address';
+import { logYaarEvent } from '../../../lib/observability';
+import { shareTextSummary } from '../../../lib/share';
 import { Quote } from '../../../types';
 
 const EMPTY_QUOTES: Quote[] = [];
 
-function deliveryDays(value?: string) {
+function deliveryMinutes(value?: string) {
     if (!value) return Number.MAX_SAFE_INTEGER;
     if (value.toLowerCase().includes('same')) return 0;
     const match = value.match(/\d+/);
-    return match ? Number(match[0]) : Number.MAX_SAFE_INTEGER;
+    if (!match) return Number.MAX_SAFE_INTEGER;
+    const amount = Number(match[0]);
+    const normalized = value.toLowerCase();
+    if (normalized.includes('hour')) return amount * 60;
+    if (normalized.includes('week')) return amount * 7 * 24 * 60;
+    return amount * 24 * 60;
 }
 
 function QuoteCard({ quote, cheapest, fastest, selected, locked, onSelect }: { quote: Quote; cheapest: boolean; fastest: boolean; selected: boolean; locked: boolean; onSelect: () => void }) {
@@ -44,15 +53,15 @@ export default function BuyerRequestDetail() {
     const [answer, setAnswer] = useState('');
     const [customOpen, setCustomOpen] = useState(false);
     const [editing, setEditing] = useState<{ key: string; value: string } | null>(null);
-    const cheapestId = useMemo(() => quotes.reduce<Quote | null>((best, quote) => !best || Number(quote.price) < Number(best.price) ? quote : best, null)?.id, [quotes]);
-    const fastestId = useMemo(() => quotes.reduce<Quote | null>((best, quote) => !best || deliveryDays(quote.delivery_time) < deliveryDays(best.delivery_time) ? quote : best, null)?.id, [quotes]);
+    const cheapestId = useMemo(() => quotes.filter(quote => typeof quote.price === 'number').reduce<Quote | null>((best, quote) => !best || Number(quote.price) < Number(best.price) ? quote : best, null)?.id, [quotes]);
+    const fastestId = useMemo(() => quotes.reduce<Quote | null>((best, quote) => !best || deliveryMinutes(quote.delivery_time) < deliveryMinutes(best.delivery_time) ? quote : best, null)?.id, [quotes]);
     const selectedId = request?.metadata_json?.confirmed_quote_id;
 
     const submitAnswer = async (value?: string) => {
         const finalValue = (value || answer).trim();
         if (!request?.next_question || !finalValue) return;
-        try { await answerSpec.mutateAsync({ field: request.next_question.field, value: finalValue }); setAnswer(''); setCustomOpen(false); await query.refetch(); showToast({ message: 'Specification saved.', type: 'success' }); }
-        catch (error: any) { showToast({ message: error?.message || 'Could not save specification', type: 'error' }); }
+        try { await answerSpec.mutateAsync({ field: request.next_question.field, value: finalValue }); setAnswer(''); setCustomOpen(false); await query.refetch(); await Haptics.selectionAsync(); showToast({ message: 'Specification saved.', type: 'success' }); }
+        catch (error: any) { await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error); showToast({ message: error?.message || 'Could not save specification', type: 'error' }); }
     };
     const saveEdit = async () => {
         if (!editing?.value.trim()) return;
@@ -60,10 +69,32 @@ export default function BuyerRequestDetail() {
         catch (error: any) { showToast({ message: error?.message || 'Could not update specification', type: 'error' }); }
     };
     const routeRequest = async () => {
-        try { await approve.mutateAsync(); await query.refetch(); showToast({ message: 'Request sent to matched suppliers.', type: 'success' }); }
-        catch (error: any) { showToast({ message: error?.message || 'Could not route request', type: 'error' }); }
+        try { await approve.mutateAsync(); await query.refetch(); await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); showToast({ message: 'Request sent to matched suppliers.', type: 'success' }); }
+        catch (error: any) { await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error); showToast({ message: error?.message || 'Could not route request', type: 'error' }); }
     };
-    const selectQuote = (quote: Quote) => Alert.alert('Select this supplier?', `Confirm ${quote.supplier?.business_name || 'this supplier'} at Rs ${quote.price}/${quote.unit || 'unit'}?`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Confirm supplier', onPress: async () => { try { await confirmQuote.mutateAsync(quote.id); await query.refetch(); showToast({ message: 'Supplier confirmed.', type: 'success' }); } catch (error: any) { showToast({ message: error?.message || 'Could not confirm supplier', type: 'error' }); } } }]);
+    const selectQuote = (quote: Quote) => Alert.alert('Select this supplier?', `Confirm ${quote.supplier?.business_name || 'this supplier'} at Rs ${quote.price}/${quote.unit || 'unit'}?`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Confirm supplier', onPress: async () => { try { await confirmQuote.mutateAsync(quote.id); await query.refetch(); await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); showToast({ message: 'Supplier confirmed.', type: 'success' }); } catch (error: any) { await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error); showToast({ message: error?.message || 'Could not confirm supplier', type: 'error' }); } } }]);
+    const shareRequest = async () => {
+        if (!request) return;
+        const quoteLines = quotes.length
+            ? quotes.map(quote => `- ${quote.supplier?.business_name || 'Supplier'}: Rs ${quote.price ?? '-'} / ${quote.unit || 'unit'}, ${quote.delivery_time || 'delivery not stated'}`).join('\n')
+            : '- No supplier quotes yet';
+        const summary = [
+            `Yaar request ${request.code || request.id}`,
+            '',
+            request.raw_message,
+            request.location ? `Delivery: ${request.location}` : null,
+            `Status: ${statusLabel(request.status)}`,
+            '',
+            'Quotes:',
+            quoteLines,
+        ].filter(Boolean).join('\n');
+        try {
+            await shareTextSummary('Share Yaar request', summary, request.code || request.id);
+            logYaarEvent('request_summary_shared', { quotes: quotes.length });
+        } catch (error: any) {
+            showToast({ message: error?.message || 'Could not open the share sheet', type: 'error' });
+        }
+    };
     const orderAgain = async () => {
         try {
             const draft = await reorder.mutateAsync(id);
@@ -83,11 +114,13 @@ export default function BuyerRequestDetail() {
     const progress = request.next_question?.progress;
     const prefilledReview = request.metadata_json?.prefilled_review === true;
     return <Screen><StatusBar style="dark" /><SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
-        <View style={{ minHeight: 66, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 10 }}><TouchableOpacity onPress={() => router.back()} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><ArrowLeft size={21} color={Theme.colors.text.primary} /></TouchableOpacity><View style={{ flex: 1 }}><Text style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '700', fontSize: 10 }}>{request.code}</Text><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 18 }}>Buyer request</Text></View><StatusBadge label={statusLabel(request.status)} tone={statusTone(request.status)} /></View>
+        <View style={{ minHeight: 66, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 10 }}><TouchableOpacity accessibilityLabel="Go back" onPress={() => router.back()} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><ArrowLeft size={21} color={Theme.colors.text.primary} /></TouchableOpacity><View style={{ flex: 1 }}><Text style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '700', fontSize: 10 }}>{request.code}</Text><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 18 }}>Buyer request</Text></View><TouchableOpacity accessibilityLabel="Share request" onPress={shareRequest} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Share2 size={18} color={Theme.colors.text.primary} /></TouchableOpacity><StatusBadge label={statusLabel(request.status)} tone={statusTone(request.status)} /></View>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}><View style={{ marginBottom: 24 }}><View style={{ flexDirection: 'row', gap: 6, marginBottom: 10 }}><ChannelBadge channel={request.source_channel} />{request.urgency ? <StatusBadge label={request.urgency} tone="action" /> : null}</View><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 19, lineHeight: 25 }}>{request.raw_message}</Text>{request.location ? <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}><MapPin size={14} color={Theme.colors.primary} /><ResolvedLocationText value={request.location} style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '400', fontSize: 11, flex: 1 }} /></View> : null}</View>
-            <SectionTitle meta={prefilledReview ? 'Ready to review' : request.missing_fields.length ? `${request.missing_fields.length} remaining` : 'Complete'}>System details</SectionTitle>
+            <AttachmentGrid attachments={request.attachments} />
+            <SectionTitle meta={prefilledReview ? 'Ready to review' : request.missing_fields.length ? `${request.missing_fields.length} remaining` : 'Complete'}>{request.next_question && !prefilledReview ? 'Still needed' : 'What we understood'}</SectionTitle>
             {request.next_question && !prefilledReview ? <View style={{ borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,122,0,0.36)', backgroundColor: Theme.colors.card, overflow: 'hidden', marginBottom: 18 }}><View style={{ padding: 15, backgroundColor: 'rgba(255,122,0,0.06)', borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Sparkles size={15} color={Theme.colors.primary} /><Text style={{ color: Theme.colors.primary, fontFamily: 'System', fontWeight: '700', fontSize: 10, textTransform: 'uppercase' }}>AI specification check</Text></View>{progress ? <Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '700', fontSize: 10 }}>Step {progress.current} of {progress.total}</Text> : null}</View></View><View style={{ padding: 16 }}><Text style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '700', fontSize: 10, textTransform: 'uppercase', marginBottom: 6 }}>{request.next_question.label}</Text><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 18, lineHeight: 24, marginBottom: 14 }}>{request.next_question.question}</Text>{request.next_question.options.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{request.next_question.options.map(option => <TouchableOpacity key={option} disabled={answerSpec.isPending} onPress={() => submitAnswer(option)} style={{ minHeight: 44, minWidth: '47%', flexGrow: 1, flexBasis: '47%', borderRadius: 7, borderWidth: 1, borderColor: Theme.colors.border.default, backgroundColor: Theme.colors.elevated, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center' }}><Text style={{ flex: 1, color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{option}</Text><ChevronRight size={14} color={Theme.colors.text.dim} /></TouchableOpacity>)}</View> : null}{request.next_question.options.length && request.next_question.allow_custom !== false ? <TouchableOpacity onPress={() => setCustomOpen(value => !value)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{customOpen ? 'Hide custom answer' : 'Enter a different value'}</Text></TouchableOpacity> : null}{customOpen || !request.next_question.options.length ? <><FormField label={request.next_question.label} value={answer} onChangeText={setAnswer} /><ActionButton label="Save and continue" icon={Check} onPress={() => submitAnswer()} loading={answerSpec.isPending} disabled={!answer.trim()} /></> : null}</View></View> : null}
-            <View style={{ marginBottom: 24 }}><SpecReviewCard specs={request.structured_json || {}} onEdit={editable ? (key, value) => setEditing({ key, value: String(value) }) : undefined} />{request.status === 'ready_to_route' ? <View style={{ marginTop: 18 }}><ActionButton label="Approve and find suppliers" icon={Send} onPress={routeRequest} loading={approve.isPending} /></View> : null}</View>
+            {request.next_question && !prefilledReview ? <SectionTitle meta="Review and edit">What we understood</SectionTitle> : null}
+            <View style={{ marginBottom: 24 }}><SpecReviewCard specs={request.structured_json || {}} onEdit={editable ? (key, value) => setEditing({ key, value: String(value) }) : undefined} />{request.status === 'ready_to_route' ? <View style={{ marginTop: 18 }}><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 13, marginBottom: 5 }}>What happens next</Text><Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18, marginBottom: 12 }}>Yaar will send these details to verified suppliers matching the product and delivery area.</Text><ActionButton label="Approve and find suppliers" icon={Send} onPress={routeRequest} loading={approve.isPending} /></View> : null}</View>
             <SectionTitle>Progress</SectionTitle><View style={{ marginBottom: 26 }}><TimelineStep label="Request captured" done /><TimelineStep label="Specifications complete" done={!request.missing_fields.length} active={request.status === 'missing_specs'} /><TimelineStep label="Sent to matched suppliers" done={routed} active={request.status === 'ready_to_route'} /><TimelineStep label="Quotes received" done={quotes.length > 0} active={request.status === 'waiting_for_quotes'} /><TimelineStep label="Supplier confirmed" done={request.status === 'supplier_selected'} active={['quotes_ready', 'buyer_reviewing'].includes(request.status)} /></View>
             <SectionTitle meta={`${quotes.length} received`}>Supplier quotes</SectionTitle>{quotes.length ? quotes.map(quote => <QuoteCard key={quote.id} quote={quote} cheapest={quote.id === cheapestId} fastest={quote.id === fastestId} selected={quote.id === selectedId} locked={confirmed} onSelect={() => selectQuote(quote)} />) : <View style={{ paddingVertical: 24, flexDirection: 'row', gap: 12 }}><Clock3 size={20} color={Theme.colors.text.dim} /><Text style={{ flex: 1, color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18 }}>{routed ? 'Waiting for matched suppliers to respond.' : 'Complete and approve specifications to begin supplier routing.'}</Text></View>}
             {reorderable ? <View style={{ marginTop: 18, paddingTop: 18, borderTopWidth: 1, borderTopColor: Theme.colors.border.default }}><SectionTitle>Need this again?</SectionTitle><Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18, marginBottom: 14 }}>Yaar will copy the product details into a new draft. You can change quantity, location, or urgency before suppliers are contacted.</Text><ActionButton label="Order again" icon={RotateCcw} onPress={orderAgain} loading={reorder.isPending} /></View> : null}

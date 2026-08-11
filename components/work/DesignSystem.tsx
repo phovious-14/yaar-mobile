@@ -69,7 +69,7 @@ export function SegmentedControl<T extends string>({ value, options, onChange }:
             {options.map(option => {
                 const selected = value === option.value;
                 return (
-                    <Pressable key={option.value} onPress={() => onChange(option.value)} style={{ minHeight: 40, borderRadius: 6, borderWidth: 1, borderColor: selected ? Theme.colors.primary : Theme.colors.border.default, backgroundColor: selected ? 'rgba(244,81,30,0.08)' : Theme.colors.card, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+                    <Pressable key={option.value} onPress={() => onChange(option.value)} style={{ minHeight: 48, borderRadius: 6, borderWidth: 1, borderColor: selected ? Theme.colors.primary : Theme.colors.border.default, backgroundColor: selected ? 'rgba(244,81,30,0.08)' : Theme.colors.card, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
                         <Text style={{ fontFamily: 'System', fontWeight: '700', color: selected ? Theme.colors.primary : Theme.colors.text.secondary, fontSize: 12 }}>{option.label}</Text>
                         {option.count !== undefined ? <Text style={{ fontFamily: 'System', fontWeight: '700', color: selected ? Theme.colors.primary : Theme.colors.text.dim, fontSize: 10 }}>{option.count}</Text> : null}
                     </Pressable>
@@ -125,7 +125,7 @@ export function SpecReviewCard({ specs, onEdit }: { specs: Record<string, any>; 
     return (
         <View style={{ borderTopWidth: 1, borderTopColor: Theme.colors.border.default }}>
             {allEntries.map(([key, value]) => (
-                <TouchableOpacity key={key} disabled={!onEdit} onPress={() => onEdit?.(key, value)} style={{ minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle }}>
+                <TouchableOpacity key={key} disabled={!onEdit} onPress={() => onEdit?.(key, value)} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle }}>
                     <Text style={{ fontFamily: 'System', fontWeight: '500', color: Theme.colors.text.muted, fontSize: 12, flex: 1 }}>{key.replace(/_/g, ' ')}</Text>
                     {/(?:location|address|coordinates)/i.test(key) ? <ResolvedLocationText value={String(value)} numberOfLines={2} style={{ fontFamily: 'System', fontWeight: '700', color: onEdit ? Theme.colors.primary : Theme.colors.text.primary, fontSize: 12, textAlign: 'right', flex: 1.4 }} /> : <Text numberOfLines={2} style={{ fontFamily: 'System', fontWeight: '700', color: onEdit ? Theme.colors.primary : Theme.colors.text.primary, fontSize: 12, textAlign: 'right', flex: 1.4 }}>{String(value)}</Text>}
                 </TouchableOpacity>

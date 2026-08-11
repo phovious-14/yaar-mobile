@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useToast } from '../components/providers/ToastProvider';
 import { Screen } from '../components/work/DesignSystem';
 import theme from '../constants/Theme';
-import { createSupportRequest, fetchSupportRequests, SupportRequest } from '../lib/api/support';
+import { createSupportRequest, fetchSupportRequests, replyToSupportRequest, SupportRequest } from '../lib/api/support';
 
 export default function SupportScreen() {
     const router = useRouter();
@@ -16,6 +16,8 @@ export default function SupportScreen() {
     const [question, setQuestion] = useState('');
     const [tickets, setTickets] = useState<SupportRequest[]>([]);
     const [loadingTickets, setLoadingTickets] = useState(true);
+    const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+    const [replyingId, setReplyingId] = useState<string | null>(null);
 
     const loadTickets = useCallback(async () => {
         try {
@@ -46,6 +48,21 @@ export default function SupportScreen() {
             showToast({ message: error?.message || 'Could not send your support request', type: 'error' });
         } finally {
             setPending(false);
+        }
+    };
+    const reply = async (ticket: SupportRequest) => {
+        const message = (replyDrafts[ticket.id] || '').trim();
+        if (message.length < 2) return;
+        setReplyingId(ticket.id);
+        try {
+            await replyToSupportRequest(ticket.id, message);
+            setReplyDrafts(current => ({ ...current, [ticket.id]: '' }));
+            await loadTickets();
+            showToast({ message: 'Reply sent to the Yaar team.', type: 'success' });
+        } catch (error: any) {
+            showToast({ message: error?.message || 'Could not send your reply', type: 'error' });
+        } finally {
+            setReplyingId(null);
         }
     };
     return (
@@ -81,10 +98,10 @@ export default function SupportScreen() {
                             <View key={ticket.id} style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default, paddingVertical: 15 }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                                     {ticket.status === 'resolved' ? <CheckCircle2 size={16} color={theme.colors.success} /> : <Clock3 size={16} color={theme.colors.primary} />}
-                                    <Text style={{ color: theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{ticket.status === 'in_progress' ? 'Yaar is reviewing' : ticket.status === 'resolved' ? 'Resolved' : 'Received'}</Text>
+                                    <Text style={{ color: theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{ticket.status === 'waiting_for_user' ? 'Your reply needed' : ticket.status === 'in_progress' ? 'Yaar is reviewing' : ticket.status === 'resolved' ? 'Resolved' : 'Received'}</Text>
                                 </View>
-                                <Text style={{ color: theme.colors.text.secondary, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18, marginTop: 8 }}>{ticket.message}</Text>
-                                {ticket.admin_response ? <View style={{ borderLeftWidth: 2, borderLeftColor: theme.colors.primary, paddingLeft: 12, marginTop: 12 }}><Text style={{ color: theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 11 }}>Yaar team</Text><Text style={{ color: theme.colors.text.secondary, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18, marginTop: 3 }}>{ticket.admin_response}</Text></View> : null}
+                                {(ticket.messages?.length ? ticket.messages : [{ id: `${ticket.id}-initial`, sender: 'user' as const, message: ticket.message }]).map(message => <View key={message.id} style={{ borderLeftWidth: 2, borderLeftColor: message.sender === 'admin' ? theme.colors.primary : theme.colors.border.medium, paddingLeft: 12, marginTop: 12 }}><Text style={{ color: theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 11 }}>{message.sender === 'admin' ? 'Yaar team' : 'You'}</Text><Text style={{ color: theme.colors.text.secondary, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18, marginTop: 3 }}>{message.message}</Text></View>)}
+                                {ticket.status === 'waiting_for_user' ? <View style={{ marginTop: 14 }}><TextInput value={replyDrafts[ticket.id] || ''} onChangeText={value => setReplyDrafts(current => ({ ...current, [ticket.id]: value }))} placeholder="Reply to the Yaar team" placeholderTextColor={theme.colors.text.dim} multiline maxLength={4000} style={{ minHeight: 84, padding: 12, borderWidth: 1, borderColor: theme.colors.border.medium, borderRadius: 8, backgroundColor: '#FFFFFF', color: theme.colors.text.primary, fontFamily: 'System', fontSize: 13, textAlignVertical: 'top' }} /><TouchableOpacity disabled={replyingId === ticket.id || !(replyDrafts[ticket.id] || '').trim()} onPress={() => reply(ticket)} style={{ minHeight: 48, borderRadius: 8, backgroundColor: (replyDrafts[ticket.id] || '').trim() ? theme.colors.primary : theme.colors.border.medium, alignItems: 'center', justifyContent: 'center', marginTop: 8 }}><Text style={{ color: '#FFFFFF', fontFamily: 'System', fontWeight: '700', fontSize: 13 }}>{replyingId === ticket.id ? 'Sending...' : 'Send reply'}</Text></TouchableOpacity></View> : null}
                             </View>
                         )) : <Text style={{ color: theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 12, marginTop: 8 }}>No support requests yet.</Text>}
                     </ScrollView>

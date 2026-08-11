@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import * as Haptics from 'expo-haptics';
 import {
     logoutMobileSession,
     requestWhatsAppOtp,
@@ -11,6 +12,7 @@ import {
     clearSession,
     getValidSession,
 } from '../../lib/auth/session';
+import { logYaarEvent } from '../../lib/observability';
 
 type AuthContextType = {
     user: YaarUser | null;
@@ -61,8 +63,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     ): Promise<{ error?: string; debugOtp?: string; accountRole?: YaarRole }> => {
         try {
             const result = await requestWhatsAppOtp(phoneE164);
+            logYaarEvent('otp_requested', { accountRole: result.account_role || null });
             return { debugOtp: result.debug_otp, accountRole: result.account_role || undefined };
         } catch (error: any) {
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
             return { error: error?.message || 'Failed to send WhatsApp code' };
         }
     };
@@ -81,8 +85,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 privacyConsentAccepted,
             });
             setSession(verified);
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            logYaarEvent('otp_verified', { role: verified.user.role, privacyConsentAccepted });
             return { role: verified.user.role };
         } catch (error: any) {
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
             return { error: error?.message || 'Failed to verify WhatsApp code' };
         }
     };
@@ -91,6 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const refreshToken = session?.refresh_token;
         setSession(null);
         await clearSession();
+        logYaarEvent('signed_out');
         if (refreshToken) {
             try {
                 await logoutMobileSession(refreshToken);

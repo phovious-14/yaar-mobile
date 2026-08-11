@@ -2,7 +2,7 @@ export default {
     "expo": {
         "name": "Yaar",
         "slug": "mobile",
-        "version": "1.1.3",
+        "version": "1.2.0",
         "orientation": "portrait",
         "icon": "./assets/images/logo-icon.png",
         "scheme": "yaar",
@@ -17,12 +17,12 @@ export default {
         },
         "ios": {
             "supportsTablet": true,
-            "buildNumber": "18",
+            "buildNumber": "19",
             "bundleIdentifier": "com.yaar.mobile",
             "associatedDomains": []
         },
         "android": {
-            "versionCode": 19,
+            "versionCode": 20,
             "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
                 "backgroundColor": "#090B13",
@@ -54,6 +54,7 @@ export default {
                 }
             ],
             "expo-secure-store",
+            "expo-font",
             "expo-updates",
             [
                 "expo-notifications",
@@ -67,6 +68,14 @@ export default {
                 "expo-location",
                 {
                     "locationWhenInUsePermission": "Allow Yaar to use your location to set the delivery area for a sourcing request."
+                }
+            ],
+            [
+                "expo-image-picker",
+                {
+                    "photosPermission": "Allow Yaar to attach product photos to sourcing requests.",
+                    "cameraPermission": "Allow Yaar to take product photos for sourcing requests.",
+                    "microphonePermission": false
                 }
             ]
         ],

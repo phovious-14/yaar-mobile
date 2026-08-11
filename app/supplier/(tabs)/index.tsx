@@ -18,10 +18,9 @@ export default function SupplierHome() {
     const profileQuery = useProfile(user?.id);
     const updateProfile = useUpdateProfile();
     const leads = leadsQuery.data || [];
-    const supplierId = profileQuery.data?.supplier_id;
-    const newLeads = leads.filter(item => item.route_status === 'sent' && !['supplier_selected', 'closed', 'cancelled', 'expired'].includes(item.status));
+    const newLeads = leads.filter(item => item.route_status === 'sent' && item.can_quote !== false);
     const quoted = leads.filter(item => item.route_status === 'replied');
-    const won = leads.filter(item => item.status === 'supplier_selected' && item.metadata_json?.confirmed_supplier_id === supplierId);
+    const won = leads.filter(item => item.supplier_outcome === 'won');
     const priority = newLeads.slice(0, 4);
     const accepting = profileQuery.data?.accepting_leads !== false;
     const setAccepting = async (value: boolean) => {
@@ -30,7 +29,7 @@ export default function SupplierHome() {
         catch (error: any) { showToast({ message: error?.message || 'Could not update lead availability', type: 'error' }); }
     };
     const loading = leadsQuery.isLoading || profileQuery.isLoading;
-    return <Screen><StatusBar style="light" /><SafeAreaView style={{ flex: 1 }} edges={['top']}><AppHeader title="Home" eyebrow="Supplier operations" right={<StatusBadge label="Supplier" tone="routing" />} />
+    return <Screen><StatusBar style="dark" /><SafeAreaView style={{ flex: 1 }} edges={['top']}><AppHeader title="Home" eyebrow="Supplier operations" right={<StatusBadge label="Supplier" tone="routing" />} />
         {loading ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={Theme.colors.primary} /></View> : leadsQuery.isError ? <ErrorState message={leadsQuery.error?.message} onRetry={() => leadsQuery.refetch()} /> : <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 112 }}>
             <View style={{ minHeight: 64, borderTopWidth: 1, borderBottomWidth: 1, borderColor: Theme.colors.border.default, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 24 }}><View style={{ flex: 1 }}><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 13 }}>Receiving matched leads</Text><Text style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 11, marginTop: 3 }}>{accepting ? 'Your catalog is active for supplier routing' : 'Lead matching is currently paused'}</Text></View><Switch value={accepting} onValueChange={setAccepting} disabled={updateProfile.isPending} trackColor={{ false: Theme.colors.elevated, true: 'rgba(16,185,129,0.45)' }} thumbColor={accepting ? Theme.colors.success : Theme.colors.text.dim} /></View>
             <SectionTitle>Today</SectionTitle><View style={{ flexDirection: 'row', gap: 10, marginBottom: 24 }}><MetricTile label="New leads" value={newLeads.length} accent={Theme.colors.primary} /><MetricTile label="Quotes sent" value={quoted.length} accent={Theme.colors.info} /><MetricTile label="Won" value={won.length} accent={Theme.colors.success} /></View>
