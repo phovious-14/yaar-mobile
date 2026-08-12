@@ -26,7 +26,7 @@
         "production": {
             "channel": "production",
             "env": {
-                "EXPO_PUBLIC_YAAR_API_URL": "https://yaar-backend-1760994582.asia-south1.run.app"
+                "EXPO_PUBLIC_YAAR_API_URL": "https://yaar-backend-staging-1760994582.asia-south1.run.app"
             }
         }
     },

@@ -7,6 +7,7 @@ import {
     Linking,
     Platform,
     Pressable,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -32,7 +33,7 @@ export default function PhoneAuthScreen() {
     const [privacyConsentAccepted, setPrivacyConsentAccepted] = useState(false);
     const [resendSeconds, setResendSeconds] = useState(0);
     const phoneE164Ref = useRef<string | null>(null);
-    const consentAtOtpRequestRef = useRef(false);
+    const scrollRef = useRef<ScrollView>(null);
 
     useEffect(() => {
         if (resendSeconds <= 0) return;
@@ -40,11 +41,11 @@ export default function PhoneAuthScreen() {
         return () => clearInterval(timer);
     }, [resendSeconds]);
 
+    const revealInput = (y: number) => {
+        setTimeout(() => scrollRef.current?.scrollTo({ y, animated: true }), 120);
+    };
+
     const handleSendOtp = async () => {
-        if (!privacyConsentAccepted) {
-            toast.error('Accept the Privacy Policy and Terms to continue');
-            return;
-        }
         const normalized = normalizePhone(rawPhone);
         if (!isValidIndianMobile(normalized)) {
             toast.error('Enter a valid 10-digit Indian mobile number');
@@ -53,7 +54,7 @@ export default function PhoneAuthScreen() {
         setSubmitting(true);
         const { error, debugOtp, accountRole } = await sendWhatsAppOtp(
             normalized!,
-            privacyConsentAccepted,
+            stage === 'otp' && privacyConsentAccepted,
         );
         setSubmitting(false);
         if (error) {
@@ -61,8 +62,8 @@ export default function PhoneAuthScreen() {
             return;
         }
         phoneE164Ref.current = normalized;
-        consentAtOtpRequestRef.current = privacyConsentAccepted;
         if (accountRole) setAccountRole(accountRole);
+        if (stage === 'phone') setPrivacyConsentAccepted(false);
         setStage('otp');
         setResendSeconds(60);
         if (debugOtp) setOtp(debugOtp);
@@ -70,6 +71,10 @@ export default function PhoneAuthScreen() {
     };
 
     const handleVerify = async () => {
+        if (!privacyConsentAccepted) {
+            toast.error('Accept the Privacy Policy and Terms to continue');
+            return;
+        }
         if (!/^\d{6}$/.test(otp.trim())) {
             toast.error('Enter the 6-digit code you received');
             return;
@@ -84,7 +89,7 @@ export default function PhoneAuthScreen() {
             phoneE164,
             otp.trim(),
             accountRole,
-            privacyConsentAccepted || consentAtOtpRequestRef.current,
+            privacyConsentAccepted,
         );
         setSubmitting(false);
         if (error) {
@@ -98,7 +103,7 @@ export default function PhoneAuthScreen() {
         <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
             <KeyboardAvoidingView
                 style={styles.flex}
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
                 <View style={styles.header}>
                     <Pressable
@@ -109,7 +114,14 @@ export default function PhoneAuthScreen() {
                     </Pressable>
                 </View>
 
-                <View style={styles.body}>
+                <ScrollView
+                    ref={scrollRef}
+                    style={styles.flex}
+                    contentContainerStyle={styles.body}
+                    keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
                     <View style={styles.iconWrap}>
                         {stage === 'phone' ? (
                             <MessageCircle size={36} color="#25D366" strokeWidth={1.8} />
@@ -129,10 +141,6 @@ export default function PhoneAuthScreen() {
 
                     {stage === 'phone' ? (
                         <>
-                            <View style={styles.accessNote}>
-                                <ShieldCheck size={18} color="#087F8C" />
-                                <Text style={styles.accessText}>Buyers start instantly. Supplier access appears automatically for businesses added by Yaar.</Text>
-                            </View>
                             <Text style={styles.label}>WhatsApp number</Text>
                             <View style={styles.inputWrap}>
                                 <Text style={styles.prefix}>+91</Text>
@@ -144,42 +152,58 @@ export default function PhoneAuthScreen() {
                                     keyboardType="phone-pad"
                                     maxLength={15}
                                     style={styles.input}
+                                    onFocus={() => revealInput(170)}
+                                    autoFocus
+                                />
+                            </View>
+                            <View style={styles.accessNote}>
+                                <ShieldCheck size={18} color="#087F8C" />
+                                <Text style={styles.accessText}>Buyers start instantly. Supplier access appears automatically for businesses added by Yaar.</Text>
+                            </View>
+                        </>
+                    ) : (
+                        <>
+                            <View style={styles.inputWrap}>
+                                <TextInput
+                                    value={otp}
+                                    onChangeText={setOtp}
+                                    placeholder="6-digit code"
+                                    placeholderTextColor="#7D8794"
+                                    keyboardType="number-pad"
+                                    autoComplete="one-time-code"
+                                    textContentType="oneTimeCode"
+                                    accessibilityLabel="WhatsApp verification code"
+                                    maxLength={6}
+                                    style={[styles.input, styles.otpInput]}
+                                    onFocus={() => revealInput(150)}
                                     autoFocus
                                 />
                             </View>
                             <Pressable
                                 accessibilityRole="checkbox"
+                                accessibilityLabel="Accept Yaar Privacy Policy and Terms"
                                 accessibilityState={{ checked: privacyConsentAccepted }}
                                 onPress={() => setPrivacyConsentAccepted(value => !value)}
-                                style={styles.consentRow}
+                                style={({ pressed }) => [
+                                    styles.consentRow,
+                                    privacyConsentAccepted && styles.consentRowChecked,
+                                    pressed && styles.consentRowPressed,
+                                ]}
                             >
-                                {privacyConsentAccepted ? <CheckSquare2 size={21} color="#F4511E" /> : <Square size={21} color="#68717D" />}
+                                {privacyConsentAccepted ? <CheckSquare2 size={24} color="#F4511E" /> : <Square size={24} color="#3F4650" />}
                                 <Text style={styles.consentText}>
                                     I agree to Yaar&apos;s <Text style={styles.link} onPress={() => Linking.openURL('https://www.yaar.buzz/privacy-policy')}>Privacy Policy</Text> and <Text style={styles.link} onPress={() => Linking.openURL('https://www.yaar.buzz/terms')}>Terms</Text>.
                                 </Text>
                             </Pressable>
                         </>
-                    ) : (
-                        <View style={styles.inputWrap}>
-                            <TextInput
-                                value={otp}
-                                onChangeText={setOtp}
-                                placeholder="6-digit code"
-                                placeholderTextColor="#7D8794"
-                                keyboardType="number-pad"
-                                autoComplete="one-time-code"
-                                textContentType="oneTimeCode"
-                                accessibilityLabel="WhatsApp verification code"
-                                maxLength={6}
-                                style={[styles.input, styles.otpInput]}
-                                autoFocus
-                            />
-                        </View>
                     )}
 
                     <Pressable
-                        style={[styles.btn, (submitting || (stage === 'phone' && !privacyConsentAccepted)) && styles.btnDisabled]}
-                        disabled={submitting || (stage === 'phone' && !privacyConsentAccepted)}
+                        style={[
+                            styles.btn,
+                            (submitting || (stage === 'otp' && (!privacyConsentAccepted || !/^\d{6}$/.test(otp.trim())))) && styles.btnDisabled,
+                        ]}
+                        disabled={submitting || (stage === 'otp' && (!privacyConsentAccepted || !/^\d{6}$/.test(otp.trim())))}
                         onPress={stage === 'phone' ? handleSendOtp : handleVerify}
                     >
                         {submitting ? (
@@ -196,7 +220,7 @@ export default function PhoneAuthScreen() {
                             <Text style={styles.resendText}>{resendSeconds > 0 ? `Send again in ${resendSeconds}s` : 'Send a new WhatsApp code'}</Text>
                         </Pressable>
                     )}
-                </View>
+                </ScrollView>
             </KeyboardAvoidingView>
         </SafeAreaView>
     );
@@ -206,7 +230,7 @@ const styles = StyleSheet.create({
     safe: { flex: 1, backgroundColor: '#FFFFFF' },
     flex: { flex: 1 },
     header: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4 },
-    body: { flex: 1, paddingHorizontal: 28, paddingTop: 40 },
+    body: { flexGrow: 1, paddingHorizontal: 28, paddingTop: 24, paddingBottom: 32 },
     iconWrap: {
         width: 72,
         height: 72,
@@ -301,8 +325,19 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: 10,
+        minHeight: 60,
+        borderWidth: 1,
+        borderColor: '#DDE1E6',
+        borderRadius: 8,
+        backgroundColor: '#FFFFFF',
+        padding: 14,
         marginBottom: 20,
     },
+    consentRowChecked: {
+        borderColor: '#F7B29C',
+        backgroundColor: '#FFF7F4',
+    },
+    consentRowPressed: { opacity: 0.78 },
     consentText: {
         flex: 1,
         color: '#68717D',

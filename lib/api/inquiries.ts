@@ -3,14 +3,15 @@ import { getValidSession } from '../auth/session';
 import { checkRateLimit } from '../utils/rate-limiter';
 import { mobileApi, mobileUpload } from './mobile-client';
 import { logYaarEvent } from '../observability';
+import type { DeliveryGps } from '../current-delivery-location';
 
-export async function createInquiry(rawMessage: string, locationName?: string, urgency?: string, idempotencyKey?: string) {
+export async function createInquiry(rawMessage: string, locationName: string, gps: DeliveryGps, urgency?: string, idempotencyKey?: string) {
     const session = await getValidSession();
     if (!session?.user) throw new Error('Sign in before creating a request');
     if (!checkRateLimit(`create-inquiry-${session.user.id}`, 10000)) throw new Error('RATE_LIMIT_SILENT');
     const data = await mobileApi<{ inquiry: Inquiry }>('/inquiries', {
         method: 'POST',
-        body: JSON.stringify({ message: rawMessage, location: locationName || null, urgency: urgency || 'normal', auto_route: false, idempotency_key: idempotencyKey }),
+        body: JSON.stringify({ message: rawMessage, location: locationName, gps, urgency: urgency || 'normal', auto_route: false, idempotency_key: idempotencyKey }),
     });
     logYaarEvent('inquiry_created_api', { urgency: urgency || 'normal' });
     return data.inquiry;
@@ -81,11 +82,11 @@ export async function declineRoute(routeId: string) {
     return mobileApi<{ route_id: string; status: string }>(`/routes/${routeId}/decline`, { method: 'POST' });
 }
 
-export async function reorderInquiry(id: string) {
+export async function reorderInquiry(id: string, locationName: string, gps: DeliveryGps) {
     const idempotencyKey = `app-${id}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     const data = await mobileApi<{ inquiry: Inquiry }>(`/inquiries/${id}/reorder`, {
         method: 'POST',
-        body: JSON.stringify({ idempotency_key: idempotencyKey }),
+        body: JSON.stringify({ idempotency_key: idempotencyKey, location: locationName, gps }),
     });
     logYaarEvent('reorder_created');
     return data.inquiry;

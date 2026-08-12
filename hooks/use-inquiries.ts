@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { answerInquirySpec, approveInquiry, createInquiry, fetchBuyerRequest, fetchBuyerRequests, fetchInquiryById, fetchMyInquiries, fetchSupplierInquiries, fetchSupplierLead, fetchSupplierLeads, fetchWeeklySourcingDigest, reorderInquiry, updateInquirySpecs } from '../lib/api';
+import { captureCurrentDeliveryLocation, type DeliveryGps } from '../lib/current-delivery-location';
 
 export function useCreateInquiry() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: ({ message, location, urgency, idempotencyKey }: { message: string; location?: string; urgency?: string; idempotencyKey?: string }) => createInquiry(message, location, urgency, idempotencyKey),
+        mutationFn: ({ message, location, gps, urgency, idempotencyKey }: { message: string; location: string; gps: DeliveryGps; urgency?: string; idempotencyKey?: string }) => createInquiry(message, location, gps, urgency, idempotencyKey),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['my-inquiries'] });
             queryClient.invalidateQueries({ queryKey: ['buyer-requests'] });
@@ -84,7 +85,10 @@ export function useApproveInquiry(id?: string) {
 export function useReorderInquiry() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (id: string) => reorderInquiry(id),
+        mutationFn: async (id: string) => {
+            const currentLocation = await captureCurrentDeliveryLocation();
+            return reorderInquiry(id, currentLocation.label, currentLocation.gps);
+        },
         onSuccess: inquiry => {
             queryClient.invalidateQueries({ queryKey: ['my-inquiries'] });
             queryClient.invalidateQueries({ queryKey: ['buyer-requests'] });
