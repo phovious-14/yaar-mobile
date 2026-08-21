@@ -2,7 +2,7 @@ export default {
     "expo": {
         "name": "Yaar",
         "slug": "mobile",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "orientation": "portrait",
         "icon": "./assets/images/logo-icon.png",
         "scheme": "yaar",
@@ -22,7 +22,7 @@ export default {
             "associatedDomains": []
         },
         "android": {
-            "versionCode": 20,
+            "versionCode": 21,
             "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
                 "backgroundColor": "#090B13",

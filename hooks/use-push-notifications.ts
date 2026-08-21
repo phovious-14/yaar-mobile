@@ -5,7 +5,8 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { useAuth } from '../components/providers/AuthProvider';
-import { updatePushToken } from '../lib/api/profile';
+import { sendTestPushNotification, updatePushToken } from '../lib/api/profile';
+import { logYaarEvent } from '../lib/observability';
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -17,7 +18,7 @@ Notifications.setNotificationHandler({
 });
 
 async function getPushToken(requestPermission: boolean) {
-    if (!Device.isDevice) return null;
+    if (!Device.isDevice) throw new Error('Push notifications require a physical device.');
     if (Platform.OS === 'android') {
         await Notifications.setNotificationChannelAsync('work', {
             name: 'Sourcing updates',
@@ -28,9 +29,12 @@ async function getPushToken(requestPermission: boolean) {
     }
     let permission = await Notifications.getPermissionsAsync();
     if (permission.status !== 'granted' && requestPermission) permission = await Notifications.requestPermissionsAsync();
-    if (permission.status !== 'granted') return null;
+    if (permission.status !== 'granted') {
+        if (!permission.canAskAgain) throw new Error('Notifications are blocked. Enable them in your phone settings.');
+        return null;
+    }
     const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
-    if (!projectId) return null;
+    if (!projectId) throw new Error('This Yaar build is not linked to its Expo project.');
     return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
 }
 
@@ -38,6 +42,7 @@ export async function enablePushNotifications(userId: string) {
     const token = await getPushToken(true);
     if (!token) return false;
     await updatePushToken(userId, token);
+    await sendTestPushNotification();
     return true;
 }
 
@@ -63,7 +68,9 @@ export function usePushNotifications() {
 
     useEffect(() => {
         if (!user) return;
-        getPushToken(false).then(token => token ? updatePushToken(user.id, token) : undefined).catch(() => undefined);
+        getPushToken(true)
+            .then(token => token ? updatePushToken(user.id, token) : undefined)
+            .catch(error => logYaarEvent('push_registration_failed', { message: error instanceof Error ? error.message : 'unknown' }));
     }, [user]);
 
     useEffect(() => {

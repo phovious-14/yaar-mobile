@@ -7,16 +7,16 @@ import { AppHeader, EmptyState, ErrorState, MetricTile, Screen, SectionTitle } f
 import Theme from '../../../constants/Theme';
 import { useSupplierLeads } from '../../../hooks/use-inquiries';
 import { useProfile } from '../../../hooks/use-profile';
+import { supplierWorkflowState } from '../../../lib/workflow-state';
 
 export default function SupplierEarnings() {
     const { user } = useAuth();
     const leadsQuery = useSupplierLeads(!!user);
     const profileQuery = useProfile(user?.id);
     const leads = leadsQuery.data || [];
-    const supplierId = profileQuery.data?.supplier_id;
-    const quoted = leads.filter(item => item.route_status === 'replied');
-    const won = leads.filter(item => item.status === 'supplier_selected' && item.metadata_json?.confirmed_supplier_id === supplierId);
-    const closed = leads.filter(item => ['supplier_selected', 'closed', 'cancelled', 'expired'].includes(item.status));
+    const quoted = leads.filter(item => supplierWorkflowState(item) === 'quote_submitted');
+    const won = leads.filter(item => supplierWorkflowState(item) === 'won');
+    const closed = leads.filter(item => ['won', 'closed'].includes(supplierWorkflowState(item)));
     const conversion = closed.length ? Math.round((won.length / closed.length) * 100) : 0;
     const loading = leadsQuery.isLoading || profileQuery.isLoading;
     const creditsEnabled = profileQuery.data?.credit_system_enabled !== false;

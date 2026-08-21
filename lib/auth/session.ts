@@ -27,13 +27,33 @@ export type YaarSession = {
     user: YaarUser;
 };
 
-const SESSION_KEY = 'yaar.mobile.session';
 const API_URL = process.env.EXPO_PUBLIC_YAAR_API_URL || '';
+const LEGACY_SESSION_KEY = 'yaar.mobile.session';
+const API_SCOPE = API_URL.includes('yaar-backend-staging') ? 'staging' : API_URL.includes('yaar-backend-') ? 'production' : 'unknown';
+const SESSION_KEY = `${LEGACY_SESSION_KEY}.${API_SCOPE}`;
 let refreshPromise: Promise<YaarSession | null> | null = null;
 
+async function readKey(key: string): Promise<string | null> {
+    if (Platform.OS === 'web') return AsyncStorage.getItem(key);
+    return SecureStore.getItemAsync(key);
+}
+
+async function removeKey(key: string): Promise<void> {
+    if (Platform.OS === 'web') {
+        await AsyncStorage.removeItem(key);
+        return;
+    }
+    await SecureStore.deleteItemAsync(key);
+}
+
 async function readValue(): Promise<string | null> {
-    if (Platform.OS === 'web') return AsyncStorage.getItem(SESSION_KEY);
-    return SecureStore.getItemAsync(SESSION_KEY);
+    const scoped = await readKey(SESSION_KEY);
+    if (scoped || API_SCOPE !== 'staging') return scoped;
+    const legacy = await readKey(LEGACY_SESSION_KEY);
+    if (!legacy) return null;
+    await writeValue(legacy);
+    await removeKey(LEGACY_SESSION_KEY);
+    return legacy;
 }
 
 async function writeValue(value: string): Promise<void> {
@@ -47,11 +67,8 @@ async function writeValue(value: string): Promise<void> {
 }
 
 async function deleteValue(): Promise<void> {
-    if (Platform.OS === 'web') {
-        await AsyncStorage.removeItem(SESSION_KEY);
-        return;
-    }
-    await SecureStore.deleteItemAsync(SESSION_KEY);
+    await removeKey(SESSION_KEY);
+    if (API_SCOPE === 'staging') await removeKey(LEGACY_SESSION_KEY);
 }
 
 export async function getStoredSession(): Promise<YaarSession | null> {

@@ -27,7 +27,6 @@ const toneMap: Record<StatusTone, { bg: string; text: string; border: string }> 
 export function Screen({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
     return <View style={[{ flex: 1, backgroundColor: Theme.colors.background }, style]}>{children}</View>;
 }
-
 export function AppHeader({ title, eyebrow, right }: { title: string; eyebrow?: string; right?: React.ReactNode }) {
     return (
         <View style={{ minHeight: 74, paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -162,29 +161,3 @@ export function MetricTile({ label, value, accent }: { label: string; value: str
         </View>
     );
 }
-
-export function statusTone(status?: string): StatusTone {
-    if (!status) return 'muted';
-    if (['missing_specs', 'human_review', 'quote_incomplete'].includes(status)) return 'action';
-    if (['ready_to_route', 'routed_to_suppliers', 'waiting_for_quotes'].includes(status)) return 'routing';
-    if (['quotes_ready', 'buyer_reviewing'].includes(status)) return 'ready';
-    if (['supplier_selected', 'closed'].includes(status)) return 'locked';
-    if (['cancelled', 'expired', 'failed'].includes(status)) return 'blocked';
-    return 'muted';
-}
-
-export const statusLabel = (status?: string) => ({
-    draft_inquiry: 'Draft',
-    missing_specs: 'Needs details',
-    ready_to_route: 'Ready to route',
-    routed_to_suppliers: 'Routing',
-    waiting_for_quotes: 'Awaiting quotes',
-    quote_incomplete: 'Quote needs details',
-    quotes_ready: 'Quotes ready',
-    buyer_reviewing: 'Quotes ready',
-    supplier_selected: 'Confirmed',
-    human_review: 'Team review',
-    closed: 'Closed',
-    cancelled: 'Cancelled',
-    expired: 'Expired',
-}[status || ''] || 'In progress');

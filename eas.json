@@ -5,29 +5,23 @@
     },
     "build": {
         "development": {
+            "environment": "development",
             "channel": "development",
             "developmentClient": true,
-            "distribution": "internal",
-            "env": {
-                "EXPO_PUBLIC_YAAR_API_URL": "https://yaar-backend-staging-1760994582.asia-south1.run.app"
-            }
+            "distribution": "internal"
         },
         "preview": {
+            "environment": "preview",
             "channel": "preview",
             "extends": "production",
             "distribution": "internal",
-            "env": {
-                "EXPO_PUBLIC_YAAR_API_URL": "https://yaar-backend-staging-1760994582.asia-south1.run.app"
-            },
             "android": {
                 "buildType": "apk"
             }
         },
         "production": {
-            "channel": "production",
-            "env": {
-                "EXPO_PUBLIC_YAAR_API_URL": "https://yaar-backend-staging-1760994582.asia-south1.run.app"
-            }
+            "environment": "production",
+            "channel": "production"
         }
     },
     "submit": {

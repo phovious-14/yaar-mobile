@@ -17,7 +17,16 @@ export async function captureCurrentDeliveryLocation(): Promise<CapturedDelivery
         throw new Error('Allow location access so Yaar can find suppliers near this delivery point.');
     }
 
-    const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+    const recentPosition = await Location.getLastKnownPositionAsync({
+        maxAge: 2 * 60 * 1000,
+        requiredAccuracy: 100,
+    });
+    const position = recentPosition || await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+    const latitude = Number(position.coords.latitude);
+    const longitude = Number(position.coords.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+        throw new Error('Your phone returned an invalid location. Turn location on and try again.');
+    }
     const places = await Location.reverseGeocodeAsync(position.coords);
     const place = places[0];
     const label = [place?.name, place?.district, place?.city, place?.region, place?.postalCode]
@@ -30,8 +39,8 @@ export async function captureCurrentDeliveryLocation(): Promise<CapturedDelivery
     return {
         label: label || 'Current delivery location',
         gps: {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
+            latitude,
+            longitude,
             accuracy: position.coords.accuracy ?? undefined,
         },
     };

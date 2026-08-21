@@ -19,3 +19,7 @@ export async function updatePushToken(_userId: string, token: string) {
     await mobileApi('/me', { method: 'PATCH', body: JSON.stringify({ expo_push_token: token }) });
     logYaarEvent('push_token_registered');
 }
+
+export async function sendTestPushNotification() {
+    return mobileApi<{ status: string; ticket_id?: string | null }>('/me/push/test', { method: 'POST' });
+}

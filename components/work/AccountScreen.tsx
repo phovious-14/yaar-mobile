@@ -5,11 +5,11 @@ import { Bell, Building2, ChevronRight, CircleHelp, ExternalLink, LockKeyhole, L
 import React from 'react';
 import { Alert, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth } from '../../components/providers/AuthProvider';
-import { useToast } from '../../components/providers/ToastProvider';
-import { AppHeader, Screen, SectionTitle, StatusBadge } from '../../components/work/DesignSystem';
 import theme from '../../constants/Theme';
 import { requestAccountDeletion } from '../../lib/api/support';
+import { useAuth } from '../providers/AuthProvider';
+import { useToast } from '../providers/ToastProvider';
+import { AppHeader, Screen, SectionTitle, StatusBadge } from './DesignSystem';
 
 function AccountRow({ icon: Icon, label, detail, onPress, external, danger, locked }: { icon: any; label: string; detail?: string; onPress?: () => void; external?: boolean; danger?: boolean; locked?: boolean }) {
     return (
@@ -66,25 +66,21 @@ export default function AccountScreen() {
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 }}><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 18 }}>{user?.name || user?.user_metadata?.name || 'Yaar user'}</Text><StatusBadge label={isSupplier ? 'Supplier' : 'Buyer'} tone={isSupplier ? 'routing' : 'muted'} /></View>
                         <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.muted, fontSize: 12 }}>{user?.phone || 'WhatsApp number unavailable'}</Text>
                     </View>
-
                     <SectionTitle>Profile</SectionTitle>
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default, marginBottom: 26 }}>
                         {isSupplier ? <AccountRow icon={Building2} label="Supplier profile and catalog" detail="Managed by the Yaar admin team" locked /> : <AccountRow icon={UserRound} label="Personal profile" detail="Name and business identity" onPress={() => router.push('/profile/edit' as any)} />}
                         <AccountRow icon={MessageCircle} label="WhatsApp login" detail={`${user?.phone || ''} connected`} onPress={() => showToast({ message: 'Your WhatsApp number is your Yaar login identity.', type: 'info' })} />
                     </View>
-
                     <SectionTitle>Preferences</SectionTitle>
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default, marginBottom: 26 }}>
                         <AccountRow icon={Bell} label="Notifications" detail="Alert level and quiet hours" onPress={() => router.push('/notifications' as any)} />
                     </View>
-
                     <SectionTitle>Help and legal</SectionTitle>
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default, marginBottom: 26 }}>
                         <AccountRow icon={CircleHelp} label="Support" detail="Contact the Yaar team" onPress={() => router.push('/support' as any)} />
                         <AccountRow icon={ShieldCheck} label="Privacy policy" detail="How Yaar handles your data" external onPress={() => Linking.openURL('https://www.yaar.buzz/privacy-policy')} />
                         <AccountRow icon={Trash2} label="Delete account" detail="Request deletion of your Yaar data" danger onPress={handleDeleteAccount} />
                     </View>
-
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default }}><AccountRow icon={LogOut} label="Sign out" danger onPress={handleSignOut} /></View>
                     <Text style={{ textAlign: 'center', color: theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 11, marginTop: 26 }}>Yaar {version}</Text>
                 </ScrollView>

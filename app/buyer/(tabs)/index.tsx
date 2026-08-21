@@ -5,10 +5,11 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../components/providers/AuthProvider';
 import { useToast } from '../../../components/providers/ToastProvider';
-import { AppHeader, EmptyState, ErrorState, MetricTile, Screen, SectionTitle, StatusBadge, WorkItemCard, statusLabel, statusTone } from '../../../components/work/DesignSystem';
+import { AppHeader, EmptyState, ErrorState, MetricTile, Screen, SectionTitle, StatusBadge, WorkItemCard } from '../../../components/work/DesignSystem';
 import Theme from '../../../constants/Theme';
 import { useBuyerRequests, useReorderInquiry, useWeeklySourcingDigest } from '../../../hooks/use-inquiries';
 import { ResolvedLocationText } from '../../../hooks/use-resolved-address';
+import { buyerWorkflowState, workflowLabel, workflowTone } from '../../../lib/workflow-state';
 
 export default function BuyerHome() {
     const router = useRouter();
@@ -18,10 +19,10 @@ export default function BuyerHome() {
     const digestQuery = useWeeklySourcingDigest(!!user);
     const reorder = useReorderInquiry();
     const requests = query.data || [];
-    const needsDetails = requests.filter(item => ['draft_inquiry', 'missing_specs', 'human_review'].includes(item.status));
-    const quotesReady = requests.filter(item => ['quotes_ready', 'buyer_reviewing'].includes(item.status));
-    const active = requests.filter(item => !['closed', 'cancelled', 'expired'].includes(item.status)).slice(0, 4);
-    const buyAgain = requests.filter(item => ['supplier_selected', 'closed', 'expired'].includes(item.status)).slice(0, 3);
+    const needsDetails = requests.filter(item => buyerWorkflowState(item) === 'needs_details');
+    const quotesReady = requests.filter(item => buyerWorkflowState(item) === 'quotes_ready');
+    const active = requests.filter(item => !['closed', 'cancelled', 'expired'].includes(buyerWorkflowState(item))).slice(0, 4);
+    const buyAgain = requests.filter(item => ['confirmed', 'closed', 'expired'].includes(buyerWorkflowState(item))).slice(0, 3);
     const orderAgain = async (id: string) => {
         try {
             const draft = await reorder.mutateAsync(id);
@@ -46,8 +47,8 @@ export default function BuyerHome() {
                 {quotesReady.length ? <TouchableOpacity onPress={() => router.push('/buyer/(tabs)/requests' as any)} style={{ minHeight: 62, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}><MessageSquareQuote size={18} color={Theme.colors.success} /><View style={{ flex: 1 }}><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 13 }}>{quotesReady.length} quote comparison{quotesReady.length === 1 ? '' : 's'} ready</Text><Text style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 11, marginTop: 2 }}>Compare supplier price, stock, MOQ, and ETA</Text></View><ArrowRight size={17} color={Theme.colors.text.dim} /></TouchableOpacity> : null}
             </View> : null}
             <SectionTitle meta="Latest activity">Active requests</SectionTitle>
-            {active.length ? active.map(item => <WorkItemCard key={item.id} title={item.raw_message} meta={[item.code, item.location].filter(Boolean).join('  /  ')} onPress={() => router.push(`/buyer/request/${item.id}` as any)}><View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}><StatusBadge label={statusLabel(item.status)} tone={statusTone(item.status)} />{item.quote_count ? <StatusBadge label={`${item.quote_count} quotes`} tone="ready" /> : null}</View></WorkItemCard>) : <EmptyState icon={PackageSearch} title="No active requests" message="Describe your first requirement and Yaar will guide you through the missing specifications." actionLabel="Create request" onAction={() => router.push('/buyer/(tabs)/new' as any)} />}
-            {requests.some(item => item.status === 'supplier_selected') ? <View style={{ marginTop: 8, flexDirection: 'row', gap: 9, alignItems: 'center' }}><CheckCircle2 size={16} color={Theme.colors.success} /><Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '400', fontSize: 11 }}>Confirmed suppliers remain available inside each request.</Text></View> : null}
+            {active.length ? active.map(item => <WorkItemCard key={item.id} title={item.raw_message} meta={[item.code, item.location].filter(Boolean).join('  /  ')} onPress={() => router.push(`/buyer/request/${item.id}` as any)}><View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}><StatusBadge label={workflowLabel(item)} tone={workflowTone(item)} />{item.quote_count ? <StatusBadge label={`${item.quote_count} quotes`} tone="ready" /> : null}</View></WorkItemCard>) : <EmptyState icon={PackageSearch} title="No active requests" message="Describe your first requirement and Yaar will guide you through the missing specifications." actionLabel="Create request" onAction={() => router.push('/buyer/(tabs)/new' as any)} />}
+            {requests.some(item => buyerWorkflowState(item) === 'confirmed') ? <View style={{ marginTop: 8, flexDirection: 'row', gap: 9, alignItems: 'center' }}><CheckCircle2 size={16} color={Theme.colors.success} /><Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '400', fontSize: 11 }}>Confirmed suppliers remain available inside each request.</Text></View> : null}
         </ScrollView>}
     </SafeAreaView></Screen>;
 }

@@ -40,6 +40,8 @@ export interface WeeklySourcingDigest {
 }
 
 export type InquiryStatus = 'draft_inquiry' | 'missing_specs' | 'ready_to_route' | 'routed_to_suppliers' | 'waiting_for_quotes' | 'quote_incomplete' | 'quotes_ready' | 'buyer_reviewing' | 'supplier_selected' | 'closed' | 'cancelled' | 'expired' | 'human_review';
+export type WorkflowState = 'needs_details' | 'team_review' | 'ready_to_send' | 'matching' | 'quotes_ready' | 'confirmed' | 'response_needed' | 'quote_submitted' | 'won' | 'closed' | 'cancelled' | 'expired';
+export type WorkflowTone = 'action' | 'routing' | 'ready' | 'locked' | 'blocked' | 'muted';
 
 export interface InquiryAttachment {
     id: string;
@@ -79,6 +81,11 @@ export interface Inquiry {
         [key: string]: unknown;
     };
     status: InquiryStatus;
+    workflow_state?: WorkflowState;
+    workflow_label?: string;
+    next_action?: string;
+    workflow_tone?: WorkflowTone;
+    is_terminal?: boolean;
     missing_fields: string[];
     next_question?: SpecQuestion | null;
     location?: string;
@@ -93,6 +100,12 @@ export interface Inquiry {
         prefilled_review?: boolean;
         [key: string]: unknown;
     };
+    shared_contact?: {
+        role: 'buyer' | 'supplier';
+        name?: string | null;
+        business_name?: string | null;
+        phone: string;
+    } | null;
     quote_count?: number;
     route_id?: string;
     route_status?: string;

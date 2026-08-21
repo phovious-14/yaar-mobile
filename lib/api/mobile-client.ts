@@ -3,6 +3,32 @@ import { fetchYaar } from './network';
 
 const API_URL = process.env.EXPO_PUBLIC_YAAR_API_URL || '';
 
+function apiErrorMessage(data: any, status: number): string {
+    const detail = data?.detail ?? data?.message;
+    if (typeof detail === 'string' && detail.trim()) return detail.trim();
+    if (Array.isArray(detail)) {
+        const messages = detail
+            .map(item => typeof item?.msg === 'string' ? item.msg.replace(/^Value error,\s*/i, '') : '')
+            .filter(Boolean);
+        if (messages.length) return [...new Set(messages)].join('\n');
+    }
+    if (detail && typeof detail === 'object') {
+        const message = detail.message || detail.error;
+        if (typeof message === 'string' && message.trim()) return message.trim();
+    }
+    return `Yaar API error ${status}`;
+}
+
+async function responseData(response: Response) {
+    const text = await response.text();
+    if (!text) return null;
+    try {
+        return JSON.parse(text);
+    } catch {
+        return { message: text };
+    }
+}
+
 async function mobileHeaders(json = true): Promise<Record<string, string>> {
     const session = await getValidSession();
     if (!session) throw new Error('User not authenticated');
@@ -42,10 +68,9 @@ export async function mobileApi<T>(path: string, init: RequestInit = {}): Promis
         headers = await mobileHeaders();
         response = await request(headers);
     }
-    const text = await response.text();
-    const data = text ? JSON.parse(text) : null;
+    const data = await responseData(response);
     if (!response.ok) {
-        throw new Error(data?.detail || data?.message || `Yaar API error ${response.status}`);
+        throw new Error(apiErrorMessage(data, response.status));
     }
     return data as T;
 }
@@ -68,9 +93,8 @@ export async function mobileUpload<T>(path: string, body: FormData): Promise<T> 
         headers = await mobileHeaders(false);
         response = await request(headers);
     }
-    const text = await response.text();
-    const data = text ? JSON.parse(text) : null;
-    if (!response.ok) throw new Error(data?.detail || data?.message || `Yaar API error ${response.status}`);
+    const data = await responseData(response);
+    if (!response.ok) throw new Error(apiErrorMessage(data, response.status));
     return data as T;
 }
 
