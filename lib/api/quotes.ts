@@ -8,7 +8,6 @@ export interface SubmitQuoteParams {
     unit: string;
     availability: string;
     deliveryTime: string;
-    minimumOrderQty: number;
     notes?: string;
     idempotencyKey: string;
 }
@@ -16,7 +15,7 @@ export interface SubmitQuoteParams {
 export async function submitQuote(params: SubmitQuoteParams) {
     const data = await mobileApi<{ quote: Quote }>(`/inquiries/${params.inquiryId}/quote`, {
         method: 'POST',
-        body: JSON.stringify({ price: params.price, unit: params.unit, availability: params.availability, delivery_time: params.deliveryTime, minimum_order_qty: params.minimumOrderQty, notes: params.notes || '', idempotency_key: params.idempotencyKey }),
+        body: JSON.stringify({ price: params.price, unit: params.unit, availability: params.availability, delivery_time: params.deliveryTime, notes: params.notes || '', idempotency_key: params.idempotencyKey }),
     });
     logYaarEvent('quote_submitted', { hasNotes: Boolean(params.notes) });
     return data.quote;

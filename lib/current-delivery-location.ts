@@ -37,7 +37,7 @@ export async function captureCurrentDeliveryLocation(): Promise<CapturedDelivery
         .join(', ');
 
     return {
-        label: label || 'Current delivery location',
+        label: label || 'Current location',
         gps: {
             latitude,
             longitude,

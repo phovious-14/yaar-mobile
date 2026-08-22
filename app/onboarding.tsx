@@ -15,7 +15,7 @@ export default function Onboarding() {
     const slides = [
         { id: 'request', Icon: MessageSquareText, title: 'Tell us what you need', body: 'Type it the way you would send a WhatsApp message. No buyer profile setup or long form.' },
         { id: 'details', Icon: ListChecks, title: 'Answer only what is missing', body: 'Yaar structures the request and asks focused questions for size, quantity, material, or location.' },
-        { id: 'quotes', Icon: PackageCheck, title: 'Choose with confidence', body: 'Compare supplier price, stock, MOQ, and delivery time together before you confirm.' },
+        { id: 'quotes', Icon: PackageCheck, title: 'Choose with confidence', body: 'Compare supplier price, stock, and delivery time together before you confirm.' },
     ];
 
     const finish = async () => {

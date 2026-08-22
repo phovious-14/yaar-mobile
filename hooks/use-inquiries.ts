@@ -44,7 +44,7 @@ export function useSupplierLead(routeId?: string) {
 export function useAnswerInquirySpec(id?: string) {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: ({ field, value }: { field: string; value: string }) => answerInquirySpec(id!, field, value),
+        mutationFn: ({ field, value }: { field: string; value: string | number | string[] }) => answerInquirySpec(id!, field, value),
         onSuccess: inquiry => {
             queryClient.setQueryData(['inquiry', id], inquiry);
             queryClient.invalidateQueries({ queryKey: ['my-inquiries'] });

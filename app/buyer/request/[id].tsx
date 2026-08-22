@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, Check, ChevronRight, Clock3, MapPin, RotateCcw, Send, Share2, Sparkles, X } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useToast } from '../../../components/providers/ToastProvider';
@@ -16,7 +16,7 @@ import { ResolvedLocationText } from '../../../hooks/use-resolved-address';
 import { logYaarEvent } from '../../../lib/observability';
 import { shareTextSummary } from '../../../lib/share';
 import { buyerWorkflowState, workflowLabel, workflowTone } from '../../../lib/workflow-state';
-import { Quote } from '../../../types';
+import { Quote, SpecQuestion } from '../../../types';
 
 const EMPTY_QUOTES: Quote[] = [];
 
@@ -36,7 +36,48 @@ function QuoteCard({ quote, cheapest, fastest, selected, locked, onSelect }: { q
     return <View style={{ borderRadius: 8, borderWidth: 1, borderColor: selected ? Theme.colors.locked : Theme.colors.border.default, backgroundColor: Theme.colors.card, padding: 16, marginBottom: 10 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}><View style={{ flex: 1 }}><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 16 }}>{quote.supplier?.business_name || 'Supplier'}</Text><ResolvedLocationText value={quote.supplier?.location} style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 11, marginTop: 2 }} /></View><View style={{ gap: 5, alignItems: 'flex-end' }}>{cheapest ? <StatusBadge label="Lowest price" tone="ready" /> : null}{fastest ? <StatusBadge label="Fastest" tone="action" /> : null}{selected ? <StatusBadge label="Selected" tone="locked" /> : null}</View></View>
         <View style={{ flexDirection: 'row', gap: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: Theme.colors.border.subtle, paddingVertical: 12, marginBottom: 12 }}><View style={{ flex: 1 }}><Text style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '700', fontSize: 10, textTransform: 'uppercase' }}>Price</Text><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 17, marginTop: 3 }}>Rs {quote.price ?? '-'} / {quote.unit || 'unit'}</Text></View><View style={{ flex: 1 }}><Text style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '700', fontSize: 10, textTransform: 'uppercase' }}>Delivery</Text><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12, marginTop: 3 }}>{quote.delivery_time || 'Not stated'}</Text></View></View>
-        <Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '400', fontSize: 11, marginBottom: quote.notes ? 8 : 14 }}>Stock: {quote.availability || 'Not stated'}  /  MOQ {quote.minimum_order_qty || '-'}</Text>{quote.notes ? <Text style={{ color: Theme.colors.text.secondary, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18, marginBottom: 14 }}>{quote.notes}</Text> : null}{!locked && !selected ? <ActionButton label="Select this supplier" onPress={onSelect} /> : null}
+        <Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '400', fontSize: 11, marginBottom: quote.notes ? 8 : 14 }}>Stock: {quote.availability || 'Not stated'}</Text>{quote.notes ? <Text style={{ color: Theme.colors.text.secondary, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18, marginBottom: 14 }}>{quote.notes}</Text> : null}{!locked && !selected ? <ActionButton label="Select this supplier" onPress={onSelect} /> : null}
+    </View>;
+}
+
+function SpecificationQuestionCard({ question, loading, onSubmit }: { question: SpecQuestion; loading: boolean; onSubmit: (value: string | string[]) => Promise<void> }) {
+    const [answer, setAnswer] = useState('');
+    const [customOpen, setCustomOpen] = useState(false);
+    const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
+    const isMulti = question.input_type === 'multi_select';
+
+    useEffect(() => {
+        setAnswer('');
+        setCustomOpen(false);
+        setSelectedOptions([]);
+    }, [question.field]);
+
+    const toggleOption = (option: string) => {
+        if (!isMulti) {
+            void onSubmit(option);
+            return;
+        }
+        setSelectedOptions(current => current.includes(option) ? current.filter(item => item !== option) : [...current, option]);
+    };
+    const submitTyped = () => {
+        const typed = answer.trim();
+        if (isMulti) {
+            const combined = typed ? [...selectedOptions, typed] : selectedOptions;
+            if (combined.length) void onSubmit(combined);
+            return;
+        }
+        if (typed) void onSubmit(typed);
+    };
+
+    return <View style={{ borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,122,0,0.36)', backgroundColor: Theme.colors.card, overflow: 'hidden', marginBottom: 18 }}>
+        <View style={{ padding: 15, backgroundColor: 'rgba(255,122,0,0.06)', borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Sparkles size={15} color={Theme.colors.primary} /><Text style={{ color: Theme.colors.primary, fontFamily: 'System', fontWeight: '700', fontSize: 10, textTransform: 'uppercase' }}>Specification check</Text></View>{question.progress ? <Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '700', fontSize: 10 }}>Step {question.progress.current} of {question.progress.total}</Text> : null}</View></View>
+        <View style={{ padding: 16 }}><Text style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '700', fontSize: 10, textTransform: 'uppercase', marginBottom: 6 }}>{question.label}</Text><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 18, lineHeight: 24, marginBottom: 14 }}>{question.question}</Text>
+            {question.options.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{question.options.map(option => { const selected = selectedOptions.includes(option); return <TouchableOpacity key={option} disabled={loading} onPress={() => toggleOption(option)} style={{ minHeight: 44, minWidth: '47%', flexGrow: 1, flexBasis: '47%', borderRadius: 7, borderWidth: 1, borderColor: selected ? Theme.colors.primary : Theme.colors.border.default, backgroundColor: selected ? 'rgba(255,122,0,0.08)' : Theme.colors.elevated, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center' }}><Text style={{ flex: 1, color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{option}</Text>{selected ? <Check size={14} color={Theme.colors.primary} /> : <ChevronRight size={14} color={Theme.colors.text.dim} />}</TouchableOpacity>; })}</View> : null}
+            {isMulti && selectedOptions.length && !customOpen ? <View style={{ marginTop: 12 }}><ActionButton label={`Save ${selectedOptions.length} selection${selectedOptions.length === 1 ? '' : 's'}`} icon={Check} onPress={() => onSubmit(selectedOptions)} loading={loading} /></View> : null}
+            {question.options.length && question.allow_custom !== false ? <TouchableOpacity onPress={() => setCustomOpen(value => !value)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{customOpen ? 'Hide custom answer' : 'Enter a different value'}</Text></TouchableOpacity> : null}
+            {customOpen || !question.options.length ? <><FormField label={question.label} value={answer} onChangeText={setAnswer} keyboardType={question.input_type === 'number' ? 'numeric' : 'default'} helper={question.unit_type ? `Unit: ${question.unit_type}` : undefined} /><ActionButton label="Save and continue" icon={Check} onPress={submitTyped} loading={loading} disabled={!answer.trim() && !selectedOptions.length} /></> : null}
+            {question.allow_unknown ? <TouchableOpacity disabled={loading} onPress={() => onSubmit('Not sure')} style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 8 }}><Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>I am not sure</Text></TouchableOpacity> : null}
+        </View>
     </View>;
 }
 
@@ -52,17 +93,14 @@ export default function BuyerRequestDetail() {
     const approve = useApproveInquiry(id);
     const reorder = useReorderInquiry();
     const confirmQuote = useConfirmQuote();
-    const [answer, setAnswer] = useState('');
-    const [customOpen, setCustomOpen] = useState(false);
     const [editing, setEditing] = useState<{ key: string; value: string } | null>(null);
     const cheapestId = useMemo(() => quotes.filter(quote => typeof quote.price === 'number').reduce<Quote | null>((best, quote) => !best || Number(quote.price) < Number(best.price) ? quote : best, null)?.id, [quotes]);
     const fastestId = useMemo(() => quotes.reduce<Quote | null>((best, quote) => !best || deliveryMinutes(quote.delivery_time) < deliveryMinutes(best.delivery_time) ? quote : best, null)?.id, [quotes]);
     const selectedId = request?.metadata_json?.confirmed_quote_id;
 
-    const submitAnswer = async (value?: string) => {
-        const finalValue = (value || answer).trim();
-        if (!request?.next_question || !finalValue) return;
-        try { await answerSpec.mutateAsync({ field: request.next_question.field, value: finalValue }); setAnswer(''); setCustomOpen(false); await query.refetch(); await Haptics.selectionAsync(); showToast({ message: 'Specification saved.', type: 'success' }); }
+    const submitAnswer = async (value: string | string[]) => {
+        if (!request?.next_question || (Array.isArray(value) ? !value.length : !value.trim())) return;
+        try { await answerSpec.mutateAsync({ field: request.next_question.field, value }); await query.refetch(); await Haptics.selectionAsync(); showToast({ message: 'Specification saved.', type: 'success' }); }
         catch (error: any) { await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error); showToast({ message: error?.message || 'Could not save specification', type: 'error' }); }
     };
     const saveEdit = async () => {
@@ -114,14 +152,13 @@ export default function BuyerRequestDetail() {
     const editable = ['draft_inquiry', 'missing_specs', 'ready_to_route', 'human_review'].includes(request.status);
     const confirmed = state === 'confirmed' || !!selectedId;
     const reorderable = ['confirmed', 'closed', 'expired'].includes(state);
-    const progress = request.next_question?.progress;
     const prefilledReview = request.metadata_json?.prefilled_review === true;
     return <Screen><StatusBar style="dark" /><SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <View style={{ minHeight: 66, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 10 }}><TouchableOpacity accessibilityLabel="Go back" onPress={() => router.back()} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><ArrowLeft size={21} color={Theme.colors.text.primary} /></TouchableOpacity><View style={{ flex: 1 }}><Text style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '700', fontSize: 10 }}>{request.code}</Text><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 18 }}>Buyer request</Text></View><TouchableOpacity accessibilityLabel="Share request" onPress={shareRequest} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Share2 size={18} color={Theme.colors.text.primary} /></TouchableOpacity><StatusBadge label={workflowLabel(request)} tone={workflowTone(request)} /></View>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}><View style={{ marginBottom: 24 }}><View style={{ flexDirection: 'row', gap: 6, marginBottom: 10 }}><ChannelBadge channel={request.source_channel} />{request.urgency ? <StatusBadge label={request.urgency} tone="action" /> : null}</View><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 19, lineHeight: 25 }}>{request.raw_message}</Text>{request.location ? <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}><MapPin size={14} color={Theme.colors.primary} /><ResolvedLocationText value={request.location} style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '400', fontSize: 11, flex: 1 }} /></View> : null}</View>
             <AttachmentGrid attachments={request.attachments} />
             <SectionTitle meta={prefilledReview ? 'Ready to review' : request.missing_fields.length ? `${request.missing_fields.length} remaining` : 'Complete'}>{request.next_question && !prefilledReview ? 'Still needed' : 'What we understood'}</SectionTitle>
-            {request.next_question && !prefilledReview ? <View style={{ borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,122,0,0.36)', backgroundColor: Theme.colors.card, overflow: 'hidden', marginBottom: 18 }}><View style={{ padding: 15, backgroundColor: 'rgba(255,122,0,0.06)', borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Sparkles size={15} color={Theme.colors.primary} /><Text style={{ color: Theme.colors.primary, fontFamily: 'System', fontWeight: '700', fontSize: 10, textTransform: 'uppercase' }}>AI specification check</Text></View>{progress ? <Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '700', fontSize: 10 }}>Step {progress.current} of {progress.total}</Text> : null}</View></View><View style={{ padding: 16 }}><Text style={{ color: Theme.colors.text.dim, fontFamily: 'System', fontWeight: '700', fontSize: 10, textTransform: 'uppercase', marginBottom: 6 }}>{request.next_question.label}</Text><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 18, lineHeight: 24, marginBottom: 14 }}>{request.next_question.question}</Text>{request.next_question.options.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{request.next_question.options.map(option => <TouchableOpacity key={option} disabled={answerSpec.isPending} onPress={() => submitAnswer(option)} style={{ minHeight: 44, minWidth: '47%', flexGrow: 1, flexBasis: '47%', borderRadius: 7, borderWidth: 1, borderColor: Theme.colors.border.default, backgroundColor: Theme.colors.elevated, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center' }}><Text style={{ flex: 1, color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{option}</Text><ChevronRight size={14} color={Theme.colors.text.dim} /></TouchableOpacity>)}</View> : null}{request.next_question.options.length && request.next_question.allow_custom !== false ? <TouchableOpacity onPress={() => setCustomOpen(value => !value)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{customOpen ? 'Hide custom answer' : 'Enter a different value'}</Text></TouchableOpacity> : null}{customOpen || !request.next_question.options.length ? <><FormField label={request.next_question.label} value={answer} onChangeText={setAnswer} /><ActionButton label="Save and continue" icon={Check} onPress={() => submitAnswer()} loading={answerSpec.isPending} disabled={!answer.trim()} /></> : null}</View></View> : null}
+            {request.next_question && !prefilledReview ? <SpecificationQuestionCard question={request.next_question} loading={answerSpec.isPending} onSubmit={submitAnswer} /> : null}
             {request.next_question && !prefilledReview ? <SectionTitle meta="Review and edit">What we understood</SectionTitle> : null}
             <View style={{ marginBottom: 24 }}><SpecReviewCard specs={request.structured_json || {}} onEdit={editable ? (key, value) => setEditing({ key, value: String(value) }) : undefined} />{request.status === 'ready_to_route' ? <View style={{ marginTop: 18 }}><Text style={{ color: Theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 13, marginBottom: 5 }}>What happens next</Text><Text style={{ color: Theme.colors.text.muted, fontFamily: 'System', fontWeight: '400', fontSize: 12, lineHeight: 18, marginBottom: 12 }}>Yaar will send these details to verified suppliers matching the product and delivery area.</Text><ActionButton label="Approve and find suppliers" icon={Send} onPress={routeRequest} loading={approve.isPending} /></View> : null}</View>
             <SectionTitle>Progress</SectionTitle><View style={{ marginBottom: 26 }}><TimelineStep label="Request captured" done /><TimelineStep label="Specifications complete" done={!request.missing_fields.length} active={state === 'needs_details'} /><TimelineStep label="Sent to matched suppliers" done={routed} active={state === 'ready_to_send'} /><TimelineStep label="Quotes received" done={quotes.length > 0} active={state === 'matching'} /><TimelineStep label="Supplier confirmed" done={state === 'confirmed'} active={state === 'quotes_ready'} /></View>

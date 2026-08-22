@@ -58,8 +58,10 @@ export interface SpecQuestion {
     label: string;
     question: string;
     options: string[];
-    input_type?: 'single_select' | 'text';
+    input_type?: 'single_select' | 'multi_select' | 'number' | 'text';
+    unit_type?: string | null;
     allow_custom?: boolean;
+    allow_unknown?: boolean;
     progress?: {
         current: number;
         total: number;

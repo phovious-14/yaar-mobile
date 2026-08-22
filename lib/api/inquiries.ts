@@ -28,7 +28,7 @@ export async function uploadInquiryAttachment(inquiryId: string, asset: { uri: s
     return result.attachment;
 }
 
-export async function answerInquirySpec(id: string, field: string, value: string) {
+export async function answerInquirySpec(id: string, field: string, value: string | number | string[]) {
     const data = await mobileApi<{ inquiry: Inquiry }>(`/inquiries/${id}/specs/answer`, { method: 'POST', body: JSON.stringify({ field, value }) });
     logYaarEvent('spec_answered', { field });
     return data.inquiry;
