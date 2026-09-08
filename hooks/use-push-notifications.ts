@@ -47,6 +47,11 @@ export async function enablePushNotifications(userId: string) {
 }
 
 function openNotification(data: Record<string, unknown>) {
+    const path = data?.path;
+    if (typeof path === 'string' && path.startsWith('/')) {
+        router.push(path as never);
+        return;
+    }
     if (data?.event === 'support_response') {
         router.push('/support' as never);
         return;

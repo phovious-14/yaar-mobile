@@ -53,6 +53,24 @@ export interface InquiryAttachment {
     created_at?: string | null;
 }
 
+export interface AppNotification {
+    id: string;
+    title: string;
+    body: string;
+    category: string;
+    priority: string;
+    data: {
+        event?: string;
+        persona?: string;
+        inquiry_id?: string;
+        route_id?: string;
+        path?: string;
+        [key: string]: unknown;
+    };
+    read_at?: string | null;
+    created_at?: string | null;
+}
+
 export interface SpecQuestion {
     field: string;
     label: string;

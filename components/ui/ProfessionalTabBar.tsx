@@ -1,6 +1,6 @@
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import * as Haptics from 'expo-haptics';
-import { BookOpen, CircleDollarSign, Home, ListTodo, Network, PackageSearch, PlusSquare, Settings as SettingsIcon } from 'lucide-react-native';
+import { Bell, BookOpen, CircleDollarSign, Home, ListTodo, Network, PackageSearch, PlusSquare, Settings as SettingsIcon } from 'lucide-react-native';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,7 @@ const TabIcon = ({ name, color, focused }: { name: string; color: string; focuse
         case 'index': return <Home size={size} color={color} strokeWidth={strokeWidth} />;
         case 'home': return <Home size={size} color={color} strokeWidth={strokeWidth} />;
         case 'requests': return <ListTodo size={size} color={color} strokeWidth={strokeWidth} />;
+        case 'inbox': return <Bell size={size} color={color} strokeWidth={strokeWidth} />;
         case 'leads': return <PackageSearch size={size} color={color} strokeWidth={strokeWidth} />;
         case 'catalog': return <BookOpen size={size} color={color} strokeWidth={strokeWidth} />;
         case 'earnings': return <CircleDollarSign size={size} color={color} strokeWidth={strokeWidth} />;

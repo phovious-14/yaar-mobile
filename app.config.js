@@ -19,7 +19,10 @@ export default {
             "supportsTablet": true,
             "buildNumber": "19",
             "bundleIdentifier": "com.yaar.mobile",
-            "associatedDomains": []
+            "associatedDomains": [
+                "applinks:yaar.buzz",
+                "applinks:www.yaar.buzz"
+            ]
         },
         "android": {
             "versionCode": 21,
@@ -33,7 +36,19 @@ export default {
             "googleServicesFile": process.env.GOOGLE_SERVICES_JSON || "./google-services.json",
             "predictiveBackGestureEnabled": false,
             "package": "com.yaar.mobile",
-            "intentFilters": []
+            "intentFilters": [
+                {
+                    "action": "VIEW",
+                    "autoVerify": true,
+                    "data": [
+                        { "scheme": "https", "host": "yaar.buzz", "pathPrefix": "/buyer" },
+                        { "scheme": "https", "host": "yaar.buzz", "pathPrefix": "/supplier" },
+                        { "scheme": "https", "host": "www.yaar.buzz", "pathPrefix": "/buyer" },
+                        { "scheme": "https", "host": "www.yaar.buzz", "pathPrefix": "/supplier" }
+                    ],
+                    "category": ["BROWSABLE", "DEFAULT"]
+                }
+            ]
         },
         "web": {
             "output": "single",

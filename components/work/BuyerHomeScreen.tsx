@@ -1,0 +1,86 @@
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { Bell, CheckCircle2, FileQuestion, MapPin, MessageSquareQuote, PackageSearch, Plus, Sparkles } from 'lucide-react-native';
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useBuyerRequests } from '../../hooks/use-inquiries';
+import { ResolvedLocationText } from '../../hooks/use-resolved-address';
+import { buyerWorkflowState, workflowLabel, workflowTone } from '../../lib/workflow-state';
+import type { Inquiry, WorkflowState } from '../../types';
+import Theme from '../../constants/Theme';
+import { useAuth } from '../providers/AuthProvider';
+import { EmptyState, ErrorState, Screen, SectionTitle, StatusBadge } from './DesignSystem';
+import { ActionRow, LiveProgress, type ProgressStep } from './LiveWork';
+
+const TERMINAL_STATES: WorkflowState[] = ['closed', 'cancelled', 'expired'];
+
+function productTitle(item: Inquiry) {
+    return String(item.metadata_json?.product_name || item.structured_json?.product || item.raw_message || 'Sourcing request');
+}
+
+function progressFor(item: Inquiry): ProgressStep[] {
+    const state = buyerWorkflowState(item);
+    const stage = ({ needs_details: 0, team_review: 0, ready_to_send: 0, matching: 1, quotes_ready: 2, confirmed: 3 } as Partial<Record<WorkflowState, number>>)[state] ?? 0;
+    return ['Request ready', 'Suppliers matched', 'Quotes received', 'Supplier confirmed'].map((label, index) => ({
+        label,
+        complete: state === 'confirmed' || index < stage,
+        active: state !== 'confirmed' && index === stage,
+    }));
+}
+
+function actionLabel(item: Inquiry) {
+    const state = buyerWorkflowState(item);
+    if (state === 'needs_details') return 'Complete specifications';
+    if (state === 'team_review') return 'View review status';
+    if (state === 'ready_to_send') return 'Review and send';
+    if (state === 'quotes_ready') return `Compare ${item.quote_count || ''} quote${item.quote_count === 1 ? '' : 's'}`.replace('  ', ' ');
+    if (state === 'confirmed') return 'View confirmed supplier';
+    return 'Track request';
+}
+
+function BuyerHeader({ name, onNotifications }: { name?: string | null; onNotifications: () => void }) {
+    const initials = (name || 'Buyer').split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+    return <View style={{ minHeight: 78, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle }}>
+        <Text style={{ color: Theme.colors.primary, fontSize: 28, fontWeight: '800' }}>Yaar</Text>
+        <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: Theme.colors.text.primary, fontSize: 14, fontWeight: '700' }}>{name || 'Buyer workspace'}</Text><Text style={{ color: Theme.colors.text.dim, fontSize: 11, marginTop: 2 }}>Sourcing desk</Text></View>
+        <TouchableOpacity accessibilityLabel="Open activity inbox" onPress={onNotifications} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Theme.colors.card, borderWidth: 1, borderColor: Theme.colors.border.default }}><Bell size={19} color={Theme.colors.text.primary} /></TouchableOpacity>
+        <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(244,81,30,0.10)' }}><Text style={{ color: Theme.colors.primary, fontSize: 12, fontWeight: '800' }}>{initials}</Text></View>
+    </View>;
+}
+
+export default function BuyerHomeScreen() {
+    const router = useRouter();
+    const { user } = useAuth();
+    const query = useBuyerRequests(!!user);
+    const requests = query.data || [];
+    const active = requests.filter(item => !TERMINAL_STATES.includes(buyerWorkflowState(item)));
+    const priority = active.find(item => buyerWorkflowState(item) === 'quotes_ready') || active.find(item => buyerWorkflowState(item) === 'needs_details') || active[0];
+    const needsDetails = active.filter(item => buyerWorkflowState(item) === 'needs_details');
+    const quotesReady = active.filter(item => buyerWorkflowState(item) === 'quotes_ready');
+    const attentionCount = needsDetails.length + quotesReady.length;
+
+    return <Screen><StatusBar style="dark" /><SafeAreaView style={{ flex: 1 }} edges={['top']}>
+        <BuyerHeader name={user?.name} onNotifications={() => router.push('/buyer/(tabs)/inbox' as any)} />
+        {query.isLoading ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={Theme.colors.primary} /></View> : query.isError ? <ErrorState message={query.error?.message} onRetry={() => query.refetch()} /> : <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 116 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18 }}><View><Text style={{ color: Theme.colors.text.primary, fontSize: 29, lineHeight: 34, fontWeight: '800' }}>Today</Text><Text style={{ color: attentionCount ? Theme.colors.accent : Theme.colors.text.muted, fontSize: 12, marginTop: 5 }}>{attentionCount ? `${attentionCount} action${attentionCount === 1 ? '' : 's'} need your attention` : 'Your sourcing work is on track'}</Text></View><TouchableOpacity onPress={() => router.push('/buyer/(tabs)/new' as any)} style={{ minHeight: 44, borderRadius: 8, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: Theme.colors.primary }}><Plus size={17} color="#FFFFFF" /><Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }}>New request</Text></TouchableOpacity></View>
+
+            {priority ? <View style={{ backgroundColor: Theme.colors.card, borderWidth: 1, borderColor: Theme.colors.border.default, borderRadius: 8, padding: 18, marginBottom: 24 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}><View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 9 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: Theme.colors.accent }} /><Text style={{ color: Theme.colors.accent, fontSize: 10, fontWeight: '800', textTransform: 'uppercase' }}>Live request</Text></View><Text numberOfLines={2} style={{ color: Theme.colors.text.primary, fontSize: 20, lineHeight: 26, fontWeight: '800' }}>{productTitle(priority)}</Text><Text style={{ color: Theme.colors.text.muted, fontSize: 11, marginTop: 6 }}>{priority.code || 'Yaar request'}{priority.structured_json?.quantity ? `  /  ${String(priority.structured_json.quantity)} units` : ''}</Text></View><StatusBadge label={workflowLabel(priority)} tone={workflowTone(priority)} /></View>
+                <LiveProgress steps={progressFor(priority)} />
+                {priority.location ? <View style={{ minHeight: 38, marginTop: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: Theme.colors.elevated, borderRadius: 6 }}><MapPin size={14} color={Theme.colors.accent} /><ResolvedLocationText value={priority.location} numberOfLines={1} style={{ flex: 1, color: Theme.colors.text.secondary, fontSize: 11 }} /></View> : null}
+                <TouchableOpacity onPress={() => router.push(`/buyer/request/${priority.id}` as any)} activeOpacity={0.82} style={{ minHeight: 50, marginTop: 14, borderRadius: 8, paddingHorizontal: 16, backgroundColor: Theme.colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}><Sparkles size={17} color="#FFFFFF" /><Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800' }}>{actionLabel(priority)}</Text></TouchableOpacity>
+            </View> : <EmptyState icon={PackageSearch} title="Start your first request" message="Tell Yaar what you need. The app will collect specifications and coordinate supplier matching." actionLabel="Create request" onAction={() => router.push('/buyer/(tabs)/new' as any)} />}
+
+            {attentionCount ? <View style={{ marginBottom: 24 }}><SectionTitle meta={`${attentionCount} open`}>Needs attention</SectionTitle><View style={{ borderTopWidth: 1, borderTopColor: Theme.colors.border.default }}>
+                {needsDetails.slice(0, 2).map(item => <ActionRow key={`spec-${item.id}`} icon={FileQuestion} tone="action" title={`Complete ${productTitle(item)} details`} detail={item.next_action || 'Required specifications are still missing.'} onPress={() => router.push(`/buyer/request/${item.id}` as any)} />)}
+                {quotesReady.slice(0, 2).map(item => <ActionRow key={`quote-${item.id}`} icon={MessageSquareQuote} tone="success" title={`${item.quote_count || ''} quote${item.quote_count === 1 ? '' : 's'} ready to compare`.trim()} detail={`${item.code || 'Request'} has supplier responses waiting.`} onPress={() => router.push(`/buyer/request/${item.id}` as any)} />)}
+            </View></View> : null}
+
+            <SectionTitle meta="Latest activity">Recent requests</SectionTitle>
+            <View style={{ borderTopWidth: 1, borderTopColor: Theme.colors.border.default }}>
+                {requests.slice(0, 5).map(item => <TouchableOpacity key={item.id} onPress={() => router.push(`/buyer/request/${item.id}` as any)} style={{ minHeight: 74, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 38, height: 38, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(21,101,192,0.08)' }}><PackageSearch size={18} color={Theme.colors.info} /></View><View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: Theme.colors.text.primary, fontSize: 14, fontWeight: '700' }}>{productTitle(item)}</Text><Text numberOfLines={1} style={{ color: Theme.colors.text.dim, fontSize: 11, marginTop: 4 }}>{item.code || 'Request'}{item.quote_count ? `  /  ${item.quote_count} quote${item.quote_count === 1 ? '' : 's'}` : ''}</Text></View><StatusBadge label={workflowLabel(item)} tone={workflowTone(item)} /></TouchableOpacity>)}
+            </View>
+            {requests.some(item => buyerWorkflowState(item) === 'confirmed') ? <View style={{ marginTop: 18, flexDirection: 'row', gap: 9, alignItems: 'center' }}><CheckCircle2 size={16} color={Theme.colors.success} /><Text style={{ color: Theme.colors.text.muted, fontSize: 11 }}>Confirmed supplier details stay inside each request.</Text></View> : null}
+        </ScrollView>}
+    </SafeAreaView></Screen>;
+}
