@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, CheckCircle2, Clock3, Send } from 'lucide-react-native';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useToast } from '../components/providers/ToastProvider';
 import { Screen } from '../components/work/DesignSystem';
@@ -16,6 +16,7 @@ export default function SupportScreen() {
     const [question, setQuestion] = useState('');
     const [tickets, setTickets] = useState<SupportRequest[]>([]);
     const [loadingTickets, setLoadingTickets] = useState(true);
+    const [refreshingTickets, setRefreshingTickets] = useState(false);
     const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
     const [replyingId, setReplyingId] = useState<string | null>(null);
 
@@ -28,6 +29,15 @@ export default function SupportScreen() {
             setLoadingTickets(false);
         }
     }, []);
+
+    const refreshTickets = useCallback(async () => {
+        setRefreshingTickets(true);
+        try {
+            await loadTickets();
+        } finally {
+            setRefreshingTickets(false);
+        }
+    }, [loadTickets]);
 
     useEffect(() => { void loadTickets(); }, [loadTickets]);
 
@@ -71,7 +81,7 @@ export default function SupportScreen() {
             <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
                 <View style={{ minHeight: 70, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}><TouchableOpacity accessibilityLabel="Go back" onPress={() => router.back()} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><ArrowLeft size={21} color={theme.colors.text.primary} /></TouchableOpacity><View><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.primary, fontSize: 10, textTransform: 'uppercase' }}>Help</Text><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 20 }}>Contact Yaar</Text></View></View>
                 <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-                    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+                    <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={refreshingTickets} onRefresh={refreshTickets} tintColor={theme.colors.primary} colors={[theme.colors.primary]} />} contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
                         <View style={{ borderWidth: 1, borderColor: theme.colors.border.default, borderRadius: 8, backgroundColor: theme.colors.card, padding: 16 }}>
                             <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 17 }}>How can we help?</Text>
                             <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.secondary, fontSize: 12, lineHeight: 18, marginTop: 5 }}>Describe the issue in your own words. This creates an in-app ticket for the Yaar team.</Text>

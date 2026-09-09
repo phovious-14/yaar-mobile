@@ -3,9 +3,10 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Bell, Building2, ChevronRight, CircleHelp, ExternalLink, LockKeyhole, LogOut, MessageCircle, ShieldCheck, Trash2, UserRound } from 'lucide-react-native';
 import React from 'react';
-import { Alert, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import theme from '../../constants/Theme';
+import { useProfile } from '../../hooks/use-profile';
 import { requestAccountDeletion } from '../../lib/api/support';
 import { useAuth } from '../providers/AuthProvider';
 import { useToast } from '../providers/ToastProvider';
@@ -25,8 +26,10 @@ export default function AccountScreen() {
     const router = useRouter();
     const { user, signOut } = useAuth();
     const { showToast } = useToast();
+    const profileQuery = useProfile(user?.id);
     const isSupplier = user?.role === 'supplier';
     const version = Constants.expoConfig?.version || '1.1.2';
+    const displayName = profileQuery.data?.business_name || profileQuery.data?.name || user?.name || user?.user_metadata?.name || 'Yaar user';
 
     const handleSignOut = async () => {
         await signOut();
@@ -61,9 +64,9 @@ export default function AccountScreen() {
             <StatusBar style="dark" />
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
                 <AppHeader title="Account" eyebrow="Identity and preferences" />
-                <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 112 }}>
+                <ScrollView refreshControl={<RefreshControl refreshing={profileQuery.isRefetching} onRefresh={() => profileQuery.refetch()} tintColor={theme.colors.primary} colors={[theme.colors.primary]} />} contentContainerStyle={{ padding: 20, paddingBottom: 112 }}>
                     <View style={{ borderLeftWidth: 2, borderLeftColor: theme.colors.primary, paddingLeft: 14, marginBottom: 26 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 }}><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 18 }}>{user?.name || user?.user_metadata?.name || 'Yaar user'}</Text><StatusBadge label={isSupplier ? 'Supplier' : 'Buyer'} tone={isSupplier ? 'routing' : 'muted'} /></View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 }}><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 18 }}>{displayName}</Text><StatusBadge label={isSupplier ? 'Supplier' : 'Buyer'} tone={isSupplier ? 'routing' : 'muted'} /></View>
                         <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.muted, fontSize: 12 }}>{user?.phone || 'WhatsApp number unavailable'}</Text>
                     </View>
                     <SectionTitle>Profile</SectionTitle>
