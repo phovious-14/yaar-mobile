@@ -10,6 +10,7 @@ import { useProfile } from '../../hooks/use-profile';
 import { requestAccountDeletion } from '../../lib/api/support';
 import { useAuth } from '../providers/AuthProvider';
 import { useToast } from '../providers/ToastProvider';
+import { BrandLogo } from './BrandLogo';
 import { AppHeader, Screen, SectionTitle, StatusBadge } from './DesignSystem';
 
 function AccountRow({ icon: Icon, label, detail, onPress, external, danger, locked }: { icon: any; label: string; detail?: string; onPress?: () => void; external?: boolean; danger?: boolean; locked?: boolean }) {
@@ -85,7 +86,10 @@ export default function AccountScreen() {
                         <AccountRow icon={Trash2} label="Delete account" detail="Request deletion of your Yaar data" danger onPress={handleDeleteAccount} />
                     </View>
                     <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.default }}><AccountRow icon={LogOut} label="Sign out" danger onPress={handleSignOut} /></View>
-                    <Text style={{ textAlign: 'center', color: theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 11, marginTop: 26 }}>Yaar {version}</Text>
+                    <View style={{ alignItems: 'center', marginTop: 26, gap: 8 }}>
+                        <BrandLogo size={34} />
+                        <Text style={{ textAlign: 'center', color: theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 11 }}>Version {version}</Text>
+                    </View>
                 </ScrollView>
             </SafeAreaView>
         </Screen>

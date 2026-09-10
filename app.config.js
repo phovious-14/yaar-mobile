@@ -4,7 +4,7 @@ export default {
         "slug": "mobile",
         "version": "1.2.2",
         "orientation": "portrait",
-        "icon": "./assets/images/logo-icon.png",
+        "icon": "./assets/images/yaar-logo-mark.png",
         "scheme": "yaar",
         "userInterfaceStyle": "light",
         "newArchEnabled": true,
@@ -29,7 +29,7 @@ export default {
             "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
                 "backgroundColor": "#090B13",
-                "foregroundImage": "./assets/images/logo-foreground.png",
+                "foregroundImage": "./assets/images/yaar-logo-mark.png",
                 "monochromeImage": "./assets/images/logo-monochrome.png"
             },
             "edgeToEdgeEnabled": true,
@@ -52,14 +52,14 @@ export default {
         },
         "web": {
             "output": "single",
-            "favicon": "./assets/images/logo-icon.png"
+            "favicon": "./assets/images/yaar-logo-mark.png"
         },
         "plugins": [
             "expo-router",
             [
                 "expo-splash-screen",
                 {
-                    "image": "./assets/images/logo-foreground.png",
+                    "image": "./assets/images/yaar-logo-mark.png",
                     "imageWidth": 200,
                     "resizeMode": "contain",
                     "backgroundColor": "#090B13",

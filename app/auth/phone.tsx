@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { toast } from '../../components/providers/ToastProvider';
+import { BrandLogo } from '../../components/work/BrandLogo';
 import { YaarRole } from '../../lib/auth/session';
 import { isValidIndianMobile, normalizePhone } from '../../lib/utils/phone';
 
@@ -122,6 +123,7 @@ export default function PhoneAuthScreen() {
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}
                 >
+                    <BrandLogo size={72} style={styles.logo} />
                     <View style={styles.iconWrap}>
                         {stage === 'phone' ? (
                             <MessageCircle size={36} color="#25D366" strokeWidth={1.8} />
@@ -231,6 +233,7 @@ const styles = StyleSheet.create({
     flex: { flex: 1 },
     header: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4 },
     body: { flexGrow: 1, paddingHorizontal: 28, paddingTop: 24, paddingBottom: 32 },
+    logo: { marginBottom: 20 },
     iconWrap: {
         width: 72,
         height: 72,

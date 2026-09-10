@@ -4,6 +4,7 @@ import { ListChecks, MessageSquareText, PackageCheck } from 'lucide-react-native
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useAuth } from '../components/providers/AuthProvider';
+import { BrandLogo } from '../components/work/BrandLogo';
 import theme from '../constants/Theme';
 
 const ONBOARDING_KEY = '@yaar_has_seen_onboarding';
@@ -28,8 +29,9 @@ export default function Onboarding() {
     return (
         <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
             <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 130 }}>
-                <View style={{ width: 64, height: 64, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.border.default, backgroundColor: theme.colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 28 }}>
-                    <slide.Icon size={29} color={theme.colors.primary} />
+                <BrandLogo size={72} style={{ marginBottom: 22 }} />
+                <View style={{ width: 44, height: 44, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.border.default, backgroundColor: theme.colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
+                    <slide.Icon size={22} color={theme.colors.primary} />
                 </View>
                 <Text style={{ fontFamily: 'System', fontWeight: '800', color: theme.colors.text.primary, fontSize: 30, lineHeight: 37, marginBottom: 14 }}>{slide.title}</Text>
                 <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.muted, fontSize: 15, lineHeight: 23 }}>{slide.body}</Text>

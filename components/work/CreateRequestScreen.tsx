@@ -3,17 +3,19 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, Camera, CheckCircle2, FileQuestion, ImagePlus, LocateFixed, MapPin, Send, X } from 'lucide-react-native';
+import { Camera, Check, ImagePlus, LocateFixed, MapPin, X, Zap } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useCreateInquiry } from '../../hooks/use-inquiries';
-import { useToast } from '../providers/ToastProvider';
+
 import theme from '../../constants/Theme';
-import { logYaarEvent } from '../../lib/observability';
+import { useCreateInquiry } from '../../hooks/use-inquiries';
 import { uploadInquiryAttachment } from '../../lib/api/inquiries';
 import { captureCurrentDeliveryLocation, type CapturedDeliveryLocation } from '../../lib/current-delivery-location';
-import { ActionButton, AppHeader, FormField, Screen, SegmentedControl } from './DesignSystem';
+import { logYaarEvent } from '../../lib/observability';
+import { useToast } from '../providers/ToastProvider';
+import { ChatBubble, ChatComposer, ChatHeader, ChatPanel } from './ChatUI';
+import { Screen } from './DesignSystem';
 
 type Urgency = 'normal' | 'urgent';
 
@@ -26,13 +28,14 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
     const [urgency, setUrgency] = useState<Urgency>('normal');
     const [attachments, setAttachments] = useState<ImagePicker.ImagePickerAsset[]>([]);
     const [locating, setLocating] = useState(false);
+    const [mediaOpen, setMediaOpen] = useState(true);
     const requestIdentity = useRef<{ fingerprint: string; key: string } | null>(null);
     const cleanMessage = message.trim();
     const cleanLocation = deliveryLocation?.label.trim() || '';
     const gps = deliveryLocation?.gps || null;
     const hasRequirement = cleanMessage.length >= 3;
     const hasLocation = cleanLocation.length >= 2 && Boolean(gps);
-    const isFormReady = hasRequirement && hasLocation && Boolean(urgency);
+
     useEffect(() => {
         ImagePicker.getPendingResultAsync()
             .then(result => {
@@ -42,6 +45,7 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
             })
             .catch(() => undefined);
     }, []);
+
     const useCurrentArea = async () => {
         try {
             setLocating(true);
@@ -56,6 +60,7 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
             setLocating(false);
         }
     };
+
     const addAttachment = async (source: 'camera' | 'library') => {
         try {
             const result = source === 'camera'
@@ -70,16 +75,23 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
             showToast({ message: 'Could not attach this photo.', type: 'error' });
         }
     };
+
     const submit = async () => {
-        if (!hasRequirement) { await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); showToast({ message: 'Enter the industrial product you need.', type: 'error' }); return; }
-        if (!hasLocation || !gps) { await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); showToast({ message: 'Use current location before continuing.', type: 'error' }); return; }
+        if (!hasRequirement) {
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+            showToast({ message: 'Tell the assistant what you need.', type: 'error' });
+            return;
+        }
+        if (!hasLocation || !gps) {
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+            setMediaOpen(true);
+            showToast({ message: 'Add your current delivery location before sending.', type: 'error' });
+            return;
+        }
         try {
             const fingerprint = JSON.stringify([cleanMessage, cleanLocation, gps.latitude, gps.longitude, urgency]);
             if (requestIdentity.current?.fingerprint !== fingerprint) {
-                requestIdentity.current = {
-                    fingerprint,
-                    key: `app-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`,
-                };
+                requestIdentity.current = { fingerprint, key: `app-${Date.now()}-${Math.random().toString(36).slice(2, 12)}` };
             }
             const inquiry = await createMutation.mutateAsync({
                 message: cleanMessage,
@@ -88,9 +100,7 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
                 urgency,
                 idempotencyKey: requestIdentity.current.key,
             });
-            const uploads = await Promise.allSettled(
-                attachments.map(asset => uploadInquiryAttachment(inquiry.id, asset)),
-            );
+            const uploads = await Promise.allSettled(attachments.map(asset => uploadInquiryAttachment(inquiry.id, asset)));
             const failedUploads = uploads.filter(result => result.status === 'rejected').length;
             requestIdentity.current = null;
             setMessage('');
@@ -101,7 +111,7 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
             showToast({
                 message: failedUploads
                     ? `Request created. ${failedUploads} photo${failedUploads === 1 ? '' : 's'} could not upload.`
-                    : 'Request created. Review the specifications next.',
+                    : 'Request created. The assistant is checking the details.',
                 type: failedUploads ? 'info' : 'success',
             });
             router.replace(`/buyer/request/${inquiry.id}` as any);
@@ -110,48 +120,138 @@ export default function CreateRequestScreen({ standalone = false }: { standalone
             if (error?.message !== 'RATE_LIMIT_SILENT') showToast({ message: error?.message || 'Could not create request', type: 'error' });
         }
     };
+
     return (
         <Screen>
             <StatusBar style="dark" />
-            <SafeAreaView style={{ flex: 1 }} edges={standalone ? ['top', 'bottom'] : ['top']}>
-                {standalone ? <View style={{ minHeight: 70, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}><TouchableOpacity accessibilityLabel="Go back" onPress={() => router.back()} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><ArrowLeft size={21} color={theme.colors.text.primary} /></TouchableOpacity><View><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.primary, fontSize: 10, textTransform: 'uppercase' }}>Request intake</Text><Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.primary, fontSize: 20 }}>New sourcing request</Text></View></View> : <AppHeader title="New" eyebrow="Request intake" />}
-                <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-                    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: standalone ? 32 : 116 }}>
-                        <View style={{ borderRadius: 8, borderWidth: 1, borderColor: theme.colors.border.default, backgroundColor: theme.colors.card, padding: 16, marginBottom: 18 }}>
-                            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginBottom: 14 }}><View style={{ width: 36, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primarySoft }}><FileQuestion size={18} color={theme.colors.primary} /></View><Text style={{ flex: 1, fontFamily: 'System', fontWeight: '700', color: theme.colors.text.secondary, fontSize: 13, lineHeight: 18 }}>Tell Yaar what you need. The next screen only asks for missing specifications.</Text></View>
-                            <View style={{ flexDirection: 'row', gap: 8 }}>
-                                {['Describe', 'Locate', 'Review'].map((step, index) => <View key={step} style={{ flex: 1, minHeight: 42, borderRadius: 7, backgroundColor: index === 0 ? theme.colors.primarySoft : theme.colors.elevated, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: index === 0 ? theme.colors.primary : theme.colors.text.muted, fontFamily: 'System', fontWeight: '800', fontSize: 10, textTransform: 'uppercase' }}>{step}</Text></View>)}
-                            </View>
-                        </View>
-                        <FormField label="Requirement" value={message} onChangeText={setMessage} multiline placeholder="500 M8 x 25 SS304 hex bolts" helper={message.length > 0 && !hasRequirement ? 'Enter at least 3 characters.' : undefined} />
-                        <View style={{ marginBottom: 16 }}>
-                            <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.secondary, fontSize: 12, marginBottom: 8 }}>Current location</Text>
-                            {deliveryLocation ? <View style={{ minHeight: 62, marginBottom: 8, borderRadius: 7, borderWidth: 1, borderColor: theme.colors.success, backgroundColor: theme.colors.card, paddingHorizontal: 13, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 10 }}><CheckCircle2 size={18} color={theme.colors.success} /><View style={{ flex: 1 }}><Text numberOfLines={2} style={{ color: theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{deliveryLocation.label}</Text><Text style={{ color: theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 10, marginTop: 3 }}>Current location confirmed</Text></View></View> : null}
-                            <TouchableOpacity disabled={locating} onPress={useCurrentArea} style={{ minHeight: 48, borderRadius: 7, borderWidth: 1, borderColor: gps ? theme.colors.border.default : theme.colors.primary, backgroundColor: theme.colors.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                                <LocateFixed size={15} color={theme.colors.primary} />
-                                <Text style={{ color: theme.colors.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>{locating ? 'Getting precise location...' : gps ? 'Refresh current location' : 'Use current location'}</Text>
-                            </TouchableOpacity>
-                            <View style={{ flexDirection: 'row', gap: 7, marginTop: 8 }}><MapPin size={13} color={theme.colors.text.dim} /><Text style={{ flex: 1, color: theme.colors.text.dim, fontFamily: 'System', fontWeight: '400', fontSize: 11, lineHeight: 16 }}>Used for this request only to find suppliers inside their service radius.</Text></View>
-                        </View>
-                        <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.secondary, fontSize: 12, marginBottom: 8 }}>Product photos (optional)</Text>
-                        <View style={{ flexDirection: 'row', gap: 9, marginBottom: attachments.length ? 12 : 18 }}>
-                            <TouchableOpacity onPress={() => addAttachment('camera')} style={{ flex: 1, minHeight: 48, borderRadius: 7, borderWidth: 1, borderColor: theme.colors.border.default, backgroundColor: theme.colors.card, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
-                                <Camera size={15} color={theme.colors.text.primary} />
-                                <Text style={{ color: theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>Camera</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity onPress={() => addAttachment('library')} style={{ flex: 1, minHeight: 48, borderRadius: 7, borderWidth: 1, borderColor: theme.colors.border.default, backgroundColor: theme.colors.card, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
-                                <ImagePlus size={15} color={theme.colors.text.primary} />
-                                <Text style={{ color: theme.colors.text.primary, fontFamily: 'System', fontWeight: '700', fontSize: 12 }}>Gallery</Text>
-                            </TouchableOpacity>
-                        </View>
-                        {attachments.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>{attachments.map((asset, index) => <View key={`${asset.uri}-${index}`} style={{ width: 72, height: 72, borderRadius: 8, overflow: 'hidden', borderWidth: 1, borderColor: theme.colors.border.default, backgroundColor: theme.colors.elevated }}><Image source={{ uri: asset.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={150} /><TouchableOpacity accessibilityLabel="Remove photo" onPress={() => setAttachments(current => current.filter((_, itemIndex) => itemIndex !== index))} style={{ position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(0,0,0,0.72)', alignItems: 'center', justifyContent: 'center' }}><X size={13} color="#FFFFFF" /></TouchableOpacity></View>)}</View> : null}
-                        <Text style={{ fontFamily: 'System', fontWeight: '700', color: theme.colors.text.dim, fontSize: 10, textTransform: 'uppercase', marginBottom: 9 }}>Priority</Text>
-                        <SegmentedControl value={urgency} onChange={setUrgency} options={[{ value: 'normal', label: 'Standard' }, { value: 'urgent', label: 'Urgent' }]} />
-                        <Text style={{ marginTop: 18, marginBottom: 9, color: isFormReady ? theme.colors.success : theme.colors.text.dim, fontFamily: 'System', fontWeight: '500', fontSize: 11 }}>{isFormReady ? 'Ready to continue' : 'Add a requirement and confirm current location'}</Text>
-                        <ActionButton icon={Send} label="Continue to specifications" onPress={submit} loading={createMutation.isPending} disabled={!isFormReady} />
+            <SafeAreaView style={styles.safeArea} edges={standalone ? ['top', 'bottom'] : ['top']}>
+                <ChatHeader title="New sourcing request" subtitle="AI request assistant" onBack={standalone ? () => router.back() : undefined} />
+                <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+                    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.messages, !standalone && styles.tabMessages]}>
+                        <ChatBubble meta="Now">
+                            <Text style={styles.aiTitle}>What do you need sourced today?</Text>
+                            <Text style={styles.aiBody}>Describe it naturally, or add clear product photos. I’ll ask only for missing specifications.</Text>
+                        </ChatBubble>
+
+                        {attachments.length ? (
+                            <ChatBubble side="user" meta={`${attachments.length} photo${attachments.length === 1 ? '' : 's'} attached`} style={styles.mediaBubble}>
+                                <View style={styles.photoGrid}>
+                                    {attachments.map((asset, index) => (
+                                        <View key={`${asset.uri}-${index}`} style={styles.photoWrap}>
+                                            <Image source={{ uri: asset.uri }} style={styles.photo} contentFit="cover" transition={120} />
+                                            <TouchableOpacity accessibilityLabel="Remove photo" onPress={() => setAttachments(current => current.filter((_, itemIndex) => itemIndex !== index))} style={styles.removePhoto}>
+                                                <X size={12} color="#FFFFFF" />
+                                            </TouchableOpacity>
+                                        </View>
+                                    ))}
+                                </View>
+                            </ChatBubble>
+                        ) : null}
+
+                        {deliveryLocation ? (
+                            <ChatBubble side="user" meta="Delivery location">
+                                <View style={styles.locationBubble}>
+                                    <MapPin size={17} color={theme.colors.accent} />
+                                    <Text numberOfLines={2} style={styles.locationText}>{deliveryLocation.label}</Text>
+                                    <Check size={15} color={theme.colors.success} />
+                                </View>
+                            </ChatBubble>
+                        ) : null}
+
+                        <ChatBubble>
+                            <Text style={styles.aiBody}>Add a delivery location so I can match suppliers inside their service radius.</Text>
+                        </ChatBubble>
                     </ScrollView>
+
+                    {mediaOpen ? (
+                        <ChatPanel style={styles.mediaTray}>
+                            <View style={styles.trayHeader}>
+                                <Text style={styles.trayTitle}>Add to request</Text>
+                                <Text style={styles.trayMeta}>{attachments.length}/4 photos</Text>
+                            </View>
+                            <View style={styles.mediaActions}>
+                                <MediaAction icon={Camera} label="Camera" onPress={() => addAttachment('camera')} />
+                                <MediaAction icon={ImagePlus} label="Photos" onPress={() => addAttachment('library')} />
+                                <MediaAction icon={LocateFixed} label={locating ? 'Locating' : 'Location'} onPress={useCurrentArea} active={hasLocation} disabled={locating} />
+                            </View>
+                            <View style={styles.urgencyRow}>
+                                <View style={styles.urgencyLabel}><Zap size={14} color={theme.colors.text.dim} /><Text style={styles.urgencyText}>Priority</Text></View>
+                                {(['normal', 'urgent'] as Urgency[]).map(value => (
+                                    <TouchableOpacity key={value} onPress={() => setUrgency(value)} style={[styles.urgencyChoice, urgency === value && styles.urgencyChoiceActive]}>
+                                        <Text style={[styles.urgencyChoiceText, urgency === value && styles.urgencyChoiceTextActive]}>{value === 'normal' ? 'Standard' : 'Urgent'}</Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        </ChatPanel>
+                    ) : null}
+
+                    <ChatComposer
+                        value={message}
+                        onChangeText={setMessage}
+                        placeholder="Describe product, quantity, and specs"
+                        onAttach={() => setMediaOpen(value => !value)}
+                        onSend={submit}
+                        disabled={!hasRequirement}
+                        loading={createMutation.isPending}
+                    />
                 </KeyboardAvoidingView>
             </SafeAreaView>
         </Screen>
     );
 }
+
+function MediaAction({
+    icon: Icon,
+    label,
+    onPress,
+    active,
+    disabled,
+}: {
+    icon: typeof Camera;
+    label: string;
+    onPress: () => void;
+    active?: boolean;
+    disabled?: boolean;
+}) {
+    return (
+        <TouchableOpacity disabled={disabled} onPress={onPress} style={[styles.mediaAction, active && styles.mediaActionActive]}>
+            <View style={[styles.mediaActionIcon, active && styles.mediaActionIconActive]}>
+                <Icon size={19} color={active ? theme.colors.accent : theme.colors.text.primary} />
+            </View>
+            <Text numberOfLines={1} style={styles.mediaActionText}>{label}</Text>
+        </TouchableOpacity>
+    );
+}
+
+const styles = StyleSheet.create({
+    safeArea: { flex: 1 },
+    flex: { flex: 1 },
+    messages: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 8 },
+    tabMessages: { paddingBottom: 88 },
+    aiTitle: { color: theme.colors.text.primary, fontSize: 17, lineHeight: 22, fontWeight: '800', marginBottom: 5 },
+    aiBody: { color: theme.colors.text.secondary, fontSize: 13, lineHeight: 19, fontWeight: '500' },
+    mediaBubble: { maxWidth: '92%' },
+    photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+    photoWrap: { width: 78, height: 78, borderRadius: 7, overflow: 'hidden', backgroundColor: theme.colors.elevated },
+    photo: { width: '100%', height: '100%' },
+    removePhoto: { position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(0,0,0,0.72)', alignItems: 'center', justifyContent: 'center' },
+    locationBubble: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    locationText: { flex: 1, color: theme.colors.text.primary, fontSize: 12, lineHeight: 17, fontWeight: '700' },
+    mediaTray: { marginHorizontal: 12, marginBottom: 0, padding: 12, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+    trayHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
+    trayTitle: { color: theme.colors.text.primary, fontSize: 12, fontWeight: '800' },
+    trayMeta: { color: theme.colors.text.dim, fontSize: 10, fontWeight: '700' },
+    mediaActions: { flexDirection: 'row', gap: 8 },
+    mediaAction: { flex: 1, minWidth: 0, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.border.subtle, alignItems: 'center', gap: 5 },
+    mediaActionActive: { borderColor: theme.colors.accent, backgroundColor: theme.colors.accentSoft },
+    mediaActionIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: theme.colors.elevated, alignItems: 'center', justifyContent: 'center' },
+    mediaActionIconActive: { backgroundColor: '#FFFFFF' },
+    mediaActionText: { color: theme.colors.text.secondary, fontSize: 10, fontWeight: '700' },
+    urgencyRow: { minHeight: 42, borderTopWidth: 1, borderTopColor: theme.colors.border.subtle, marginTop: 10, paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 7 },
+    urgencyLabel: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+    urgencyText: { color: theme.colors.text.muted, fontSize: 11, fontWeight: '700' },
+    urgencyChoice: { minHeight: 34, borderRadius: 7, borderWidth: 1, borderColor: theme.colors.border.default, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+    urgencyChoiceActive: { borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft },
+    urgencyChoiceText: { color: theme.colors.text.muted, fontSize: 11, fontWeight: '800' },
+    urgencyChoiceTextActive: { color: theme.colors.primary },
+});

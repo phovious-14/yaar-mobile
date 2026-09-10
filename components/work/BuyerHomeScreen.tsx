@@ -9,6 +9,7 @@ import { buyerWorkflowState, workflowLabel, workflowTone } from '../../lib/workf
 import type { Inquiry, WorkflowState } from '../../types';
 import Theme from '../../constants/Theme';
 import { useAuth } from '../providers/AuthProvider';
+import { BrandLogo } from './BrandLogo';
 import { EmptyState, ErrorState, Screen, SectionTitle, StatusBadge } from './DesignSystem';
 import { ActionRow, LiveProgress, type ProgressStep } from './LiveWork';
 
@@ -41,7 +42,7 @@ function actionLabel(item: Inquiry) {
 function BuyerHeader({ name, onNotifications }: { name?: string | null; onNotifications: () => void }) {
     const initials = (name || 'Buyer').split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
     return <View style={{ minHeight: 84, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle, backgroundColor: Theme.colors.canvas }}>
-        <View style={{ width: 42, height: 42, borderRadius: 8, backgroundColor: Theme.colors.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900' }}>Y</Text></View>
+        <BrandLogo size={42} />
         <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: Theme.colors.text.primary, fontSize: 15, fontWeight: '800' }}>{name || 'Buyer workspace'}</Text><Text style={{ color: Theme.colors.text.dim, fontSize: 11, marginTop: 3, fontWeight: '700', textTransform: 'uppercase' }}>Sourcing desk</Text></View>
         <TouchableOpacity accessibilityLabel="Open activity inbox" onPress={onNotifications} style={{ width: 44, height: 44, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: Theme.colors.card, borderWidth: 1, borderColor: Theme.colors.border.default }}><Bell size={19} color={Theme.colors.text.primary} /></TouchableOpacity>
         <View style={{ width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: Theme.colors.primarySoft }}><Text style={{ color: Theme.colors.primary, fontSize: 12, fontWeight: '900' }}>{initials}</Text></View>
