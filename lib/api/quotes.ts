@@ -10,6 +10,7 @@ export interface SubmitQuoteParams {
     deliveryTime: string;
     notes?: string;
     idempotencyKey: string;
+    routeId?: string;
 }
 
 export async function submitQuote(params: SubmitQuoteParams) {

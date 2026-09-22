@@ -1,5 +1,6 @@
 import { Phone, ShieldCheck } from 'lucide-react-native';
-import { Linking, Text, View } from 'react-native';
+import { Linking, View } from 'react-native';
+import { Text } from '@/components/ui/Typography';
 import Theme from '../../constants/Theme';
 import { ActionButton } from './DesignSystem';
 

@@ -1,3 +1,5 @@
+import { spaceGroteskFont } from './Typography';
+
 const theme = {
     colors: {
         background: '#F7F7F5',
@@ -9,6 +11,8 @@ const theme = {
         // Brand and workflow colors
         primary: '#F4511E',
         primarySoft: '#FFF0EA',
+        actionPrimary: '#C9340D',
+        onAction: '#FFFFFF',
         secondary: '#15171A',
         accent: '#087F8C',
         accentSoft: '#E8F5F6',
@@ -43,8 +47,9 @@ const theme = {
     spacing: { px: 1, 0.25: 1, 0.5: 2, 1: 4, 1.25: 5, 1.5: 6, 2: 8, 2.5: 10, 3: 12, 3.5: 14, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 },
     typography: {
         fontFamily: {
-            syne: 'System', outfit: 'System', outfitMedium: 'System', outfitBold: 'System', outfitBlack: 'System',
-            spaceGrotesk: 'System', spaceGroteskBold: 'System',
+            sans: spaceGroteskFont(),
+            syne: spaceGroteskFont(), outfit: spaceGroteskFont(), outfitMedium: spaceGroteskFont('500'), outfitBold: spaceGroteskFont('700'), outfitBlack: spaceGroteskFont('700'),
+            spaceGrotesk: spaceGroteskFont(), spaceGroteskBold: spaceGroteskFont('700'),
         },
         fontSize: { xs: 10, sm: 12, base: 14, lg: 16, xl: 18, '2xl': 24, '3xl': 32, '4xl': 48 },
     },

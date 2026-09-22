@@ -1,24 +1,16 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, CheckSquare2, MessageCircle, ShieldCheck, Square } from 'lucide-react-native';
+import { ArrowLeft, MessageCircle, ShieldCheck } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import {
-    ActivityIndicator,
-    KeyboardAvoidingView,
-    Linking,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Typography';
+import { Button, Checkbox, IconButton, TextInput, TouchableRipple } from 'react-native-paper';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { toast } from '../../components/providers/ToastProvider';
 import { BrandLogo } from '../../components/work/BrandLogo';
+import { AuthTemplate } from '../../components/work/ScreenTemplates';
 import { YaarRole } from '../../lib/auth/session';
 import { isValidIndianMobile, normalizePhone } from '../../lib/utils/phone';
+import Theme from '../../constants/Theme';
 
 type Stage = 'phone' | 'otp';
 
@@ -101,18 +93,15 @@ export default function PhoneAuthScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-            <KeyboardAvoidingView
-                style={styles.flex}
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            >
+        <AuthTemplate>
                 <View style={styles.header}>
-                    <Pressable
+                    <IconButton
+                        icon={({ size, color }) => <ArrowLeft size={size} color={color} />}
+                        iconColor={Theme.colors.text.primary}
+                        size={22}
                         onPress={() => (stage === 'otp' ? setStage('phone') : router.back())}
-                        hitSlop={12}
-                    >
-                        <ArrowLeft size={24} color="#15171A" />
-                    </Pressable>
+                        accessibilityLabel="Go back"
+                    />
                 </View>
 
                 <ScrollView
@@ -144,16 +133,19 @@ export default function PhoneAuthScreen() {
                     {stage === 'phone' ? (
                         <>
                             <Text style={styles.label}>WhatsApp number</Text>
-                            <View style={styles.inputWrap}>
-                                <Text style={styles.prefix}>+91</Text>
+                            <View style={styles.phoneRow}>
+                                <View style={styles.countryCode}><Text style={styles.prefix}>+91</Text></View>
                                 <TextInput
+                                    mode="outlined"
                                     value={rawPhone}
                                     onChangeText={setRawPhone}
                                     placeholder="98765 43210"
-                                    placeholderTextColor="#7D8794"
                                     keyboardType="phone-pad"
                                     maxLength={15}
-                                    style={styles.input}
+                                    outlineColor={Theme.colors.border.default}
+                                    activeOutlineColor={Theme.colors.accent}
+                                    textColor={Theme.colors.text.primary}
+                                    style={styles.phoneInput}
                                     onFocus={() => revealInput(170)}
                                     autoFocus
                                 />
@@ -165,66 +157,63 @@ export default function PhoneAuthScreen() {
                         </>
                     ) : (
                         <>
-                            <View style={styles.inputWrap}>
-                                <TextInput
-                                    value={otp}
-                                    onChangeText={setOtp}
-                                    placeholder="6-digit code"
-                                    placeholderTextColor="#7D8794"
-                                    keyboardType="number-pad"
-                                    autoComplete="one-time-code"
-                                    textContentType="oneTimeCode"
-                                    accessibilityLabel="WhatsApp verification code"
-                                    maxLength={6}
-                                    style={[styles.input, styles.otpInput]}
-                                    onFocus={() => revealInput(150)}
-                                    autoFocus
-                                />
-                            </View>
-                            <Pressable
+                            <TextInput
+                                mode="outlined"
+                                label="WhatsApp verification code"
+                                value={otp}
+                                onChangeText={setOtp}
+                                placeholder="6-digit code"
+                                keyboardType="number-pad"
+                                autoComplete="one-time-code"
+                                textContentType="oneTimeCode"
+                                accessibilityLabel="WhatsApp verification code"
+                                maxLength={6}
+                                outlineColor={Theme.colors.border.default}
+                                activeOutlineColor={Theme.colors.accent}
+                                textColor={Theme.colors.text.primary}
+                                style={styles.otpInput}
+                                contentStyle={styles.otpInputContent}
+                                onFocus={() => revealInput(150)}
+                                autoFocus
+                            />
+                            <TouchableRipple
                                 accessibilityRole="checkbox"
                                 accessibilityLabel="Accept Yaar Privacy Policy and Terms"
                                 accessibilityState={{ checked: privacyConsentAccepted }}
                                 onPress={() => setPrivacyConsentAccepted(value => !value)}
-                                style={({ pressed }) => [
-                                    styles.consentRow,
-                                    privacyConsentAccepted && styles.consentRowChecked,
-                                    pressed && styles.consentRowPressed,
-                                ]}
+                                style={[styles.consentRow, privacyConsentAccepted && styles.consentRowChecked]}
                             >
-                                {privacyConsentAccepted ? <CheckSquare2 size={24} color="#F4511E" /> : <Square size={24} color="#3F4650" />}
-                                <Text style={styles.consentText}>
-                                    I agree to Yaar&apos;s <Text style={styles.link} onPress={() => Linking.openURL('https://www.yaar.buzz/privacy-policy')}>Privacy Policy</Text> and <Text style={styles.link} onPress={() => Linking.openURL('https://www.yaar.buzz/terms')}>Terms</Text>.
-                                </Text>
-                            </Pressable>
+                                <View style={styles.consentContent}>
+                                    <Checkbox.Android status={privacyConsentAccepted ? 'checked' : 'unchecked'} color={Theme.colors.primary} uncheckedColor={Theme.colors.text.secondary} />
+                                    <Text style={styles.consentText}>
+                                        I agree to Yaar&apos;s <Text style={styles.link} onPress={() => Linking.openURL('https://www.yaar.buzz/privacy-policy')}>Privacy Policy</Text> and <Text style={styles.link} onPress={() => Linking.openURL('https://www.yaar.buzz/terms')}>Terms</Text>.
+                                    </Text>
+                                </View>
+                            </TouchableRipple>
                         </>
                     )}
 
-                    <Pressable
-                        style={[
-                            styles.btn,
-                            (submitting || (stage === 'otp' && (!privacyConsentAccepted || !/^\d{6}$/.test(otp.trim())))) && styles.btnDisabled,
-                        ]}
+                    <Button
+                        mode="contained"
+                        buttonColor={Theme.colors.primary}
+                        textColor="#FFFFFF"
+                        loading={submitting}
                         disabled={submitting || (stage === 'otp' && (!privacyConsentAccepted || !/^\d{6}$/.test(otp.trim())))}
                         onPress={stage === 'phone' ? handleSendOtp : handleVerify}
+                        contentStyle={styles.btnContent}
+                        labelStyle={styles.btnText}
+                        style={styles.btn}
                     >
-                        {submitting ? (
-                            <ActivityIndicator color="#fff" />
-                        ) : (
-                            <Text style={styles.btnText}>
-                                {stage === 'phone' ? 'Send WhatsApp code' : 'Verify and continue'}
-                            </Text>
-                        )}
-                    </Pressable>
+                        {stage === 'phone' ? 'Send WhatsApp code' : 'Verify and continue'}
+                    </Button>
 
                     {stage === 'otp' && (
-                        <Pressable onPress={handleSendOtp} disabled={submitting || resendSeconds > 0} style={styles.resend}>
-                            <Text style={styles.resendText}>{resendSeconds > 0 ? `Send again in ${resendSeconds}s` : 'Send a new WhatsApp code'}</Text>
-                        </Pressable>
+                        <Button mode="text" compact onPress={handleSendOtp} disabled={submitting || resendSeconds > 0} style={styles.resend} labelStyle={styles.resendText}>
+                            {resendSeconds > 0 ? `Send again in ${resendSeconds}s` : 'Send a new WhatsApp code'}
+                        </Button>
                     )}
                 </ScrollView>
-            </KeyboardAvoidingView>
-        </SafeAreaView>
+        </AuthTemplate>
     );
 }
 
@@ -256,41 +245,27 @@ const styles = StyleSheet.create({
         lineHeight: 22,
         marginBottom: 32,
     },
-    inputWrap: {
+    phoneRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
-        borderColor: '#DDE1E6',
-        borderRadius: 8,
-        backgroundColor: '#FFFFFF',
-        paddingHorizontal: 16,
-        height: 56,
+        gap: 8,
         marginBottom: 20,
     },
+    countryCode: { height: 56, minWidth: 66, borderWidth: 1, borderColor: Theme.colors.border.default, borderRadius: 8, backgroundColor: Theme.colors.card, alignItems: 'center', justifyContent: 'center' },
     prefix: {
         fontFamily: 'System', fontWeight: '700',
         fontSize: 16,
-        color: '#15171A',
-        marginRight: 10,
+        color: Theme.colors.text.primary,
     },
-    input: {
-        flex: 1,
-        fontFamily: 'System', fontWeight: '700',
-        fontSize: 16,
-        color: '#15171A',
-    },
-    otpInput: { textAlign: 'center' },
+    phoneInput: { flex: 1, height: 56, backgroundColor: Theme.colors.card, fontSize: 16 },
+    otpInput: { height: 58, backgroundColor: Theme.colors.card, marginBottom: 20 },
+    otpInputContent: { textAlign: 'center', fontWeight: '700', letterSpacing: 3 },
     btn: {
-        height: 54,
-        backgroundColor: '#F4511E',
         borderRadius: 8,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
-    btnDisabled: { opacity: 0.6 },
+    btnContent: { minHeight: 54 },
     btnText: {
         fontFamily: 'System', fontWeight: '700',
-        color: '#fff',
         fontSize: 16,
         letterSpacing: 0,
     },
@@ -325,9 +300,6 @@ const styles = StyleSheet.create({
         lineHeight: 18,
     },
     consentRow: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 10,
         minHeight: 60,
         borderWidth: 1,
         borderColor: '#DDE1E6',
@@ -336,11 +308,11 @@ const styles = StyleSheet.create({
         padding: 14,
         marginBottom: 20,
     },
+    consentContent: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
     consentRowChecked: {
         borderColor: '#F7B29C',
         backgroundColor: '#FFF7F4',
     },
-    consentRowPressed: { opacity: 0.78 },
     consentText: {
         flex: 1,
         color: '#68717D',

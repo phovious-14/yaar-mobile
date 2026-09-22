@@ -17,7 +17,15 @@ const buyerFallback: Partial<Record<InquiryStatus, WorkflowState>> = {
 };
 
 export function buyerWorkflowState(item: Inquiry): WorkflowState {
+    if (buyerHasNoSuppliers(item)) return 'no_suppliers_found';
     return item.workflow_state || buyerFallback[item.status] || 'closed';
+}
+
+export function buyerHasNoSuppliers(item: Inquiry): boolean {
+    const metadata = item.metadata_json || {};
+    return item.workflow_state === 'no_suppliers_found'
+        || metadata.routing_outcome === 'no_suppliers_found'
+        || metadata.no_suppliers_found === true;
 }
 
 export function supplierWorkflowState(item: Inquiry): WorkflowState {
@@ -32,13 +40,15 @@ export function supplierWorkflowState(item: Inquiry): WorkflowState {
 }
 
 export function workflowLabel(item: Inquiry): string {
+    if (buyerHasNoSuppliers(item)) return 'No supplier found';
     if (item.workflow_label) return item.workflow_label;
-    const state = item.workflow_state || (item.route_id || item.route_status ? supplierWorkflowState(item) : buyerWorkflowState(item));
+    const state = item.route_id || item.route_status ? supplierWorkflowState(item) : buyerWorkflowState(item);
     return ({
         needs_details: 'Needs details',
         team_review: 'Yaar team review',
         ready_to_send: 'Ready to send',
         matching: 'Finding quotes',
+        no_suppliers_found: 'No supplier found',
         quotes_ready: 'Quotes ready',
         confirmed: 'Supplier confirmed',
         response_needed: 'Response needed',
@@ -51,9 +61,10 @@ export function workflowLabel(item: Inquiry): string {
 }
 
 export function workflowTone(item: Inquiry): WorkflowTone {
+    if (buyerHasNoSuppliers(item)) return 'action';
     if (item.workflow_tone) return item.workflow_tone;
-    const state = item.workflow_state || (item.route_id || item.route_status ? supplierWorkflowState(item) : buyerWorkflowState(item));
-    if (['needs_details', 'ready_to_send', 'response_needed'].includes(state)) return 'action';
+    const state = item.route_id || item.route_status ? supplierWorkflowState(item) : buyerWorkflowState(item);
+    if (['needs_details', 'ready_to_send', 'response_needed', 'no_suppliers_found'].includes(state)) return 'action';
     if (['team_review', 'matching', 'quote_submitted'].includes(state)) return 'routing';
     if (['quotes_ready', 'won'].includes(state)) return 'ready';
     if (state === 'confirmed') return 'locked';

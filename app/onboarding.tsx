@@ -2,9 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { ListChecks, MessageSquareText, PackageCheck } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui/Typography';
 import { useAuth } from '../components/providers/AuthProvider';
+import { MotionPressable, MotionView } from '../components/ui/Motion';
 import { BrandLogo } from '../components/work/BrandLogo';
+import { OnboardingTemplate } from '../components/work/ScreenTemplates';
 import theme from '../constants/Theme';
 
 const ONBOARDING_KEY = '@yaar_has_seen_onboarding';
@@ -27,19 +30,19 @@ export default function Onboarding() {
     const slide = slides[index];
 
     return (
-        <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-            <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 130 }}>
+        <OnboardingTemplate>
+            <MotionView key={slide.id} style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 130 }}>
                 <BrandLogo size={72} style={{ marginBottom: 22 }} />
                 <View style={{ width: 44, height: 44, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.border.default, backgroundColor: theme.colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
                     <slide.Icon size={22} color={theme.colors.primary} />
                 </View>
                 <Text style={{ fontFamily: 'System', fontWeight: '800', color: theme.colors.text.primary, fontSize: 30, lineHeight: 37, marginBottom: 14 }}>{slide.title}</Text>
                 <Text style={{ fontFamily: 'System', fontWeight: '400', color: theme.colors.text.muted, fontSize: 15, lineHeight: 23 }}>{slide.body}</Text>
-            </View>
+            </MotionView>
             <View style={{ position: 'absolute', left: 30, right: 30, bottom: 42 }}>
                 <View style={{ flexDirection: 'row', gap: 6, marginBottom: 18 }}>{slides.map((slide, slideIndex) => <View key={slide.id} style={{ height: 3, flex: 1, backgroundColor: slideIndex <= index ? theme.colors.primary : theme.colors.border.default }} />)}</View>
-                <Pressable onPress={index === slides.length - 1 ? finish : () => setIndex(current => current + 1)} style={{ height: 52, borderRadius: 8, backgroundColor: theme.colors.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#FFFFFF', fontFamily: 'System', fontWeight: '700', fontSize: 14 }}>{index === slides.length - 1 ? 'Continue with WhatsApp' : 'Next'}</Text></Pressable>
+                <MotionPressable onPress={index === slides.length - 1 ? finish : () => setIndex(current => current + 1)} style={{ height: 52, borderRadius: 8, backgroundColor: theme.colors.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#FFFFFF', fontFamily: 'System', fontWeight: '700', fontSize: 14 }}>{index === slides.length - 1 ? 'Continue with WhatsApp' : 'Next'}</Text></MotionPressable>
             </View>
-        </View>
+        </OnboardingTemplate>
     );
 }

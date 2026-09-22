@@ -1,12 +1,25 @@
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
+import {
+    SpaceGrotesk_300Light,
+    SpaceGrotesk_400Regular,
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
+    useFonts,
+} from '@expo-google-fonts/space-grotesk';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { PaperProvider } from 'react-native-paper';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { ToastProvider } from '@/components/providers/ToastProvider';
 import { usePushNotifications } from '@/hooks/use-push-notifications';
 import Theme from '@/constants/Theme';
+import paperTheme from '@/constants/PaperTheme';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -16,6 +29,8 @@ const queryClient = new QueryClient({
         },
     },
 });
+
+SplashScreen.preventAutoHideAsync();
 
 function AppNavigator() {
     usePushNotifications();
@@ -36,5 +51,33 @@ function AppNavigator() {
 }
 
 export default function Layout() {
-    return <GestureHandlerRootView style={{ flex: 1 }}><QueryClientProvider client={queryClient}><AuthProvider><ToastProvider><AppNavigator /></ToastProvider></AuthProvider></QueryClientProvider></GestureHandlerRootView>;
+    const [fontsLoaded, fontError] = useFonts({
+        SpaceGrotesk_300Light,
+        SpaceGrotesk_400Regular,
+        SpaceGrotesk_500Medium,
+        SpaceGrotesk_600SemiBold,
+        SpaceGrotesk_700Bold,
+    });
+
+    useEffect(() => {
+        if (fontsLoaded || fontError) SplashScreen.hideAsync();
+    }, [fontsLoaded, fontError]);
+
+    if (!fontsLoaded && !fontError) return null;
+
+    return (
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <BottomSheetModalProvider>
+                <QueryClientProvider client={queryClient}>
+                    <PaperProvider theme={paperTheme}>
+                        <AuthProvider>
+                            <ToastProvider>
+                                <AppNavigator />
+                            </ToastProvider>
+                        </AuthProvider>
+                    </PaperProvider>
+                </QueryClientProvider>
+            </BottomSheetModalProvider>
+        </GestureHandlerRootView>
+    );
 }

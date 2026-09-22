@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui/Typography';
 
 import Theme from '../../constants/Theme';
 import { mobileAssetSource } from '../../lib/api/mobile-client';

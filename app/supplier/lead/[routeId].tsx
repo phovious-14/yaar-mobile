@@ -3,12 +3,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ban, Check, CheckCircle2, Clock3, MapPin, Pencil, Send, Share2 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Platform, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/Typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useToast } from '../../../components/providers/ToastProvider';
+import { MotionPressable } from '../../../components/ui/Motion';
 import { AttachmentGrid } from '../../../components/work/AttachmentGrid';
-import { ChatBubble, ChatDock, ChatHeader, ChatPanel, ChatProgress } from '../../../components/work/ChatUI';
+import { ChatBubble, ChatHeader, ChatPanel, ChatProgress, ChatThinkingIndicator, ConversationSkeleton } from '../../../components/work/ChatUI';
 import { ActionButton, ChannelBadge, ErrorState, FormField, Screen, StatusBadge } from '../../../components/work/DesignSystem';
 import { SharedContactCard } from '../../../components/work/SharedContactCard';
 import Theme from '../../../constants/Theme';
@@ -48,10 +50,10 @@ function ChoiceRow({ values, selected, onSelect }: { values: string[]; selected:
             {values.map(value => {
                 const active = selected === value;
                 return (
-                    <TouchableOpacity key={value} onPress={() => onSelect(value)} style={[styles.choice, active && styles.choiceActive]}>
+                    <MotionPressable key={value} onPress={() => onSelect(value)} style={[styles.choice, active && styles.choiceActive]}>
                         {active ? <Check size={13} color={Theme.colors.primary} strokeWidth={3} /> : null}
                         <Text style={[styles.choiceText, active && styles.choiceTextActive]}>{value}</Text>
-                    </TouchableOpacity>
+                    </MotionPressable>
                 );
             })}
         </View>
@@ -104,7 +106,7 @@ export default function SupplierLeadDetail() {
 
     const sendQuote = async () => {
         const amount = Number(price);
-        if (!lead || !amount || amount <= 0) {
+        if (!lead || !Number.isFinite(amount) || amount <= 0 || !eta.trim()) {
             showToast({ message: 'Enter a valid price.', type: 'error' });
             return;
         }
@@ -113,13 +115,12 @@ export default function SupplierLeadDetail() {
             quoteIdentity.current = { fingerprint, key: `app-quote-${Date.now()}-${Math.random().toString(36).slice(2, 12)}` };
         }
         try {
-            await submitQuote.mutateAsync({ inquiryId: lead.id, price: amount, unit, availability: stock, deliveryTime: eta, notes: notes.trim(), idempotencyKey: quoteIdentity.current.key });
+            await submitQuote.mutateAsync({ inquiryId: lead.id, routeId, price: amount, unit, availability: stock, deliveryTime: eta, notes: notes.trim(), idempotencyKey: quoteIdentity.current.key });
             setEditingQuote(false);
-            await query.refetch();
-            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
             showToast({ message: existingQuote ? 'Quote updated for the buyer.' : 'Quote submitted to the buyer.', type: 'success' });
         } catch (error: any) {
-            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined);
             showToast({ message: error?.message || 'Could not submit quote', type: 'error' });
         }
     };
@@ -131,12 +132,12 @@ export default function SupplierLeadDetail() {
             { text: 'Decline', style: 'destructive', onPress: async () => {
                 try {
                     await declineRoute(routeId!);
-                    await Haptics.selectionAsync();
+                    void Haptics.selectionAsync().catch(() => undefined);
                     logYaarEvent('route_declined');
                     showToast({ message: 'Lead declined.', type: 'info' });
                     router.replace('/supplier/(tabs)/leads' as any);
                 } catch (error: any) {
-                    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+                    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined);
                     showToast({ message: error?.message || 'Could not decline lead', type: 'error' });
                 }
             } },
@@ -160,13 +161,13 @@ export default function SupplierLeadDetail() {
         }
     };
 
-    if (!isPreview && query.isLoading) return <Screen><View style={styles.center}><Text style={styles.loadingText}>Opening lead...</Text></View></Screen>;
+    if (!isPreview && query.isLoading) return <Screen><SafeAreaView style={styles.flex} edges={['top', 'bottom']}><ChatHeader title="Supplier lead" onBack={() => router.back()} /><ConversationSkeleton label="Opening matched request" /></SafeAreaView></Screen>;
     if ((!isPreview && query.isError) || !lead) return <Screen><SafeAreaView style={styles.flex}><ErrorState message={query.error?.message || 'Lead unavailable'} onRetry={() => query.refetch()} /></SafeAreaView></Screen>;
 
     const state = supplierWorkflowState(lead);
     const closed = lead.can_quote === false || ['won', 'closed'].includes(state);
     const won = state === 'won';
-    const headerTitle = won ? 'Quote won' : existingQuote ? 'Quote submitted' : 'Matched buyer request';
+    const headerTitle = won ? 'Quote won' : existingQuote ? 'Quote submitted' : 'New lead';
     const progress = [
         { label: 'Lead received', complete: true },
         { label: 'Quote submitted', complete: Boolean(existingQuote), active: !existingQuote && !closed },
@@ -228,23 +229,19 @@ export default function SupplierLeadDetail() {
                         </>
                     ) : !closed ? (
                         <>
-                            <ChatBubble>
-                                <Text style={styles.assistantText}>Add your commercial terms. The buyer will compare price, stock, and delivery.</Text>
-                            </ChatBubble>
                             <ChatPanel style={styles.quoteForm}>
-                                <View style={styles.panelHeader}><Text style={styles.panelTitle}>{existingQuote ? 'Edit your quote' : 'Prepare quote'}</Text><Text style={styles.panelMeta}>INR</Text></View>
+                                <View style={styles.panelHeader}><Text style={styles.panelTitle}>{existingQuote ? 'Edit your quote' : 'Send your quote'}</Text><Text style={styles.panelMeta}>INR</Text></View>
                                 <View style={styles.formContent}>
-                                    <FormField label="Price" value={price} onChangeText={setPrice} keyboardType="numeric" placeholder="450" />
-                                    <Text style={styles.fieldLabel}>Price unit</Text>
+                                    <FormField label="Price per unit (Rs)" value={price} onChangeText={setPrice} keyboardType="numeric" placeholder="e.g. 4.10" />
+                                    <Text style={styles.fieldLabel}>Unit</Text>
                                     <ChoiceRow values={units} selected={unit} onSelect={setUnit} />
-                                    <Text style={styles.fieldLabel}>Availability</Text>
+                                    <Text style={styles.fieldLabel}>Stock available</Text>
                                     <ChoiceRow values={stockOptions} selected={stock} onSelect={setStock} />
-                                    <Text style={styles.fieldLabel}>Delivery time</Text>
-                                    <ChoiceRow values={etaOptions} selected={eta} onSelect={setEta} />
-                                    <View style={styles.fieldSpacer} />
-                                    <FormField label="Delivery override" value={eta} onChangeText={setEta} placeholder="Example: 10 working days" />
-                                    <FormField label="Commercial notes" value={notes} onChangeText={setNotes} multiline placeholder="Taxes, freight, validity, material standard, or stock notes" />
-                                    <ActionButton label={existingQuote ? 'Update quote' : 'Submit quote'} icon={Send} onPress={sendQuote} loading={submitQuote.isPending} disabled={!price.trim()} />
+                                    <Text style={styles.fieldLabel}>Dispatch time</Text>
+                                    <ChoiceRow values={[...etaOptions, 'Custom']} selected={etaOptions.includes(eta) ? eta : 'Custom'} onSelect={value => setEta(value === 'Custom' ? '' : value)} />
+                                    {!etaOptions.includes(eta) ? <FormField label="Custom dispatch time" value={eta} onChangeText={setEta} placeholder="e.g. 10 working days" /> : null}
+                                    <FormField label="Notes (optional)" value={notes} onChangeText={setNotes} multiline placeholder="GST, freight, validity, or material details" />
+                                    <ActionButton label={existingQuote ? 'Update quote' : 'Send quote to buyer'} icon={Send} onPress={sendQuote} loading={submitQuote.isPending} disabled={!price.trim() || !eta.trim()} />
                                     {existingQuote ? <View style={styles.secondaryAction}><ActionButton label="Cancel edit" tone="secondary" onPress={() => setEditingQuote(false)} /></View> : <TouchableOpacity onPress={decline} style={styles.declineAction}><Ban size={16} color={Theme.colors.danger} /><Text style={styles.declineText}>Decline / no stock</Text></TouchableOpacity>}
                                 </View>
                             </ChatPanel>
@@ -252,13 +249,9 @@ export default function SupplierLeadDetail() {
                     ) : (
                         <ChatPanel style={styles.closedPanel}><Text style={styles.panelTitle}>{won ? 'Quote accepted' : 'Lead closed'}</Text><Text style={styles.panelBody}>{won ? 'The buyer contact is available above for fulfilment coordination.' : 'This lead no longer accepts supplier responses and remains in your history.'}</Text></ChatPanel>
                     )}
+                    {submitQuote.isPending ? <ChatThinkingIndicator label="Sending your quote to the buyer" /> : null}
                 </ScrollView>
 
-                {!existingQuote && !closed ? (
-                    <ChatDock label="Review the buyer RFQ before quoting" actionLabel="Submit quote" onPress={sendQuote} loading={submitQuote.isPending} />
-                ) : (
-                    <ChatDock label={won ? 'Buyer contact unlocked for fulfilment' : closed ? 'This lead is closed' : 'Waiting for the buyer’s decision'} />
-                )}
             </SafeAreaView>
         </Screen>
     );

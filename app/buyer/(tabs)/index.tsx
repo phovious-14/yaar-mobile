@@ -1,1 +1,1 @@
-export { default } from '../../../components/work/BuyerHomeScreen';
+export { default } from '../../../components/work/CreateRequestScreen';

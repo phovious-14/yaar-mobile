@@ -1,5 +1,6 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { Text } from '@/components/ui/Typography';
 import { useAuth } from '../../components/providers/AuthProvider';
 import { useInquiry } from '../../hooks/use-inquiries';
 

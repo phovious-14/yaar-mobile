@@ -1,19 +1,19 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Bell, Clock3, MapPin, PackageSearch, Send, Trophy } from 'lucide-react-native';
-import { ActivityIndicator, RefreshControl, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { Bell, ChevronRight, Clock3, PackageSearch, Trophy } from 'lucide-react-native';
+import { RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/Typography';
+import { ActivityIndicator, Switch } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSupplierLeads } from '../../hooks/use-inquiries';
 import { useProfile, useUpdateProfile } from '../../hooks/use-profile';
-import { ResolvedLocationText } from '../../hooks/use-resolved-address';
-import { supplierWorkflowState, workflowLabel, workflowTone } from '../../lib/workflow-state';
+import { supplierWorkflowState, workflowLabel } from '../../lib/workflow-state';
 import type { Inquiry } from '../../types';
 import Theme from '../../constants/Theme';
 import { useAuth } from '../providers/AuthProvider';
 import { useToast } from '../providers/ToastProvider';
 import { BrandLogo } from './BrandLogo';
-import { EmptyState, ErrorState, Screen, SectionTitle, StatusBadge } from './DesignSystem';
-import { LiveProgress } from './LiveWork';
+import { EmptyState, ErrorState, Screen, SectionTitle } from './DesignSystem';
 
 function productTitle(item: Inquiry) {
     return String(item.metadata_json?.product_name || item.structured_json?.product || item.raw_message || 'Matched request');
@@ -38,9 +38,7 @@ export default function SupplierHomeScreen() {
     const updateProfile = useUpdateProfile();
     const leads = leadsQuery.data || [];
     const newLeads = leads.filter(item => supplierWorkflowState(item) === 'response_needed');
-    const quoted = leads.filter(item => supplierWorkflowState(item) === 'quote_submitted');
-    const won = leads.filter(item => supplierWorkflowState(item) === 'won');
-    const priority = newLeads[0] || quoted[0];
+    const orderedLeads = [...newLeads, ...leads.filter(item => supplierWorkflowState(item) !== 'response_needed')];
     const accepting = profileQuery.data?.accepting_leads !== false;
 
     const setAccepting = async (value: boolean) => {
@@ -61,32 +59,19 @@ export default function SupplierHomeScreen() {
     return <Screen><StatusBar style="dark" /><SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <SupplierHeader name={profileQuery.data?.business_name || user?.name} onNotifications={() => router.push('/supplier/(tabs)/inbox' as any)} />
         {loading ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={Theme.colors.primary} /></View> : leadsQuery.isError ? <ErrorState message={leadsQuery.error?.message} onRetry={() => leadsQuery.refetch()} /> : <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={Theme.colors.primary} colors={[Theme.colors.primary]} />} contentContainerStyle={{ padding: 20, paddingBottom: 116 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18, gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: Theme.colors.text.primary, fontSize: 31, lineHeight: 36, fontWeight: '900' }}>Today</Text><Text style={{ color: newLeads.length ? Theme.colors.primary : Theme.colors.text.muted, fontSize: 12, marginTop: 5, fontWeight: '600' }}>{newLeads.length ? `${newLeads.length} matched lead${newLeads.length === 1 ? '' : 's'} need a response` : 'Your lead desk is clear'}</Text></View><View style={{ minHeight: 46, paddingLeft: 12, paddingRight: 2, borderRadius: 8, borderWidth: 1, borderColor: Theme.colors.border.default, backgroundColor: Theme.colors.card, flexDirection: 'row', alignItems: 'center', gap: 9 }}><Text style={{ color: accepting ? Theme.colors.success : Theme.colors.text.dim, fontSize: 11, fontWeight: '800' }}>{accepting ? 'Available' : 'Paused'}</Text><Switch value={accepting} onValueChange={setAccepting} disabled={updateProfile.isPending} trackColor={{ false: Theme.colors.border.medium, true: 'rgba(21,128,61,0.34)' }} thumbColor={accepting ? Theme.colors.success : Theme.colors.text.dim} /></View></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: Theme.colors.text.primary, fontSize: 24, lineHeight: 29, fontWeight: '900' }}>{newLeads.length ? `${newLeads.length} lead${newLeads.length === 1 ? '' : 's'} need response` : 'Your lead desk is clear'}</Text><Text style={{ color: Theme.colors.text.muted, fontSize: 12, lineHeight: 17, marginTop: 5 }}>Matched requests from buyers in your service area</Text></View><View style={{ alignItems: 'center' }}><Switch value={accepting} onValueChange={setAccepting} disabled={updateProfile.isPending} color={Theme.colors.success} /><Text style={{ color: accepting ? Theme.colors.success : Theme.colors.text.dim, fontSize: 11, fontWeight: '700' }}>{accepting ? 'Available' : 'Paused'}</Text></View></View>
 
-            <View style={{ flexDirection: 'row', borderRadius: 8, overflow: 'hidden', borderWidth: 1, borderColor: Theme.colors.border.default, backgroundColor: Theme.colors.card, marginBottom: 18 }}>
-                {[{ label: 'Need response', value: newLeads.length, color: Theme.colors.primary }, { label: 'Quoted', value: quoted.length, color: Theme.colors.info }, { label: 'Won', value: won.length, color: Theme.colors.success }].map((metric, index) => <View key={metric.label} style={{ flex: 1, minHeight: 62, justifyContent: 'center', paddingHorizontal: 10, borderRightWidth: index < 2 ? 1 : 0, borderRightColor: Theme.colors.border.subtle }}><Text style={{ color: metric.color, fontSize: 20, fontWeight: '900' }}>{metric.value}</Text><Text numberOfLines={1} style={{ color: Theme.colors.text.dim, fontSize: 10, marginTop: 2, fontWeight: '800', textTransform: 'uppercase' }}>{metric.label}</Text></View>)}
-            </View>
-
-            {priority ? <View style={{ backgroundColor: Theme.colors.card, borderWidth: 1, borderColor: supplierWorkflowState(priority) === 'response_needed' ? 'rgba(244,81,30,0.30)' : Theme.colors.border.default, borderRadius: 8, padding: 18, marginBottom: 24 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}><View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 9 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: supplierWorkflowState(priority) === 'response_needed' ? Theme.colors.primary : Theme.colors.info }} /><Text style={{ color: supplierWorkflowState(priority) === 'response_needed' ? Theme.colors.primary : Theme.colors.info, fontSize: 10, fontWeight: '800', textTransform: 'uppercase' }}>{supplierWorkflowState(priority) === 'response_needed' ? 'Priority lead' : 'Active quote'}</Text></View><Text numberOfLines={2} style={{ color: Theme.colors.text.primary, fontSize: 20, lineHeight: 26, fontWeight: '800' }}>{productTitle(priority)}</Text><Text style={{ color: Theme.colors.text.muted, fontSize: 11, marginTop: 6 }}>{priority.code || 'Yaar request'}{priority.structured_json?.quantity ? `  /  ${String(priority.structured_json.quantity)} units` : ''}</Text></View><StatusBadge label={workflowLabel(priority)} tone={workflowTone(priority)} /></View>
-                <LiveProgress steps={[
-                    { label: 'Matched', complete: true },
-                    { label: 'Quote sent', complete: supplierWorkflowState(priority) !== 'response_needed', active: supplierWorkflowState(priority) === 'response_needed' },
-                    { label: 'Buyer decision', complete: supplierWorkflowState(priority) === 'won', active: supplierWorkflowState(priority) === 'quote_submitted' },
-                ]} />
-                {priority.location ? <View style={{ minHeight: 38, marginTop: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: Theme.colors.elevated, borderRadius: 6 }}><MapPin size={14} color={Theme.colors.accent} /><ResolvedLocationText value={priority.location} numberOfLines={1} style={{ flex: 1, color: Theme.colors.text.secondary, fontSize: 11 }} /></View> : null}
-                <TouchableOpacity onPress={() => router.push(`/supplier/lead/${priority.route_id}` as any)} activeOpacity={0.82} style={{ minHeight: 52, marginTop: 14, borderRadius: 8, paddingHorizontal: 16, backgroundColor: supplierWorkflowState(priority) === 'response_needed' ? Theme.colors.primary : Theme.colors.info, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}><Send size={17} color="#FFFFFF" /><Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900' }}>{supplierWorkflowState(priority) === 'response_needed' ? 'Review and quote' : 'Track buyer decision'}</Text></TouchableOpacity>
-            </View> : <EmptyState icon={PackageSearch} title="No active matched leads" message={accepting ? 'New requests matching your exact stock combinations and service area will appear here.' : 'Turn availability on when you are ready to receive matched leads.'} />}
-
-            <SectionTitle meta="Latest activity">Lead queue</SectionTitle>
+            <SectionTitle meta={`${leads.length} total`}>Lead queue</SectionTitle>
             <View style={{ borderTopWidth: 1, borderTopColor: Theme.colors.border.default }}>
-                {leads.slice(0, 6).map(item => {
+                {orderedLeads.slice(0, 8).map(item => {
                     const state = supplierWorkflowState(item);
                     const Icon = state === 'won' ? Trophy : state === 'quote_submitted' ? Clock3 : PackageSearch;
                     const color = state === 'won' ? Theme.colors.success : state === 'quote_submitted' ? Theme.colors.info : Theme.colors.primary;
-                    return <TouchableOpacity key={item.route_id || item.id} onPress={() => router.push(`/supplier/lead/${item.route_id}` as any)} style={{ minHeight: 76, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 38, height: 38, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: `${color}12` }}><Icon size={18} color={color} /></View><View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: Theme.colors.text.primary, fontSize: 14, fontWeight: '700' }}>{productTitle(item)}</Text><Text numberOfLines={1} style={{ color: Theme.colors.text.dim, fontSize: 11, marginTop: 4 }}>{item.code || 'Lead'}{item.location ? `  /  ${item.location}` : ''}</Text></View><StatusBadge label={workflowLabel(item)} tone={workflowTone(item)} /></TouchableOpacity>;
+                    const nextAction = state === 'response_needed' ? 'Review and quote' : state === 'quote_submitted' ? 'Waiting for buyer' : state === 'won' ? 'Coordinate fulfilment' : workflowLabel(item);
+                    return <TouchableOpacity key={item.route_id || item.id} onPress={() => router.push(`/supplier/lead/${item.route_id}` as any)} style={{ minHeight: 84, borderBottomWidth: 1, borderBottomColor: Theme.colors.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 38, height: 38, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: `${color}12` }}><Icon size={18} color={color} /></View><View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={2} style={{ color: Theme.colors.text.primary, fontSize: 14, lineHeight: 19, fontWeight: '700' }}>{productTitle(item)}</Text><Text numberOfLines={1} style={{ color: Theme.colors.text.muted, fontSize: 12, marginTop: 3 }}>{item.structured_json?.quantity ? `${String(item.structured_json.quantity)} units  ·  ` : ''}{item.location || item.code || 'Matched request'}</Text><Text style={{ color, fontSize: 12, fontWeight: '800', marginTop: 4 }}>{nextAction}</Text></View><ChevronRight size={18} color={Theme.colors.text.dim} /></TouchableOpacity>;
                 })}
             </View>
+            {!leads.length ? <EmptyState icon={PackageSearch} title="No matched leads yet" message={accepting ? 'New buyer requests in your service area will appear here.' : 'Turn availability on when you are ready to receive matched requests.'} /> : null}
         </ScrollView>}
     </SafeAreaView></Screen>;
 }

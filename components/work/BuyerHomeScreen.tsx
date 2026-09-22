@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Bell, CheckCircle2, FileQuestion, MapPin, MessageSquareQuote, PackageSearch, Plus, Sparkles } from 'lucide-react-native';
-import { ActivityIndicator, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/Typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBuyerRequests } from '../../hooks/use-inquiries';
 import { ResolvedLocationText } from '../../hooks/use-resolved-address';
@@ -21,7 +22,7 @@ function productTitle(item: Inquiry) {
 
 function progressFor(item: Inquiry): ProgressStep[] {
     const state = buyerWorkflowState(item);
-    const stage = ({ needs_details: 0, team_review: 0, ready_to_send: 0, matching: 1, quotes_ready: 2, confirmed: 3 } as Partial<Record<WorkflowState, number>>)[state] ?? 0;
+    const stage = ({ needs_details: 0, team_review: 0, ready_to_send: 0, matching: 1, no_suppliers_found: 1, quotes_ready: 2, confirmed: 3 } as Partial<Record<WorkflowState, number>>)[state] ?? 0;
     return ['Request ready', 'Suppliers matched', 'Quotes received', 'Supplier confirmed'].map((label, index) => ({
         label,
         complete: state === 'confirmed' || index < stage,
@@ -34,6 +35,7 @@ function actionLabel(item: Inquiry) {
     if (state === 'needs_details') return 'Complete specifications';
     if (state === 'team_review') return 'View review status';
     if (state === 'ready_to_send') return 'Review and send';
+    if (state === 'no_suppliers_found') return 'Review unmatched request';
     if (state === 'quotes_ready') return `Compare ${item.quote_count || ''} quote${item.quote_count === 1 ? '' : 's'}`.replace('  ', ' ');
     if (state === 'confirmed') return 'View confirmed supplier';
     return 'Track request';
@@ -55,8 +57,8 @@ export default function BuyerHomeScreen() {
     const query = useBuyerRequests(!!user);
     const requests = query.data || [];
     const active = requests.filter(item => !TERMINAL_STATES.includes(buyerWorkflowState(item)));
-    const priority = active.find(item => buyerWorkflowState(item) === 'quotes_ready') || active.find(item => buyerWorkflowState(item) === 'needs_details') || active[0];
-    const needsDetails = active.filter(item => buyerWorkflowState(item) === 'needs_details');
+    const priority = active.find(item => buyerWorkflowState(item) === 'quotes_ready') || active.find(item => buyerWorkflowState(item) === 'no_suppliers_found') || active.find(item => buyerWorkflowState(item) === 'needs_details') || active[0];
+    const needsDetails = active.filter(item => ['needs_details', 'no_suppliers_found'].includes(buyerWorkflowState(item)));
     const quotesReady = active.filter(item => buyerWorkflowState(item) === 'quotes_ready');
     const attentionCount = needsDetails.length + quotesReady.length;
 
@@ -77,7 +79,7 @@ export default function BuyerHomeScreen() {
             </View> : <EmptyState icon={PackageSearch} title="Start your first request" message="Tell Yaar what you need. The app will collect specifications and coordinate supplier matching." actionLabel="Create request" onAction={() => router.push('/buyer/(tabs)/new' as any)} />}
 
             {attentionCount ? <View style={{ marginBottom: 24 }}><SectionTitle meta={`${attentionCount} open`}>Needs attention</SectionTitle><View style={{ borderTopWidth: 1, borderTopColor: Theme.colors.border.default }}>
-                {needsDetails.slice(0, 2).map(item => <ActionRow key={`spec-${item.id}`} icon={FileQuestion} tone="action" title={`Complete ${productTitle(item)} details`} detail={item.next_action || 'Required specifications are still missing.'} onPress={() => router.push(`/buyer/request/${item.id}` as any)} />)}
+                {needsDetails.slice(0, 2).map(item => { const unmatched = buyerWorkflowState(item) === 'no_suppliers_found'; return <ActionRow key={`spec-${item.id}`} icon={unmatched ? PackageSearch : FileQuestion} tone="action" title={unmatched ? `No supplier found for ${productTitle(item)}` : `Complete ${productTitle(item)} details`} detail={unmatched ? 'Review the request details or delivery area to improve the match.' : item.next_action || 'Required specifications are still missing.'} onPress={() => router.push(`/buyer/request/${item.id}` as any)} />; })}
                 {quotesReady.slice(0, 2).map(item => <ActionRow key={`quote-${item.id}`} icon={MessageSquareQuote} tone="success" title={`${item.quote_count || ''} quote${item.quote_count === 1 ? '' : 's'} ready to compare`.trim()} detail={`${item.code || 'Request'} has supplier responses waiting.`} onPress={() => router.push(`/buyer/request/${item.id}` as any)} />)}
             </View></View> : null}
 

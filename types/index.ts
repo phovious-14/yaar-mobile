@@ -40,7 +40,7 @@ export interface WeeklySourcingDigest {
 }
 
 export type InquiryStatus = 'draft_inquiry' | 'missing_specs' | 'ready_to_route' | 'routed_to_suppliers' | 'waiting_for_quotes' | 'quote_incomplete' | 'quotes_ready' | 'buyer_reviewing' | 'supplier_selected' | 'closed' | 'cancelled' | 'expired' | 'human_review';
-export type WorkflowState = 'needs_details' | 'team_review' | 'ready_to_send' | 'matching' | 'quotes_ready' | 'confirmed' | 'response_needed' | 'quote_submitted' | 'won' | 'closed' | 'cancelled' | 'expired';
+export type WorkflowState = 'needs_details' | 'team_review' | 'ready_to_send' | 'matching' | 'no_suppliers_found' | 'quotes_ready' | 'confirmed' | 'response_needed' | 'quote_submitted' | 'won' | 'closed' | 'cancelled' | 'expired';
 export type WorkflowTone = 'action' | 'routing' | 'ready' | 'locked' | 'blocked' | 'muted';
 
 export interface InquiryAttachment {
@@ -118,6 +118,8 @@ export interface Inquiry {
         confirmed_supplier_id?: string;
         confirmed_supplier_phone?: string;
         prefilled_review?: boolean;
+        routing_outcome?: string;
+        no_suppliers_found?: boolean;
         [key: string]: unknown;
     };
     shared_contact?: {

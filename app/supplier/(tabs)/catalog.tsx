@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { LockKeyhole, MapPin, PackageSearch } from 'lucide-react-native';
-import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../../components/providers/AuthProvider';
 import { AppHeader, EmptyState, ErrorState, MetricTile, Screen, SectionTitle, StatusBadge } from '../../../components/work/DesignSystem';

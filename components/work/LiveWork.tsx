@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Circle, Clock3, LucideIcon } from 'lucide-react-native';
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/Typography';
 import Theme from '../../constants/Theme';
 
 export type ProgressStep = {

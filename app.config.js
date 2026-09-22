@@ -2,7 +2,7 @@ export default {
     "expo": {
         "name": "Yaar",
         "slug": "mobile",
-        "version": "1.2.2",
+        "version": "1.2.7",
         "orientation": "portrait",
         "icon": "./assets/images/yaar-logo-mark.png",
         "scheme": "yaar",
@@ -25,7 +25,7 @@ export default {
             ]
         },
         "android": {
-            "versionCode": 22,
+            "versionCode": 27,
             "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
                 "backgroundColor": "#090B13",
@@ -72,6 +72,12 @@ export default {
             "expo-font",
             "expo-updates",
             [
+                "expo-audio",
+                {
+                    "microphonePermission": "Allow Yaar to record a short voice note for your sourcing request."
+                }
+            ],
+            [
                 "expo-notifications",
                 {
                     "icon": "./assets/images/logo-monochrome.png",
@@ -89,8 +95,7 @@ export default {
                 "expo-image-picker",
                 {
                     "photosPermission": "Allow Yaar to attach product photos to sourcing requests.",
-                    "cameraPermission": "Allow Yaar to take product photos for sourcing requests.",
-                    "microphonePermission": false
+                    "cameraPermission": "Allow Yaar to take product photos for sourcing requests."
                 }
             ]
         ],
