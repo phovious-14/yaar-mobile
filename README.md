@@ -1,88 +1,136 @@
-# Yaar - AI-Powered Hyperlocal Marketplace
+# Yaar Mobile
 
-Yaar is a zero-fee local grid that routes missions to neighbors and shops via Geospatial AI. By creating a unified peer-to-peer network within a locked **5KM radius**, Yaar eliminates traditional middleman costs and democratizes "last-meter" logistics and local services — moving beyond the rigid silos of the traditional gig economy.
+Yaar is a React Native mobile app for AI-assisted B2B sourcing. Buyers describe a product requirement in natural language, by voice, or with photos. Yaar turns that input into a structured request, asks for a delivery area, matches the request with suppliers, and presents comparable quotes. Suppliers receive qualified leads, review the requirement, and respond with availability, pricing, and delivery terms.
 
-## Platform Roles
+## Product Workflows
 
-### Host (The Poster)
-Hosts post tasks, needs, or giveaways on the map. The platform's Geospatial AI automatically categorizes and broadcasts each request to the right people and businesses nearby — no bidding, no ads.
+### Buyer
 
-### Seeker (The Earner)
-Seekers browse available missions on the map and apply to fulfill them. The Seeker role transforms spare time into real earnings by handling local gigs, errands, deliveries, and on-demand tasks. Key Seeker benefits:
-- **Keep 100% of earnings** — direct P2P settlement with zero platform fees.
-- **Instant local discovery** — AI-dispatched missions appear based on proximity and relevance, not search.
-- **Flexible work** — pick up tasks on your own schedule, from quick errands to longer engagements.
-- **No middleman cuts** — full bounties transfer directly from Host to Seeker.
+1. Sign in with a phone number.
+2. Start a sourcing request from the chat-first Source screen.
+3. Enter a requirement, record a voice note, attach photos, or combine inputs.
+4. Add or change the delivery area with a PIN code, area name, or device location.
+5. Review the structured request and send it to matched suppliers.
+6. Track request status, supplier activity, and quotes from the Requests and Activity tabs.
+7. Compare supplier price, stock, MOQ, dispatch time, and delivery terms.
 
-### Shop (The Business)
-Businesses receive AI-matched inbound leads routed directly to their catalog — functioning as a zero-cost alternative to traditional advertising. 0% fees, 100% signal.
+### Supplier
 
-## How It Works
+1. Sign in and open the supplier workspace.
+2. Review incoming sourcing leads matched to the supplier profile and catalog.
+3. Open a lead to inspect the buyer requirement, attachments, delivery area, and timing.
+4. Submit or update a quote with price, availability, MOQ, dispatch, and delivery details.
+5. Manage the catalog, earnings, inbox, and account settings from the supplier tabs.
 
-1. **The Drop** — A Host posts a neighborhood need, mapped locally with precise geolocation.
-2. **The Dispatch** — Yaar's AI engine extracts intent, matches high-intent requests to relevant Seekers and Shops within a 5KM radius. No bidding, no ads — pure signal-based routing.
-3. **The Exchange** — Direct settlement between parties. Zero platform fees.
+## Main App Areas
 
-## Project Scope and Design Philosophy
+- `/onboarding` - initial product onboarding.
+- `/auth/phone` - phone authentication.
+- Buyer tabs - Source, Requests, Activity, and Account.
+- `/inquiry/[id]` - request details and supplier conversations.
+- Supplier tabs - dashboard, leads, inbox, catalog, earnings, and account.
+- `/supplier/lead/[routeId]` - supplier lead review and quoting.
+- `/notifications` - push notification activity.
+- `/support` - support and help.
 
-The platform handles a wide spectrum of geo-specific interactions, including:
-- **Micro-Logistics & Delivery**: Peer-to-peer courier services and local item pickup/drop-off.
-- **On-Demand Assistance (Work)**: Immediate help with physical tasks, line-waiting, or local errands.
-- **Employment (Hire)**: Long-term job opportunities and monthly-salary roles visible on the map.
-- **Social & Community**: Organizing impromptu meetups, community aid, and localized social discovery.
+## Features
 
-**Design Philosophy ("Pure Obsidian")**: Deep obsidian dark mode with high-contrast neon accents, subtle glassmorphism for depth, and clean typography (Outfit, Syne, Space Grotesk) to ensure an uncluttered, premium user experience.
+- Chat-first sourcing request creation.
+- Natural-language requirements with structured specification handling.
+- Voice request capture using `expo-audio`.
+- Product photo selection and camera capture using `expo-image-picker`.
+- Delivery area selection using PIN/area entry and `expo-location`.
+- Buyer and supplier workflows in one application.
+- Request, quote, inquiry, profile, notification, and support API clients.
+- Push notifications through Expo Notifications.
+- Persistent session storage with Expo Secure Store.
+- React Query caching and request state management.
+- Reanimated and Gesture Handler motion with Gorhom Bottom Sheet interactions.
+- Space Grotesk typography and a shared Yaar design system.
+- Expo Updates and EAS build profiles for development, preview, and production.
 
-## Key Features & Technical Highlights
+## Tech Stack
 
-Yaar is built for performance, precision, and a premium user experience. Our latest architecture includes:
+- React Native `0.81` with Expo SDK `54`.
+- Expo Router for file-based navigation.
+- TypeScript.
+- React `19`.
+- React Native Paper, Lucide React Native, and shared theme components.
+- TanStack React Query.
+- Expo Audio, Location, Image Picker, Notifications, Secure Store, Sharing, and Updates.
+- React Native Reanimated, Gesture Handler, and Gorhom Bottom Sheet.
+- Remote Yaar API configured through `EXPO_PUBLIC_YAAR_API_URL`.
 
-- **🤖 AI-Powered Mission Control**: Integrated AI tools that classify raw user intent strictly against a 60-item platform taxonomy, preparing leads for local businesses.
-- **🔄 The "Reverse Bounty" Engine**: Re-engineered traditional local marketplaces by pushing active Drops *to* businesses instead of waiting for searches. When users ask for help, the AI extracts the intent, mathematically checks it against nearby shops' custom catalogs, and fires instant Push Notifications directly to relevant businesses within a 5km locked radius.
-- **📡 Hybrid Realtime Sync**: A high-efficiency location tracking system utilizing **Supabase Realtime (WebSockets)** alongside throttled **Postgres RPCs**.
-- **🛡️ Background Reliability**: Persistent Foreground Services and `expo-location` caching to ensure proximity alerts and business locations (Reverse Geocoded) work autonomously.
+## Requirements
 
-## Core Mechanics
+- Node.js and npm.
+- Android Studio and an Android emulator, or a USB-connected Android device.
+- Xcode and CocoaPods for iOS development on macOS.
+- A reachable Yaar backend API.
 
-- **The "Drop" Protocol**: The fundamental unit of work. Every Drop encapsulates precise geolocation, AI-validated intent, and a custom bounty. Hosts create Drops; Seekers fulfill them.
-- **The "Shop Hub" UI**: An exclusive 3rd role built into the central hub where Business Accounts can monitor and claim algorithmically verified inbound leads.
-- **Zero-Fee P2P Settlement**: Unlike traditional gig platforms (TaskRabbit, Urban Company), Yaar charges 0% platform fees — Seekers keep 100% of the bounty via direct settlement with Hosts.
+## Setup
 
-## Recent Architectural Milestones (The "Business Pivot")
+```bash
+npm install
+```
 
-1. **Schema Expansion**: Upgraded `Profile` structure and Supabase SQL logic to accommodate dual account types (`account_type: 'business'`), `business_address`, and fixed GPS caching.
-2. **AI Taxonomy Matching**: Fixed a major edge case by forcing the Gemini 2.0 (`pipeline.py`) LLM pipeline to restrict its `dynamic_category` generation exclusively to our app's predefined catalog.
-3. **Signal-to-Noise Push Notifications**: Upgraded `notifications.py` to enforce a case-insensitive intersection lock, guaranteeing that businesses are *only* pinged when the AI accurately maps a Drop to a category they sell.
+Create a local `.env` file and set the mobile API endpoint:
 
-## Elevator Pitches & Narratives
+```bash
+EXPO_PUBLIC_YAAR_API_URL=https://your-yaar-api.example.com
+```
 
-**One-Liners (Different Perspectives):**
-- *The "Action/Consumer" Angle:* "A reverse-bounty marketplace that automatically pushes your exact needs to the nearby people and shops ready to solve them instantly."
-- *The "AI/Tech" Angle:* "An AI-powered local grid that instantly bridges unstructured real-world demands with hyper-localized, vetted supply."
-- *The "Short & Punchy" Angle:* "The reverse-bounty marketplace for instant local action."
-- *The "B2B / Zero-Waste" Angle:* "A zero-friction dispatch radar that routes high-intent local jobs directly to the service businesses and gig-workers best equipped to handle them."
+For Android builds, provide `google-services.json` in the project root or set `GOOGLE_SERVICES_JSON` to its path. Do not commit secrets, service-account files, or production credentials.
 
-**Technical Pitch ("What is the coolest technical thing you've built?"):**
-Built Yaar's "Reverse Bounty" Geospatial Dispatch Engine. It’s a React Native + Supabase (PostGIS) mobility platform that inverts the traditional marketplace model. At its core is our Python-based asynchronous webhook dispatcher powered by Gemini 2.0 Flash. When a user creates a raw, unstructured "Drop" on the map (e.g., *"my sink is overflowing!"*), the prompt passes through a custom 3-layer AI pipeline (Deterministic Blocklist → Semantic Vector Cache → LLM extraction). The LLM maps the unstructured intent strictly onto our predefined 60-item taxonomy graph, instantly extracting programmatic fields like `dynamic_category: Plumbing` and specific `skills_required`. A spatial Postgres query then calculates a live 5km radius, mathematically intersects the AI's generated intent array with the indexed service catalogs of nearby local businesses, and fires highly targeted Expo Push Notifications. The result is a zero-waste, high-intent local marketplace where the AI acts as an autonomous, hyper-local dispatcher.
+## Run Locally
 
-## Tech Stack (Mobile)
+```bash
+npm run start
+npm run android
+npm run web
+npm run lint
+```
 
-- **Framework**: React Native / Expo (Router + SDK 51)
-- **Realtime**: Supabase Realtime (Broadcast & Presence)
-- **Database**: PostgreSQL via Supabase (RPC & Row-Level Security)
-- **Styling**: Vanilla CSS + NativeWind (Tailwind)
-- **Typography**: Syne (Headers), Space Grotesk (Data), Inter (Body)
-- **Maps**: Google Maps Platform (SDK) with custom silver-minimalist styling
-- **Animations**: React Native Reanimated (Spring-based fluid transitions)
+## EAS Builds and OTA Updates
 
-## Q&A: Use of Funds
+The EAS profiles are defined in `eas.json`:
 
-**What will you use the funds for?**  
-We will use the funds to manufacture local liquidity and accelerate growth in our first launch city. Specifically, 40% will be allocated to hyper-local marketing—including geo-fenced Meta ads and offline grassroots campaigns like QR codes—to reach our goal of 2,000+ early waitlist signups. Another 25% will be used to subsidize the first 50–100 "Drops" in the app, guaranteeing payouts for our earliest Seekers and solving the initial marketplace chicken-and-egg problem. The remaining 35% will cover scaling our infrastructure—such as rising Google Maps API costs and Supabase server loads—while supporting ID verification tools and legal compliance for seamless peer-to-peer payouts.
+```bash
+npx eas build --profile development --platform android
+npx eas build --profile preview --platform android
+npx eas build --profile production --platform android
+```
 
----
+Publish a JavaScript-only update to the matching channel:
 
-## Environment & Configuration Notes
-To avoid long-term confusion regarding Google Cloud services:
-- **Firebase FCM**: Belongs to the `yaar` project in Google Cloud.
-- **Google Maps API Key (Production)** & **AI-Verification-Backend**: Belong to the `gemini api` project in Google Cloud.
+```bash
+npx eas update --channel preview --message "Describe the update"
+```
+
+Native changes, permissions, SDK changes, and version-code changes require a new EAS build. Test preview builds on a physical device or emulator before submitting to Google Play.
+
+## Project Structure
+
+```text
+app/                 Expo Router screens and route layouts
+components/work/     Buyer and supplier product screens
+components/ui/       Shared UI, typography, motion, and tab bar
+components/providers/Providers for auth, toast, and app state
+constants/           Theme, typography, and Paper theme tokens
+hooks/               Query and device-integration hooks
+lib/api/             Authenticated API clients
+lib/                 Session, workflow, location, sharing, and utilities
+assets/images/       Yaar logos and app artwork
+```
+
+## Configuration Notes
+
+- The app uses the `com.yaar.mobile` Android package and iOS bundle identifier.
+- Android version code and iOS build number are maintained in `app.config.js`.
+- Runtime updates are tied to the app version through Expo Updates.
+- Microphone, camera, photo library, location, and notification permissions are declared through the Expo plugins in `app.config.js`.
+- Keep the API URL and Firebase configuration environment-specific for development, preview, and production.
+
+## Demo Day Video
+
+The `demo-day-video/` folder contains the separate Remotion demo-day presentation project. It is not part of the mobile runtime.
