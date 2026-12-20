@@ -1,18 +1,33 @@
-import { Session, User } from '@supabase/supabase-js';
-import * as Linking from 'expo-linking';
-import * as WebBrowser from 'expo-web-browser';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { createProfile, getProfile } from '../../lib/api';
-import { supabase } from '../../lib/supabase';
-
-// Complete auth session (required for web)
-WebBrowser.maybeCompleteAuthSession();
+import * as Haptics from 'expo-haptics';
+import {
+    logoutMobileSession,
+    requestWhatsAppOtp,
+    verifyWhatsAppOtp,
+} from '../../lib/api/auth';
+import {
+    YaarRole,
+    YaarSession,
+    YaarUser,
+    clearSession,
+    getValidSession,
+} from '../../lib/auth/session';
+import { logYaarEvent } from '../../lib/observability';
 
 type AuthContextType = {
-    user: User | null;
-    session: Session | null;
+    user: YaarUser | null;
+    session: YaarSession | null;
     isLoading: boolean;
-    signInWithGoogle: () => Promise<void>;
+    sendWhatsAppOtp: (
+        phoneE164: string,
+        privacyConsentAccepted: boolean,
+    ) => Promise<{ error?: string; debugOtp?: string; accountRole?: YaarRole }>;
+    verifyWhatsAppOtp: (
+        phoneE164: string,
+        token: string,
+        role: YaarRole,
+        privacyConsentAccepted: boolean,
+    ) => Promise<{ error?: string; role?: YaarRole }>;
     signOut: () => Promise<void>;
 };
 
@@ -20,143 +35,99 @@ const AuthContext = createContext<AuthContextType>({
     user: null,
     session: null,
     isLoading: true,
-    signInWithGoogle: async () => { },
-    signOut: async () => { },
+    sendWhatsAppOtp: async () => ({ error: 'AuthProvider not mounted' }),
+    verifyWhatsAppOtp: async () => ({ error: 'AuthProvider not mounted' }),
+    signOut: async () => {},
 });
 
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-    const [user, setUser] = useState<User | null>(null);
-    const [session, setSession] = useState<Session | null>(null);
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+    const [session, setSession] = useState<YaarSession | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    const ensureProfile = async (user: User) => {
+    useEffect(() => {
+        let mounted = true;
+        getValidSession()
+            .then((restored) => {
+                if (mounted) setSession(restored);
+            })
+            .catch(() => {
+                if (mounted) setSession(null);
+            })
+            .finally(() => {
+                if (mounted) setIsLoading(false);
+            });
+        return () => {
+            mounted = false;
+        };
+    }, []);
+
+    const sendWhatsAppOtp = async (
+        phoneE164: string,
+        privacyConsentAccepted: boolean,
+    ): Promise<{ error?: string; debugOtp?: string; accountRole?: YaarRole }> => {
         try {
-            const profile = await getProfile(user.id);
-            if (!profile) {
-                console.log("Creating new profile for:", user.id);
-                await createProfile({
-                    id: user.id,
-                    name: user.user_metadata.full_name || user.email?.split('@')[0] || 'User',
-                    avatar_url: user.user_metadata.avatar_url,
-                    is_marquee: false,
-                });
-            }
-        } catch (error) {
-            console.error('Error ensuring profile:', error);
+            const result = await requestWhatsAppOtp(phoneE164, privacyConsentAccepted);
+            logYaarEvent('otp_requested', { accountRole: result.account_role || null });
+            return { debugOtp: result.debug_otp, accountRole: result.account_role || undefined };
+        } catch (error: any) {
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            return { error: error?.message || 'Failed to send WhatsApp code' };
         }
     };
 
-    // Handle deep links (return from auth)
-    useEffect(() => {
-        const handleDeepLink = async (event: { url: string }) => {
-            console.log("Deep link received:", event.url);
-        };
-
-        const subscription = Linking.addEventListener('url', handleDeepLink);
-        return () => subscription.remove();
-    }, []);
-
-    useEffect(() => {
-        // Load session - handles session recovery
-        const loadSession = async () => {
-            const { data: { session } } = await supabase.auth.getSession();
-            setSession(session);
-            setUser(session?.user ?? null);
-            setIsLoading(false);
-
-            if (session?.user) {
-                ensureProfile(session.user);
-            }
-        };
-
-        loadSession();
-
-        // Listen for auth changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            async (_event, session) => {
-                setSession(session);
-                setUser(session?.user ?? null);
-                setIsLoading(false);
-
-                if (session?.user) {
-                    ensureProfile(session.user);
-                }
-            }
-        );
-
-        return () => subscription.unsubscribe();
-    }, []);
-
-    const signInWithGoogle = async () => {
+    const verifyOtp = async (
+        phoneE164: string,
+        token: string,
+        role: YaarRole,
+        privacyConsentAccepted: boolean,
+    ): Promise<{ error?: string; role?: YaarRole }> => {
         try {
-            // Create a redirect URI for the app
-            const redirectUrl = Linking.createURL('/auth-callback');
-            console.log('Redirecting to:', redirectUrl);
-
-            // Start the OAuth flow
-            // this opens the browser to Supabase's OAuth URL
-            // Supabase handles the Google handshake using ITS configure web credentials
-            // Then it redirects back to 'redirectUrl'
-            const { data, error } = await supabase.auth.signInWithOAuth({
-                provider: 'google',
-                options: {
-                    redirectTo: redirectUrl,
-                    skipBrowserRedirect: true, // We will open the browser manually to ensure control
-                },
+            const verified = await verifyWhatsAppOtp({
+                phone: phoneE164,
+                code: token,
+                role,
+                privacyConsentAccepted,
             });
-
-            if (error) throw error;
-
-            if (data?.url) {
-                const result = await WebBrowser.openAuthSessionAsync(
-                    data.url,
-                    redirectUrl
-                );
-
-                if (result.type === 'success' && result.url) {
-                    // Manually parse the URL to get the session since detectSessionInUrl is false
-                    const url = new URL(result.url);
-                    const params = new URLSearchParams(url.hash.replace('#', '?'));
-                    const access_token = params.get('access_token');
-                    const refresh_token = params.get('refresh_token');
-
-                    if (access_token && refresh_token) {
-                        const { data, error } = await supabase.auth.setSession({
-                            access_token,
-                            refresh_token,
-                        });
-
-                        if (error) {
-                            console.error('Error setting session:', error);
-                        } else {
-                            console.log('Session established manually');
-                        }
-                    } else {
-                        console.error('No tokens found in URL');
-                    }
-                }
-            }
-
-        } catch (error) {
-            console.error('Google Sign-In Trigger Error:', error);
+            setSession(verified);
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            logYaarEvent('otp_verified', { role: verified.user.role, privacyConsentAccepted });
+            return { role: verified.user.role };
+        } catch (error: any) {
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            return { error: error?.message || 'Failed to verify WhatsApp code' };
         }
     };
 
     const signOut = async () => {
-        await supabase.auth.signOut();
+        const refreshToken = session?.refresh_token;
+        setSession(null);
+        await clearSession();
+        logYaarEvent('signed_out');
+        if (refreshToken) {
+            try {
+                await logoutMobileSession(refreshToken);
+            } catch {
+                // Local session is already gone; remote expiry is the fallback.
+            }
+        }
     };
 
     return (
-        <AuthContext.Provider value={{ user, session, isLoading, signInWithGoogle, signOut }}>
+        <AuthContext.Provider
+            value={{
+                user: session?.user ?? null,
+                session,
+                isLoading,
+                sendWhatsAppOtp,
+                verifyWhatsAppOtp: verifyOtp,
+                signOut,
+            }}
+        >
             {children}
         </AuthContext.Provider>
     );
-};
+}
 
-export const useAuth = () => {
-    const context = useContext(AuthContext);
-    if (!context) {
-        throw new Error('useAuth must be used within an AuthProvider');
-    }
-    return context;
-};
+export function useAuth() {
+    return useContext(AuthContext);
+}

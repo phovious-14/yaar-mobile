@@ -2,11 +2,11 @@ export default {
     "expo": {
         "name": "Yaar",
         "slug": "mobile",
-        "version": "1.0.0",
+        "version": "1.2.7",
         "orientation": "portrait",
-        "icon": "./assets/images/logo-icon.png",
+        "icon": "./assets/images/yaar-logo-mark.png",
         "scheme": "yaar",
-        "userInterfaceStyle": "automatic",
+        "userInterfaceStyle": "light",
         "newArchEnabled": true,
         "jsEngine": "hermes",
         "runtimeVersion": {
@@ -17,89 +17,85 @@ export default {
         },
         "ios": {
             "supportsTablet": true,
+            "buildNumber": "19",
             "bundleIdentifier": "com.yaar.mobile",
             "associatedDomains": [
-                "applinks:yaar.buzz"
+                "applinks:yaar.buzz",
+                "applinks:www.yaar.buzz"
             ]
         },
         "android": {
-            "versionCode": 9,
+            "versionCode": 27,
             "enableProguardInReleaseBuilds": true,
             "adaptiveIcon": {
-                "backgroundColor": "#000000",
-                "foregroundImage": "./assets/images/logo-icon.png",
-                "backgroundImage": "./assets/images/android-icon-background.png",
-                "monochromeImage": "./assets/images/android-icon-monochrome.png"
+                "backgroundColor": "#090B13",
+                "foregroundImage": "./assets/images/yaar-logo-mark.png",
+                "monochromeImage": "./assets/images/logo-monochrome.png"
             },
             "edgeToEdgeEnabled": true,
             "googleServicesFile": process.env.GOOGLE_SERVICES_JSON || "./google-services.json",
             "predictiveBackGestureEnabled": false,
-            "config": {
-                "googleMaps": {
-                    "apiKey": process.env.GOOGLE_MAPS_API_KEY
-                }
-            },
             "package": "com.yaar.mobile",
             "intentFilters": [
                 {
                     "action": "VIEW",
+                    "autoVerify": true,
                     "data": [
-                        {
-                            "scheme": "https",
-                            "host": "yaar.buzz",
-                            "pathPrefix": "/drop"
-                        },
-                        {
-                            "scheme": "https",
-                            "host": "yaar.buzz",
-                            "pathPattern": ".*"
-                        },
-                        {
-                            "scheme": "yaar",
-                            "host": "drop"
-                        }
+                        { "scheme": "https", "host": "yaar.buzz", "pathPrefix": "/buyer" },
+                        { "scheme": "https", "host": "yaar.buzz", "pathPrefix": "/supplier" },
+                        { "scheme": "https", "host": "www.yaar.buzz", "pathPrefix": "/buyer" },
+                        { "scheme": "https", "host": "www.yaar.buzz", "pathPrefix": "/supplier" }
                     ],
-                    "category": [
-                        "BROWSABLE",
-                        "DEFAULT"
-                    ],
-                    "autoVerify": true
+                    "category": ["BROWSABLE", "DEFAULT"]
                 }
             ]
         },
         "web": {
             "output": "single",
-            "favicon": "./assets/images/logo-icon.png"
+            "favicon": "./assets/images/yaar-logo-mark.png"
         },
         "plugins": [
             "expo-router",
             [
                 "expo-splash-screen",
                 {
-                    "image": "./assets/images/logo-icon.png",
+                    "image": "./assets/images/yaar-logo-mark.png",
                     "imageWidth": 200,
                     "resizeMode": "contain",
-                    "backgroundColor": "#ffffff",
+                    "backgroundColor": "#090B13",
                     "dark": {
-                        "backgroundColor": "#000000"
+                        "backgroundColor": "#090B13"
                     }
                 }
             ],
-            "expo-web-browser",
+            "expo-secure-store",
+            "expo-font",
             "expo-updates",
-            "@react-native-community/datetimepicker",
+            [
+                "expo-audio",
+                {
+                    "microphonePermission": "Allow Yaar to record a short voice note for your sourcing request."
+                }
+            ],
             [
                 "expo-notifications",
                 {
-                    "icon": "./assets/images/logo-icon.png",
-                    "color": "#ffffff"
+                    "icon": "./assets/images/logo-monochrome.png",
+                    "color": "#F4511E",
+                    "defaultChannel": "work"
                 }
             ],
             [
                 "expo-location",
                 {
-                    "locationAlwaysPermissionMsg": "Allow Yaar to use your location even when the app is in the background to show tasks near you.",
-                    "isAndroidBackgroundLocationEnabled": true
+                    "locationWhenInUsePermission": "Allow Yaar to use your location to set the delivery area for a sourcing request."
+                }
+            ],
+            [
+                "expo-image-picker",
+                {
+                    "photosPermission": "Allow Yaar to attach product photos to sourcing requests.",
+                    "cameraPermission": "Allow Yaar to take product photos for sourcing requests."
                 }
             ]
         ],

@@ -4,7 +4,7 @@ const lastActionTimestamps: Map<string, number> = new Map();
 
 /**
  * Checks if an action is allowed based on a cooldown period.
- * @param key Unique key for the action (e.g., 'create-drop-USER_ID')
+ * @param key Unique key for the action (for example, 'create-inquiry-USER_ID')
  * @param cooldownMs Cooldown period in milliseconds
  * @param silent If true, won't show a toast message
  * @returns true if allowed, false if not allowed (shows toast)

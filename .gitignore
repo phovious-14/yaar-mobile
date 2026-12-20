@@ -7,6 +7,7 @@ node_modules/
 .expo/
 dist/
 web-build/
+.codex-release-export/
 expo-env.d.ts
 
 # Native
@@ -20,6 +21,7 @@ expo-env.d.ts
 
 # Metro
 .metro-health-check*
+/expo-web.log
 
 # debug
 npm-debug.*
@@ -33,8 +35,14 @@ yarn-error.*
 # local env files
 .env*.local
 .env
-
+.agents
+.claude
+video-engine
+video-animation/
+.windsurf
 # Firebase / Google Services
+google-service-account.json
+google-services.json
 supabase/
 
 # typescript

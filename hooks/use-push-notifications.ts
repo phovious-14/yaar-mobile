@@ -1,16 +1,15 @@
-
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { Platform } from 'react-native';
-import { updatePushToken } from '../lib/api/profile';
-import { supabase } from '../lib/supabase';
+import { useAuth } from '../components/providers/AuthProvider';
+import { sendTestPushNotification, updatePushToken } from '../lib/api/profile';
+import { logYaarEvent } from '../lib/observability';
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
-        shouldShowAlert: true,
         shouldPlaySound: true,
         shouldSetBadge: false,
         shouldShowBanner: true,
@@ -18,121 +17,84 @@ Notifications.setNotificationHandler({
     }),
 });
 
-async function registerForPushNotificationsAsync() {
-    let token;
-
+async function getPushToken(requestPermission: boolean) {
+    if (!Device.isDevice) throw new Error('Push notifications require a physical device.');
     if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync('default', {
-            name: 'default',
-            importance: Notifications.AndroidImportance.MAX,
-            vibrationPattern: [0, 250, 250, 250],
-            lightColor: '#FF231F7C',
+        await Notifications.setNotificationChannelAsync('work', {
+            name: 'Sourcing updates',
+            importance: Notifications.AndroidImportance.HIGH,
+            vibrationPattern: [0, 200, 150, 200],
+            lightColor: '#F4511E',
         });
     }
-
-    if (Device.isDevice) {
-        const { status: existingStatus } = await Notifications.getPermissionsAsync();
-        let finalStatus = existingStatus;
-        if (existingStatus !== 'granted') {
-            const { status } = await Notifications.requestPermissionsAsync();
-            finalStatus = status;
-        }
-        if (finalStatus !== 'granted') {
-            console.log('Failed to get push token for push notification!');
-            return;
-        }
-
-        try {
-            const projectId = Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
-            console.log('Debug: Project ID:', projectId);
-            console.log('Debug: App Ownership:', Constants.appOwnership);
-
-            if (!projectId) {
-                console.log('Project ID not found - skipping push token');
-                return;
-            }
-
-            // check if running in Expo Go (strict check)
-            // In Dev Build, appOwnership might be 'expo' in some versions or 'guest'. 
-            // Better to check for known Expo Go client specific behavior or just rely on the try/catch
-            if (Constants.appOwnership === 'expo' && Constants.expoVersion) {
-                // This is a rough check. If it works in dev build, we might need to remove this or make it smarter.
-                // Let's comment it out for the Dev Build test to see if that was blocking it.
-                console.log('Debug: Running in potential Expo Go context');
-                // return; // <--- COMMMENTED OUT TO TEST DEV BUILD
-            }
-
-            const options = projectId ? { projectId } : {};
-            token = (await Notifications.getExpoPushTokenAsync(options)).data;
-            console.log('Debug: Token received:', token);
-        } catch (e: any) {
-            console.error('Error getting push token:', e);
-        }
-    } else {
-        console.log('Must use physical device for Push Notifications');
+    let permission = await Notifications.getPermissionsAsync();
+    if (permission.status !== 'granted' && requestPermission) permission = await Notifications.requestPermissionsAsync();
+    if (permission.status !== 'granted') {
+        if (!permission.canAskAgain) throw new Error('Notifications are blocked. Enable them in your phone settings.');
+        return null;
     }
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+    if (!projectId) throw new Error('This Yaar build is not linked to its Expo project.');
+    return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+}
 
-    return token;
+export async function enablePushNotifications(userId: string) {
+    const token = await getPushToken(true);
+    if (!token) return false;
+    await updatePushToken(userId, token);
+    await sendTestPushNotification();
+    return true;
+}
+
+function openNotification(data: Record<string, unknown>) {
+    const path = data?.path;
+    if (typeof path === 'string' && path.startsWith('/')) {
+        router.push(path as never);
+        return;
+    }
+    if (data?.event === 'support_response') {
+        router.push('/support' as never);
+        return;
+    }
+    const inquiryId = data?.inquiryId || data?.inquiry_id;
+    const routeId = data?.routeId || data?.route_id;
+    const persona = data?.persona || data?.role;
+    if (persona === 'supplier' && typeof routeId === 'string' && routeId) {
+        router.push(`/supplier/lead/${routeId}` as any);
+        return;
+    }
+    if (typeof inquiryId === 'string' && inquiryId) {
+        router.push(`/buyer/request/${inquiryId}` as any);
+    }
 }
 
 export function usePushNotifications() {
-    const [expoPushToken, setExpoPushToken] = useState<string | undefined>('');
-    const [notification, setNotification] = useState<Notifications.Notification | undefined>(undefined);
-    const notificationListener = useRef<Notifications.EventSubscription>(null);
-    const responseListener = useRef<Notifications.EventSubscription>(null);
+    const { user } = useAuth();
 
     useEffect(() => {
-        let isMounted = true;
+        if (!user) return;
+        getPushToken(true)
+            .then(token => token ? updatePushToken(user.id, token) : undefined)
+            .catch(error => logYaarEvent('push_registration_failed', { message: error instanceof Error ? error.message : 'unknown' }));
+    }, [user]);
 
-        registerForPushNotificationsAsync().then(async (token) => {
-            if (isMounted) setExpoPushToken(token);
+    useEffect(() => {
+        if (!user) return;
+        Notifications.getLastNotificationResponseAsync()
+            .then(response => response ? openNotification(response.notification.request.content.data) : undefined)
+            .catch(() => undefined);
 
-            if (token) {
-                // Try saving immediately if user is already logged in
-                const { data: { user } } = await supabase.auth.getUser();
-                if (user) {
-                    await updatePushToken(user.id, token);
-                }
-            }
+        const response = Notifications.addNotificationResponseReceivedListener(event => {
+            openNotification(event.notification.request.content.data);
         });
-
-        // Listen for auth changes to save token when user logs in
-        const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
-            if (event === 'SIGNED_IN' && session?.user) {
-                // We need the latest token. Since we can't depend on 'expoPushToken' state inside 
-                // this closure without re-running the effect, we fetch it or use a ref.
-                // Re-fetching is safe and ensures we have it.
-                const token = await registerForPushNotificationsAsync();
-                if (token) {
-                    await updatePushToken(session.user.id, token);
-                }
-            }
+        const token = Platform.OS === 'web' ? null : Notifications.addPushTokenListener(() => {
+            getPushToken(false)
+                .then(next => next ? updatePushToken(user.id, next) : undefined)
+                .catch(() => undefined);
         });
-
-        notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
-            setNotification(notification);
-        });
-
-        responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
-            const data = response.notification.request.content.data;
-            const dropId = data?.dropId;
-            
-            if (dropId) {
-                console.log('Navigating to drop:', dropId);
-                router.push(`/drop/${dropId}` as any);
-            }
-        });
-
         return () => {
-            isMounted = false;
-            notificationListener.current && notificationListener.current.remove();
-            responseListener.current && responseListener.current.remove();
-            authListener.subscription.unsubscribe();
+            response.remove();
+            token?.remove();
         };
-    }, []);
-
-    return {
-        expoPushToken,
-        notification,
-    };
+    }, [user]);
 }

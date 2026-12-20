@@ -5,11 +5,13 @@
     },
     "build": {
         "development": {
+            "environment": "development",
             "channel": "development",
             "developmentClient": true,
             "distribution": "internal"
         },
         "preview": {
+            "environment": "preview",
             "channel": "preview",
             "extends": "production",
             "distribution": "internal",
@@ -18,10 +20,22 @@
             }
         },
         "production": {
+            "environment": "production",
             "channel": "production"
         }
     },
     "submit": {
-        "production": {}
+        "internal": {
+            "android": {
+                "track": "internal",
+                "releaseStatus": "completed"
+            }
+        },
+        "production": {
+            "android": {
+                "track": "production",
+                "releaseStatus": "draft"
+            }
+        }
     }
 }
